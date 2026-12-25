@@ -2,6 +2,8 @@
 pt-BR:
   admin:
     system_health:
+      run_ai_checks:
+        queued: Verificações de IA na fila. Um worker vai executá-las e os resultados aparecerão abaixo quando terminar, geralmente em até um minuto.
       hosted_usage:
         loading: Carregando uso do serviço hospedado…
         title: Uso do serviço hospedado
@@ -242,6 +244,7 @@ pt-BR:
           retries: Novas tentativas
           failed: Com falha
           processed_total: Total processado
+          undelivered_ai_runs: Execuções de IA aguardando reentrega
           queue: Fila
           size: Tamanho
           latency: Latência
@@ -255,8 +258,13 @@ pt-BR:
         ai:
           run_checks: Executar verificações novamente
           last_checked: Verificações em tempo real concluídas há %{time_ago}. Os resultados ficam em cache por pouco tempo.
+          last_checked_in_worker: Um worker executou as verificações pela última vez há %{time_ago}.
+          run_checks_help: Execute as verificações para confirmar a disponibilidade do serviço. Um worker as executa, da mesma forma que executa o trabalho de IA.
           not_checked_help: Abra diretamente a URL de status da IA ou execute as verificações para confirmar que o serviço está ativo.
           loading: Executando verificações em tempo real…
+          loading_results: Carregando os resultados mais recentes das verificações…
+          checked_ago: verificado há %{time_ago}
+          worker_unhealthy_warning: As verificações de IA podem não rodar agora — o worker em segundo plano parece estar fora do ar ou sobrecarregado. Verifique se o seu worker Sidekiq está em execução.
           alerts:
             custom_openai:
               title: A verificação do vector store hospedado falhou neste endpoint personalizado
@@ -325,6 +333,7 @@ pt-BR:
             pdf_vision_processing: Caminho de visão/nativo do PDF
             llm_request_timeout: Tempo limite de requisição do LLM
             probe_request_timeout: Tempo limite da verificação de saúde
+            probe_cache_ttl: Resultados mantidos por
             openai_credentials: Credenciais da OpenAI
             openai_compatible_credentials: Credenciais da API compatível com OpenAI
             anthropic_credentials: Credenciais da Anthropic
@@ -396,10 +405,13 @@ pt-BR:
             model_not_available: O provedor não retornou o modelo configurado
             no_tool_call: O modelo respondeu sem chamar a ferramenta de verificação de saúde
             tools_refused: O serviço atendeu à mesma requisição sem tools e a recusou com elas
+            images_refused: O modelo não aceita imagens. PDFs com camada de texto ainda podem ser importados.
             invalid_response: O serviço retornou uma resposta inesperada
             dimensions_mismatch: As dimensões do vetor de embedding não correspondem às dimensões configuradas
             extension_not_enabled: A extensão vector do PostgreSQL não está habilitada
             table_not_found: A tabela vector_store_chunks não foi encontrada
+            missing_binary: O renderizador pdftoppm (poppler-utils) não está disponível neste contêiner
+            render_failed: O pdftoppm (poppler-utils) não conseguiu renderizar a página de teste neste contêiner. Verifique o limite de memória e os logs do worker.
             render_missing_binary: O renderizador pdftoppm (poppler-utils) não está disponível neste contêiner
             timeout: O serviço não respondeu antes do tempo limite da verificação
             no_credit: O serviço recusou a requisição porque o saldo da chave se esgotou
@@ -412,9 +424,13 @@ pt-BR:
             description: As verificações acima foram executadas a partir deste processo web. A maior parte do trabalho de IA -- respostas do assistente, processamento de PDF, embeddings, categorização automática e detecção de estabelecimentos -- é executada, na verdade, em um processo worker do Sidekiq, que pode ter acesso de rede, DNS, regras de proxy ou até credenciais carregadas diferentes. Enfileire uma verificação para validar a configuração e a conectividade do próprio worker.
             verify_button: Verificar configuração do worker
             coverage_notice: Cada verificação valida exatamente um processo worker -- aquele que a retirar da fila. Com mais de uma réplica do worker, um resultado aprovado não confirma que todos os workers estão saudáveis; enfileire a verificação novamente para testar outro.
+            ran_by_title: Worker que executou as verificações
+            ran_by_description: As verificações acima rodam em um processo worker do Sidekiq, onde também rodam as tarefas de IA -- respostas do assistente, processamento de PDF, embeddings, categorização automática e detecção de estabelecimentos. Cada execução registra qual processo a executou e se esse processo resolveu a mesma configuração que este processo web.
+            run_coverage_notice: Cada execução verifica exatamente um processo worker -- aquele que a retirar da fila. Com mais de uma réplica do worker, um resultado aprovado não confirma que todos os workers estão saudáveis; execute as verificações novamente para testar outro.
             empty:
               title: Nenhum worker respondeu ainda
               description: Clique em “Verificar configuração do worker” para enfileirar uma verificação assíncrona. O resultado aparecerá aqui assim que um processo worker a executar.
+              run_description: Clique em “Executar verificações novamente” para enfileirar as verificações. O resultado aparecerá aqui assim que um processo worker as executar.
             labels:
               process: Processo worker
               checked_at: Verificado

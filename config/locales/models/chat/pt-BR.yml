@@ -6,4 +6,5 @@ pt-BR:
       temporarily_unavailable: O provedor de IA está temporariamente indisponível. Tente novamente em alguns minutos.
       misconfigured: O provedor de IA não está configurado corretamente. Entre em contato com o administrador.
       no_response: O assistente não respondeu. O worker em segundo plano pode estar fora do ar ou a IA pode não estar totalmente configurada. Tente novamente.
+      timed_out: O assistente demorou demais para responder. Tente novamente.
       default: Não foi possível gerar uma resposta. Tente novamente.

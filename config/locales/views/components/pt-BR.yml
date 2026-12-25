@@ -60,6 +60,11 @@ pt-BR:
           start_principal: O saldo devedor do principal no início deste dia
           start_value: O valor do ativo no início deste dia
       chart:
+        credit_card:
+          balance: Saldo
+          credit_limit: Limite de crédito
+          legend: Séries do gráfico
+          near_limit: "%{share} ou mais do limite"
         loan:
           actual: Saldo registrado
           scheduled: Cronograma original
@@ -86,6 +91,11 @@ pt-BR:
           projection_basis: Compara o saldo registrado hoje com o saldo previsto no cronograma para o mesmo dia. Um pagamento lançado antes da data prevista aparece como adiantado até essa data; um lançado depois aparece como atrasado.
           legend: Séries do gráfico
           since_start: desde o início do empréstimo
+        net_contributions:
+          difference: Diferença
+          incomplete: "Os aportes líquidos podem estar incompletos: um depósito ou saque não pôde ser avaliado."
+          label: Aportes líquidos
+          legend: Séries do gráfico
         no_data_available: Nenhum dado disponível
         title:
           balance: Saldo

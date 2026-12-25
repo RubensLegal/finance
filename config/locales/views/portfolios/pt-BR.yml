@@ -1,6 +1,9 @@
 ---
 pt-BR:
   portfolios:
+    account_filter:
+      all: Todas as contas
+      aria_label: "Contas exibidas: %{account}"
     empty_state:
       add_account: Adicionar uma conta de investimento
       description: As contas de corretora, aposentadoria e cripto que você inclui nas suas finanças e relatórios aparecem aqui com o saldo.
@@ -26,11 +29,65 @@ pt-BR:
       position_missing_cost_basis_hint: Esta posição não tem custo de aquisição conhecido, então não tem custo médio e fica fora do retorno da linha.
       positions_caption: Posições em %{ticker} por conta
       toggle_positions: Mostrar posições em %{ticker}
+    index_chart:
+      explainer: Reajustado para 100 no início do período, removendo o efeito do dinheiro que você aportou ou retirou. Um nível de 121 significa retorno de 21%.
+      explainer_value_return: Reajustado para 100 no início do período. Algumas contas não têm registro do dinheiro aportado ou retirado delas, então esses valores não são removidos e movimentam esta linha. Um nível de 121 significa que o valor subiu 21%.
+    kpi_row:
+      as_of: Em %{date}
+      day_change: Variação do dia
+      day_change_partial: "%{covered} de %{total} posições"
+      income: Renda
+      income_hint: Dividendos e juros
+      net_contributions: Aportes líquidos
+      no_data: Dados insuficientes
+      period_return: Retorno no período
+      unconvertible_accounts:
+        one: exclui 1 conta sem taxa de câmbio
+        other: exclui %{count} contas sem taxa de câmbio
+      unpriced_journal_accounts:
+        one: exclui 1 conta com transferência de saída sem preço
+        other: exclui %{count} contas com transferência de saída sem preço
+      unrealized_missing_cost_basis:
+        one: exclui 1 posição sem custo de aquisição
+        other: exclui %{count} posições sem custo de aquisição
+      unrealized_unconvertible:
+        one: exclui 1 posição sem taxa de câmbio
+        other: exclui %{count} posições sem taxa de câmbio
+      unrealized_pnl: Resultado não realizado
+      value: Valor
+    performance:
+      annualized_hint: Extrapolado para um ano completo, em dias corridos; não é exibido para períodos menores que um ano.
+      annualized_mwr: Ponderado pelo dinheiro anualizado
+      annualized_twr: Ponderado pelo tempo anualizado
+      annualized_value_return: Retorno sobre o valor anualizado
+      incomplete_title: Alguns números não puderam ser calculados
+      max_drawdown: Queda máxima
+      max_drawdown_hint: Maior queda do pico ao vale dentro do período.
+      mwr: Retorno ponderado pelo dinheiro (período)
+      mwr_ambiguous_hint: O dinheiro aportado e retirado muda de direção mais de uma vez, portanto mais de uma taxa pode se ajustar a esses fluxos. Esta é uma delas.
+      mwr_hint: Ponderado pelo dinheiro, ao longo do período. Reflete quando o dinheiro foi investido, então valores que entraram no meio do caminho são expressos sobre todo o período — por isso este valor pode diferir do retorno exibido pela corretora para o período em carteira.
+      rate_missing: Faltou uma taxa de câmbio em parte deste período, portanto os valores afetados foram omitidos em vez de convertidos à paridade.
+      suppressed_days:
+        one: Um dia foi contado como retorno zero porque não pôde ser medido.
+        other: "%{count} dias foram contados como retorno zero porque não puderam ser medidos."
+      twr: Retorno ponderado pelo tempo
+      twr_hint: O desempenho dos investimentos em si, sem o efeito dos seus aportes. Diário, líquido de taxas, com cada aporte contado a partir do início do respectivo dia.
+      value_return: Retorno sobre o valor
+      value_return_hint: A variação de valor, líquida de taxas. Algumas contas não têm registro do dinheiro aportado ou retirado delas, então esses valores não são removidos e contam como retorno.
+      volatility: Volatilidade
+      volatility_hint: Desvio-padrão anualizado dos retornos diários, em dias corridos em vez de dias de pregão.
     sections:
       accounts: Contas
       holdings: Posições
+      index_chart: Índice de retorno
+      kpis: Visão geral
+      performance: Desempenho
+      value_chart: Valor da carteira
     show:
       section_aria: Seção %{title}. Pressione Enter ou Espaço para pegar e reordenar e use as setas para mover.
       sections_aria: Seções da carteira
       subtitle: O que você tem em todas as suas contas de investimento e quanto vale cada conta.
       title: Carteira
+    value_chart:
+      as_of: Em %{date}
+      no_data: Não há dados suficientes para exibir o gráfico deste período.

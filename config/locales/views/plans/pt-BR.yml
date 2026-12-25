@@ -37,3 +37,8 @@ pt-BR:
       pending_marker: pendente
       runway: dura %{months} meses · %{pace}/mês
       all_goals: Todas as metas
+    retirement_card:
+      title: Independência financeira
+      empty_title: Quando você poderia parar de trabalhar?
+      empty_body: Configure um plano para ver sua meta de independência financeira, o quanto você já avançou e o ano em que suas economias permitiriam que você se aposentasse.
+      set_up: Configurar seu plano

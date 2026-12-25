@@ -147,6 +147,11 @@ pt-BR:
       success: Regra excluída
     destroy_all:
       success: Todas as regras foram excluídas
+    ai_unavailable:
+      title: "A IA não será executada para: %{features}"
+    action_executors:
+      append_transaction_notes: Adicionar linha às notas da transação
+      set_transaction_notes: Definir notas da transação
     apply_all:
       button: Aplicar todas
       confirm_title: Aplicar todas as regras

@@ -4,7 +4,18 @@ pt-BR:
     self_hostable:
       redis_configured: O Redis agora está configurado corretamente! Você já pode configurar sua aplicação Sure.
   shared:
+    ai_turn_on:
+      button: Ativar IA
+      description: "%{feature} usa IA, que está desativada para você."
+    ai_suggestion_failure:
+      generation_failed: Não foi possível concluir a análise. Seus lançamentos não foram alterados.
     preview: Prévia
+    holding_value:
+      no_exchange_rate: sem taxa de câmbio
+      unavailable: "—"
+      unvalued_positions:
+        one: "%{count} posição sem taxa de câmbio"
+        other: "%{count} posições sem taxa de câmbio"
     exchange_rate_notes:
       missing:
         one: Ainda não há taxa de câmbio de %{currencies} para %{currency} salva, então alguns totais podem deixar de fora valores em %{currencies}.
@@ -14,6 +25,8 @@ pt-BR:
         other: "As taxas de câmbio mais recentes para %{currency} estão desatualizadas: %{rates}. Os totais de hoje as utilizam."
       stale_rate: "%{from} de %{date}"
     dot_separator: "·"
+    pagination:
+      per_page: Linhas por página
     sync_toast:
       message: Novos dados disponíveis
       refresh: Atualizar

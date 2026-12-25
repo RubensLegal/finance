@@ -27,13 +27,20 @@ pt-BR:
         transaction_categorizer:
           title: Categorizador de Transações
           subtitle: A IA categoriza automaticamente suas transações com base nas suas categorias definidas
+          label: Prompt de categorização
         merchant_detector:
           title: Detector de Estabelecimentos
           subtitle: A IA identifica e enriquece dados de transações com informações do estabelecimento
+          label: Prompt de detecção de estabelecimentos
         insight_dig_in:
           title: Aprofundar insight
           subtitle: Primeira mensagem do chat quando você aprofunda um insight com IA
           label: Mensagem de aprofundamento
+        dropped:
+          title: Uma substituição de prompt foi deixada de lado
+          body: A categorização e a detecção de estabelecimentos agora mantêm apenas uma substituição cada, qualquer que seja o provedor que as execute. Você tinha duas substituições diferentes, então foi mantida a do provedor usado por esta instalação. A outra permanece abaixo até você salvar esta página.
+          categorize_transactions: Sua outra substituição de categorização
+          detect_merchants: Sua outra substituição de detecção de estabelecimentos
       update:
         success: Prompts de IA atualizados
         multiple_errors: Vários prompts são longos demais (o máximo é %{count} caracteres)

@@ -1,6 +1,9 @@
 ---
 pt-BR:
   mercury_items:
+    default_connection_name: Conexão da Mercury
+    errors:
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
     api_error:
       title: Erro de conexão com a Mercury
       unable_to_connect: Não é possível conectar à Mercury
@@ -43,6 +46,7 @@ pt-BR:
       invalid_account_names:
         one: Não é possível vincular uma conta com o nome em branco
         other: Não é possível vincular %{count} contas com os nomes em branco
+      invalid_account_type: Tipo de conta da Mercury não suportado
       link_failed: Não foi possível vincular as contas
       no_accounts_selected: Selecione pelo menos uma conta
       no_api_token: Token de API da Mercury não encontrado. Configure-o nas Configurações do provedor.
@@ -102,6 +106,7 @@ pt-BR:
       api_error: "Erro da API: %{message}"
       cancel: Cancelar
       configure_name_in_mercury: Não é possível importar - configure o nome da conta na Mercury
+      credit_accounts_temporarily_unavailable: As contas de crédito da Mercury estão temporariamente indisponíveis. Tente novamente.
       description: Selecione as contas que você quer vincular à sua conta do %{product_name}.
       link_accounts: Vincular contas selecionadas
       no_accounts_found: Nenhuma conta encontrada. Verifique a configuração do seu token de API.
@@ -110,6 +115,7 @@ pt-BR:
       no_name_placeholder: (Sem nome)
       select_connection: Escolha uma conexão da Mercury nas Configurações do provedor.
       title: Selecionar contas da Mercury
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
     select_existing_account:
       account_already_linked: Esta conta já está vinculada a um provedor
       all_accounts_already_linked: Todas as contas da Mercury já estão vinculadas
@@ -125,6 +131,7 @@ pt-BR:
       no_name_placeholder: (Sem nome)
       select_connection: Escolha uma conexão da Mercury nas Configurações do provedor.
       title: Vincular %{account_name} à Mercury
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
     link_existing_account:
       account_already_linked: Esta conta já está vinculada a um provedor
       api_error: "Erro da API: %{message}"
@@ -132,9 +139,16 @@ pt-BR:
       mercury_account_already_linked: Esta conta da Mercury já está vinculada a outra conta
       mercury_account_not_found: Conta da Mercury não encontrada
       missing_parameters: Parâmetros obrigatórios ausentes
+      no_account_specified: Nenhuma conta especificada
       no_api_token: Token de API da Mercury não encontrado. Configure-o nas Configurações do provedor.
+      provider_account_already_linked: Esta conta da Mercury já está vinculada a outra conta
+      provider_account_not_found: Conta da Mercury não encontrada
       select_connection: Escolha uma conexão da Mercury antes de vincular contas.
       success: "%{account_name} vinculada com sucesso à Mercury"
+    subtype_select:
+      placeholder:
+        subtype: Selecione o subtipo
+        type: Selecione o tipo
     setup_accounts:
       account_type_label: "Tipo de conta:"
       all_accounts_linked: Todas as suas contas da Mercury já foram configuradas.
@@ -197,10 +211,38 @@ pt-BR:
     complete_account_setup:
       all_skipped: Todas as contas foram ignoradas. Nenhuma conta foi criada.
       creation_failed: "Não foi possível criar as contas: %{error}"
+      creation_failed_count: "Não foi possível criar %{count} conta(s)."
       no_accounts: Nenhuma conta para configurar.
+      partial_skipped: "%{created_count} conta(s) criada(s) com sucesso; %{skipped_count} conta(s) foram ignoradas."
+      partial_success: "%{created_count} conta(s) criada(s) com sucesso, mas %{failed_count} conta(s) falharam."
       success: "%{count} conta(s) criada(s) com sucesso."
+      unexpected_error: Ocorreu um erro inesperado
     sync:
       success: Sincronização iniciada
+    syncer:
+      account_processing_failed:
+        one: "%{count} conta da Mercury falhou durante o processamento."
+        other: "%{count} contas da Mercury falharam durante o processamento."
+      account_sync_failed:
+        one: Não foi possível agendar a sincronização de %{count} conta da Mercury.
+        other: Não foi possível agendar a sincronização de %{count} contas da Mercury.
+      accounts_failed:
+        one: Não foi possível importar %{count} conta da Mercury.
+        other: Não foi possível importar %{count} contas da Mercury.
+      accounts_need_setup:
+        one: "%{count} conta precisa de configuração..."
+        other: "%{count} contas precisam de configuração..."
+      calculating_balances: Calculando saldos...
+      checking_account_configuration: Verificando a configuração da conta...
+      credentials_invalid: Token de API da Mercury inválido ou permissões de conta insuficientes
+      failed: A sincronização falhou. Tente novamente ou entre em contato com o suporte.
+      import_failed: A importação da Mercury falhou.
+      import_failed_with_error: "Falha na importação da Mercury: %{error}"
+      importing_accounts: Importando contas da Mercury...
+      processing_transactions: Processando transações...
+      transactions_failed:
+        one: "%{count} conta da Mercury teve falhas na importação de transações."
+        other: "%{count} contas da Mercury tiveram falhas na importação de transações."
     update:
       success: Conexão da Mercury atualizada
     mercury_item_selection_error_payload:

@@ -16,12 +16,51 @@ pt-BR:
         other: "%{count} instituições"
     errors:
       provider_not_configured: O provedor Redbark não está configurado
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
+    api_error:
+      title: Erro de conexão com a Redbark
+      heading: Não é possível conectar à Redbark
+      common_issues: "Problemas comuns:"
+      invalid_token_label: "Chave de API inválida:"
+      invalid_token: Verifique sua chave de API nas Configurações do provedor.
+      expired_credentials_label: "Chave revogada:"
+      expired_credentials: Crie uma nova chave de API em app.redbark.com.
+      permissions_label: "Conexão bancária:"
+      permissions: Reconecte o banco na Redbark caso ele precise de nova autorização.
+      network_label: "Problema de rede:"
+      network: Verifique sua conexão com a internet.
+      service_label: "Serviço indisponível:"
+      service: A API da Redbark pode estar temporariamente indisponível.
+      settings_link: Ir para Configurações do provedor
+    subtype_select:
+      placeholder:
+        subtype: Selecione o subtipo
+        type: Selecione o tipo
     syncer:
-      accounts_need_setup: "%{count} contas precisam de configuração..."
+      account_processing_failed:
+        one: "%{count} conta da Redbark falhou durante o processamento."
+        other: "%{count} contas da Redbark falharam durante o processamento."
+      account_sync_failed:
+        one: Não foi possível agendar a sincronização de %{count} conta da Redbark.
+        other: Não foi possível agendar a sincronização de %{count} contas da Redbark.
+      accounts_failed:
+        one: "Importação da Redbark: %{count} conta não foi atualizada"
+        other: "Importação da Redbark: %{count} contas não foram atualizadas"
+      accounts_need_setup:
+        one: "%{count} conta precisa de configuração..."
+        other: "%{count} contas precisam de configuração..."
+      balances_failed: "Contas cujo saldo não pôde ser atualizado: %{count}"
       calculating_balances: Calculando saldos...
       checking_account_configuration: Verificando a configuração das contas...
+      credentials_invalid: Chave de API da Redbark inválida. Atualize-a nas Configurações do provedor.
+      failed: A sincronização falhou. Tente novamente ou entre em contato com o suporte.
+      import_failed: A importação da Redbark falhou.
+      import_failed_with_error: "Importação da Redbark: %{error}"
       importing_accounts: Importando contas da Redbark...
       processing_transactions: Processando transações...
+      transactions_failed:
+        one: "Importação da Redbark: falha ao buscar transações de %{count} conta"
+        other: "Importação da Redbark: falha ao buscar transações de %{count} contas"
     sync:
       success: Sincronização iniciada
     panel:
@@ -77,7 +116,9 @@ pt-BR:
       no_api_token: A chave de API da Redbark não está configurada. Configure-a nas Configurações.
       no_credentials_configured: Configure primeiro suas credenciais da Redbark nas Configurações do provedor.
       no_name_placeholder: (Sem nome)
+      select_connection: Escolha uma conexão da Redbark nas Configurações do provedor.
       title: Selecionar contas da Redbark
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
     select_existing_account:
       account_already_linked: Esta conta já está vinculada a um provedor
       all_accounts_already_linked: Todas as contas da Redbark já estão vinculadas
@@ -91,10 +132,29 @@ pt-BR:
       no_api_token: A chave de API da Redbark não está configurada. Configure-a nas Configurações.
       no_credentials_configured: Configure primeiro suas credenciais da Redbark nas Configurações do provedor.
       no_name_placeholder: (Sem nome)
+      select_connection: Escolha uma conexão da Redbark nas Configurações do provedor.
       title: Vincular %{account_name} à Redbark
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
     link_accounts:
+      all_already_linked:
+        one: A conta selecionada (%{names}) já está vinculada
+        other: "Todas as %{count} contas selecionadas já estão vinculadas: %{names}"
+      api_error: "Erro da API: %{message}"
+      invalid_account_names:
+        one: Não é possível vincular uma conta com o nome em branco
+        other: Não é possível vincular %{count} contas com os nomes em branco
+      invalid_account_type: Tipo de conta da Redbark não suportado
+      link_failed: Não foi possível vincular as contas
+      no_accounts_selected: Selecione pelo menos uma conta
       no_api_token: "A chave de API da Redbark não está configurada. Configure-a nas Configurações."
+      partial_invalid: "%{created_count} conta(s) vinculada(s) com sucesso, %{already_linked_count} já estavam vinculadas, %{invalid_count} conta(s) tinham nomes inválidos"
+      partial_success: "%{created_count} conta(s) vinculada(s) com sucesso. %{already_linked_count} conta(s) já estavam vinculadas: %{already_linked_names}"
+      select_connection: Escolha uma conexão da Redbark antes de vincular contas.
+      success:
+        one: "%{count} conta vinculada com sucesso"
+        other: "%{count} contas vinculadas com sucesso"
     link_existing_account:
+      no_account_specified: Nenhuma conta especificada
       no_api_token: Chave de API da Redbark não encontrada. Configure-a nas Configurações do provedor.
       account_already_linked: Esta conta já está vinculada a um provedor
       api_error: "Erro da API: %{message}"
@@ -102,6 +162,7 @@ pt-BR:
       provider_account_already_linked: Esta conta da Redbark já está vinculada a outra conta
       provider_account_not_found: Conta da Redbark não encontrada
       missing_parameters: Parâmetros obrigatórios ausentes
+      select_connection: Escolha uma conexão da Redbark antes de vincular contas.
       success: "%{account_name} vinculada com sucesso à Redbark"
     setup_accounts:
       no_api_token: A chave de API da Redbark não está configurada. Verifique as configurações da sua conexão.
@@ -169,4 +230,7 @@ pt-BR:
       creation_failed: "Falha ao criar as contas: %{error}"
       creation_failed_count: "Não foi possível criar %{count} conta(s)."
       no_accounts: Nenhuma conta para configurar.
+      partial_skipped: "%{created_count} conta(s) criada(s) com sucesso; %{skipped_count} conta(s) foram ignoradas."
+      partial_success: "%{created_count} conta(s) criada(s) com sucesso, mas %{failed_count} conta(s) falharam."
       success: "%{count} conta(s) criada(s) com sucesso."
+      unexpected_error: Ocorreu um erro inesperado

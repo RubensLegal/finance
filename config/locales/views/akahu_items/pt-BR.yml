@@ -36,8 +36,62 @@ pt-BR:
         other: "%{count} instituições"
   akahu_items:
     default_connection_name: Conexão Akahu
+    errors:
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
+    api_error:
+      common_issues: "Problemas comuns:"
+      expired_credentials: Crie um novo token de usuário na Akahu.
+      expired_credentials_label: "Token revogado:"
+      heading: Não foi possível conectar à Akahu
+      invalid_token: Verifique os tokens de aplicativo e de usuário da Akahu nas Configurações do provedor.
+      invalid_token_label: "Token inválido:"
+      network: Verifique sua conexão com a internet.
+      network_label: "Problema de rede:"
+      permissions: Certifique-se de que o token de usuário pertença à conta Akahu que você deseja vincular.
+      permissions_label: "Conta incorreta:"
+      service: A API da Akahu pode estar temporariamente indisponível.
+      service_label: "Serviço indisponível:"
+      settings_link: Verificar Configurações do provedor
+      title: Erro de conexão com a Akahu
+    setup_required:
+      description: Antes de vincular contas Akahu, você precisa adicionar seus tokens de aplicativo e de usuário da Akahu.
+      heading: Tokens da Akahu não configurados
+      settings_link: Ir para Configurações do provedor
+      setup_steps: "Etapas de configuração:"
+      steps:
+        enter_token: Insira o token de aplicativo e o token de usuário da Akahu
+        find_section_html: "Encontre a seção <strong>Akahu</strong>"
+        open_settings_html: "Acesse <strong>Configurações > Provedores</strong>"
+        return_to_link: Volte aqui para vincular suas contas
+      title: Configuração da Akahu necessária
+    subtype_select:
+      placeholder:
+        subtype: Selecione o subtipo
+        type: Selecione o tipo
     syncer:
+      account_processing_failed:
+        one: "%{count} conta Akahu falhou durante o processamento."
+        other: "%{count} contas Akahu falharam durante o processamento."
+      account_sync_failed:
+        one: Não foi possível agendar a sincronização de %{count} conta Akahu.
+        other: Não foi possível agendar a sincronização de %{count} contas Akahu.
+      accounts_failed:
+        one: "Importação da Akahu: %{count} conta não foi atualizada"
+        other: "Importação da Akahu: %{count} contas não foram atualizadas"
+      accounts_need_setup:
+        one: "%{count} conta precisa de configuração..."
+        other: "%{count} contas precisam de configuração..."
+      balances_failed: "Contas cujo saldo não pôde ser atualizado: %{count}"
+      calculating_balances: Calculando saldos...
+      checking_account_configuration: Verificando a configuração da conta...
       failed: Não foi possível sincronizar a conexão Akahu
+      import_failed: A importação da Akahu falhou.
+      import_failed_with_error: "Importação da Akahu: %{error}"
+      importing_accounts: Importando contas da Akahu...
+      processing_transactions: Processando transações...
+      transactions_failed:
+        one: "Importação da Akahu: falha ao buscar transações de %{count} conta"
+        other: "Importação da Akahu: falha ao buscar transações de %{count} contas"
     provider_panel:
       add_connection: Adicionar conexão Akahu
       update_connection: Atualizar conexão
@@ -54,6 +108,7 @@ pt-BR:
       sync: Sincronizar
       disconnect: Desconectar
       disconnect_confirm: Tem certeza de que deseja desconectar %{name}?
+      disconnect_label: "Desconectar %{name}"
     create:
       success: Conexão Akahu salva.
     update:
@@ -64,10 +119,25 @@ pt-BR:
       title: Vincular contas Akahu
       description: Escolha as contas Akahu que deseja adicionar.
       no_accounts_found: Nenhuma conta Akahu não vinculada foi encontrada.
+      no_api_token: Os tokens da Akahu não estão configurados. Configure-os nas Configurações.
       no_credentials_configured: Configure a Akahu nas configurações de provedores primeiro.
+      no_name_placeholder: (Sem nome)
+      configure_name_in_akahu: Não é possível importar - nomeie esta conta na Akahu
+      select_connection: Escolha uma conexão Akahu nas Configurações do provedor.
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
       cancel: Cancelar
       link_accounts: Vincular contas
     link_accounts:
+      all_already_linked:
+        one: A conta selecionada (%{names}) já está vinculada
+        other: "Todas as %{count} contas selecionadas já estão vinculadas: %{names}"
+      api_error: "Erro da API: %{message}"
+      invalid_account_names:
+        one: Não é possível vincular uma conta com o nome em branco
+        other: Não é possível vincular %{count} contas com os nomes em branco
+      partial_invalid: "%{created_count} conta(s) vinculada(s) com sucesso, %{already_linked_count} já estavam vinculadas, %{invalid_count} conta(s) tinham nomes inválidos"
+      partial_success: "%{created_count} conta(s) vinculada(s) com sucesso. %{already_linked_count} conta(s) já estavam vinculadas: %{already_linked_names}"
+      select_connection: Escolha uma conexão Akahu antes de vincular contas.
       success:
         one: "%{count} conta Akahu vinculada."
         other: "%{count} contas Akahu vinculadas."
@@ -79,17 +149,31 @@ pt-BR:
       title: Vincular conta Akahu a %{account_name}
       description: Escolha uma conta Akahu não vinculada para conectar a esta conta.
       all_accounts_already_linked: Nenhuma conta Akahu não vinculada foi encontrada.
+      no_account_specified: Nenhuma conta especificada
+      no_api_token: Os tokens da Akahu não estão configurados. Configure-os nas Configurações.
       no_credentials_configured: Configure a Akahu nas configurações de provedores primeiro.
+      no_name_placeholder: (Sem nome)
+      configure_name_in_akahu: Não é possível importar - nomeie esta conta na Akahu
+      select_connection: Escolha uma conexão Akahu nas Configurações do provedor.
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
       account_already_linked: Esta conta já está vinculada a um provedor.
       cancel: Cancelar
       link_account: Vincular conta
     link_existing_account:
       success: Conta Akahu vinculada a %{account_name}.
       account_already_linked: Esta conta já está vinculada a um provedor.
+      api_error: "Erro da API: %{message}"
+      invalid_account_name: Não é possível vincular uma conta Akahu com o nome em branco.
+      missing_parameters: Selecione uma conta Akahu para vincular.
+      no_account_specified: Nenhuma conta especificada
+      no_api_token: Tokens da Akahu não encontrados. Configure-os nas Configurações do provedor.
       provider_account_already_linked: Esta conta Akahu já está vinculada.
+      provider_account_not_found: Conta Akahu não encontrada
+      select_connection: Escolha uma conexão Akahu antes de vincular contas.
     setup_accounts:
       title: Configurar contas Akahu
       subtitle: Escolha como cada conta Akahu deve aparecer no Sure.
+      creating_accounts: Criando contas...
       no_api_token: Configure as credenciais da Akahu primeiro.
       api_error: Não foi possível obter as contas da Akahu.
       fetch_failed: Não foi possível obter as contas
@@ -103,6 +187,13 @@ pt-BR:
         credit_card: Cartão de crédito
         investment: Investimento
         loan: Empréstimo
+      subtype_labels:
+        depository: "Subtipo de conta:"
+        credit_card: ""
+        investment: "Tipo de investimento:"
+        loan: "Tipo de empréstimo:"
+      subtype_messages:
+        credit_card: Os cartões de crédito serão configurados automaticamente como contas de cartão de crédito.
       create_accounts: Criar contas
       cancel: Cancelar
     complete_account_setup:
@@ -112,10 +203,16 @@ pt-BR:
       all_skipped: Nenhuma conta Akahu foi criada.
       no_accounts: Nenhuma conta Akahu foi selecionada.
       creation_failed: Não foi possível criar as contas Akahu.
+      creation_failed_count: "Não foi possível criar %{count} conta(s)."
+      partial_skipped: "%{created_count} conta(s) criada(s) com sucesso; %{skipped_count} conta(s) foram ignoradas."
+      partial_success: "%{created_count} conta(s) criada(s) com sucesso, mas %{failed_count} conta(s) falharam."
+      unexpected_error: Ocorreu um erro inesperado
     akahu_item:
       deletion_in_progress: Exclusão em andamento
       syncing: Sincronizando
       error: Erro
+      requires_update: A conexão precisa ser atualizada
+      update_credentials: Atualizar tokens
       status: Sincronizado há %{timestamp}
       status_with_summary: Sincronizado há %{timestamp} · %{summary}
       status_never: Nunca sincronizado

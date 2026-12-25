@@ -118,6 +118,30 @@ pt-BR:
         confirm_disconnect:
           title: Desconectar o assistente externo?
           body: Isso removerá a URL, o token e o ID do agente salvos e passará a usar o assistente integrado. Você pode se reconectar depois informando novas credenciais.
+      ai_local_chat_first_settings:
+        title: Modelo local, uma residência
+        description: Para uma residência executando um modelo local em hardware próprio, com um único processo worker. Lê os PDFs enviados e indexa os documentos antes de categorizar transações ou detectar estabelecimentos, e permite que o chat e outras requisições em espera os interrompam no modelo local; digitar na caixa de chat segura esse trabalho por um minuto. Deixe desativado quando várias famílias ou usuários compartilharem a IA, para que o trabalho em segundo plano continue avançando.
+        env_configured_message: Definido pela variável de ambiente AI_LOCAL_CHAT_FIRST.
+      web_push_settings:
+        title: Notificações no navegador
+        description: As notificações push no navegador precisam de um par de chaves VAPID e de um URI de contato. Gere um par aqui ou cole o seu. Quando definidas, as variáveis de ambiente têm prioridade.
+        env_configured_message: Você configurou com sucesso as notificações no navegador por meio das variáveis de ambiente WEB_PUSH_VAPID_PUBLIC_KEY, WEB_PUSH_VAPID_PRIVATE_KEY e WEB_PUSH_VAPID_SUBJECT.
+        generate_label: Gerar um par de chaves
+        generate_description: Cria um novo par de chaves neste servidor. Um URI de contato existente é mantido; caso contrário, é definido como a URL da sua instância ou como o seu endereço de e-mail quando esta página for servida por HTTP simples. Não requer linha de comando.
+        generate_button: Gerar par de chaves
+        regenerate_button: Gerar novo par de chaves
+        replace_button: Substituir par de chaves
+        rotation_warning: Gerar novamente substitui o par atual. Dispositivos que ativaram notificações com o par antigo param de recebê-las até usarem “Ativar este dispositivo” novamente em Preferências.
+        confirm_regenerate:
+          title: Substituir o par de chaves?
+          body: Dispositivos que ativaram notificações com o par atual pararão de recebê-las até que cada um ative as notificações novamente.
+        public_key_label: Chave pública
+        public_key_placeholder: Chave pública em Base64 URL-safe
+        private_key_label: Chave privada
+        private_key_placeholder: Chave privada em Base64 URL-safe
+        save_keys: Salvar configurações de notificações no navegador
+        subject_label: URI de contato
+        subject_placeholder: "mailto:voce@exemplo.com ou https://sure.exemplo.com"
       brand_fetch_settings:
         description: Insira o Client ID fornecido pelo Brandfetch
         env_configured_message: Seu Client ID do Brandfetch foi configurado com sucesso através da variável de ambiente BRAND_FETCH_CLIENT_ID.
@@ -159,6 +183,7 @@ pt-BR:
         preview_pill: Prévia
         description: Escolha qual provedor categoriza as transações. Isso é independente do provedor de IA acima, que cuida do chat e do processamento de PDFs.
         env_notice: Definido como %{type} por variáveis de ambiente.
+        unsupported_env_endpoint: Este endpoint do Jev não é suportado e foi ignorado (precisa terminar em /v1/systemone ou /alpha/decisions). A categorização continua usando o provedor de IA até que você o corrija.
         provider_label: Provedor de categorização
         provider_llm: Provedor de IA (OpenAI ou Anthropic)
         provider_jev: Jev (TypeSafe)
@@ -351,8 +376,16 @@ pt-BR:
         invalid_anthropic_base_url: A URL base da Anthropic deve ser uma URL http(s).
         anthropic_model_required_for_base_url: O modelo da Anthropic é obrigatório quando uma URL base personalizada é definida.
         invalid_jev_endpoint: O endpoint do Jev precisa ser uma URL https. HTTP simples só é aceito para localhost.
+        unsupported_jev_endpoint: O endpoint do Jev precisa ser uma URL http(s) terminando em /v1/systemone (TypeSafe ou um servidor que fale o mesmo protocolo) ou /alpha/decisions (Jev via OpenRouter).
+        invalid_plaid_refresh_mode: Modo de atualização de transações do Plaid inválido.
+        web_push_key_mismatch: As chaves de push do navegador não formam um par compatível. Cole as duas chaves de um mesmo par.
+        web_push_private_key_invalid: A chave privada de push do navegador é inválida. Cole uma chave privada em Base64 URL-safe de um par de chaves VAPID.
+        web_push_subject_invalid: "O URI de contato do push do navegador deve ser um endereço mailto: ou uma URL https://."
         invalid_categorization_rate: "%{field} precisa ser um número entre 0 e 1."
         scheduler_sync_failed: Configurações salvas, mas não foi possível atualizar o agendamento de sincronização. Tente novamente ou verifique os logs do servidor.
+      generate_web_push_keys:
+        success: Chaves de notificações no navegador geradas. Abra Preferências, ative os recursos em prévia se necessário e selecione “Ativar este dispositivo” para ativar as notificações.
+        env_configured: As chaves de notificações no navegador estão definidas por variáveis de ambiente. Remova-as para gerar chaves aqui.
       disconnect_external_assistant:
         external_assistant_disconnected: Assistente externo desconectado
       clear_cache:
@@ -386,3 +419,10 @@ pt-BR:
         include_pending_label: Incluir transações pendentes
         include_pending_description: Quando ativado, as transações pendentes (ainda não compensadas) serão importadas e conciliadas automaticamente quando forem lançadas. Desative se o seu banco fornece dados de pendentes pouco confiáveis.
         env_configured_message: Esta configuração está desativada porque uma variável de ambiente do provedor (SIMPLEFIN_INCLUDE_PENDING ou PLAID_INCLUDE_PENDING) está definida. Remova-a para ativar esta configuração.
+        plaid_transactions_refresh_mode_label: Atualização sob demanda de transações do Plaid
+        plaid_transactions_refresh_mode_description: Controla quando o Sure chama o endpoint faturável /transactions/refresh do Plaid (cobrado por requisição). O /transactions/sync normal continua rodando sem custo por chamada.
+        plaid_transactions_refresh_modes:
+          never: Nunca
+          manual: Apenas sincronizações manuais
+          all: Sincronizações manuais e automáticas
+        plaid_refresh_mode_env_configured_message: Esta configuração está desativada porque a variável de ambiente PLAID_TRANSACTIONS_REFRESH_MODE está definida. Remova-a para gerenciar esta configuração aqui.

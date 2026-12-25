@@ -23,3 +23,6 @@ pt-BR:
     truelayer_scheduling_failed:
       one: "Importação do TrueLayer: não foi possível agendar a atualização de saldo de %{count} conta"
       other: "Importação do TrueLayer: não foi possível agendar a atualização de saldo de %{count} contas"
+    coinstats_wallet_refresh_failed: Não foi possível atualizar os saldos da carteira pela CoinStats. Os saldos existentes foram mantidos.
+    coinstats_defi_refresh_failed_all: Não foi possível atualizar totalmente as posições de DeFi. Algumas posições podem estar desatualizadas.
+    coinstats_defi_refresh_failed: Não foi possível atualizar totalmente as posições de DeFi para %{wallet}. Algumas posições podem estar desatualizadas.

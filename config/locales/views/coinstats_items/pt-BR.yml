@@ -70,6 +70,7 @@ pt-BR:
       status: Sincronizado há %{timestamp}
       status_never: Nunca sincronizado
       status_with_summary: Sincronizado há %{timestamp} • %{summary}
+      partial_sync_warning: A última sincronização foi concluída com erros — alguns saldos ou posições de DeFi não foram atualizados (veja o resumo da sincronização)
       update_api_key: Atualizar chave de API
       delete: Excluir
       no_wallets_title: Nenhuma carteira cripto conectada

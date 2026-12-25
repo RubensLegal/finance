@@ -98,6 +98,12 @@ pt-BR:
       riester:
         short: Riester
         long: Riester-Rente
+      ike:
+        short: IKE
+        long: Conta de aposentadoria individual (IKE)
+      ikze:
+        short: IKZE
+        long: Conta de previdência individual (IKZE)
       nps:
         short: NPS
         long: National Pension System

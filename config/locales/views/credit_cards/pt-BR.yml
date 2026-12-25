@@ -12,6 +12,8 @@ pt-BR:
     edit:
       edit: Editar %{account}
     form:
+      after_intro_apr: Taxa após a promocional
+      after_intro_apr_placeholder: '24,9'
       annual_fee: Taxa anual
       annual_fee_placeholder: '99'
       apr: Taxa de juros anual
@@ -20,10 +22,24 @@ pt-BR:
       available_credit_placeholder: '10000'
       credit_limit: "Limite de crédito"
       credit_limit_placeholder: '10000'
+      day_count_convention: Base de cálculo dos juros
+      day_count_convention_actual_360: Real/360
+      day_count_convention_actual_365: Real/365
+      day_count_convention_hint: Como o emissor do seu cartão converte a taxa anual em uma taxa diária.
       due_day: Dia de vencimento
+      due_days_after_close: Dias do fechamento até o vencimento
+      due_days_after_close_hint: Para um cartão com vencimento em um número fixo de dias após o fechamento de cada fatura. Quando definido, substitui o dia de vencimento. As faturas enviadas fornecem a data real de fechamento de cada mês.
       expiration_date: Data de validade
+      intro_apr: Taxa promocional
+      intro_apr_description: Para uma taxa promocional, informe a taxa anual acima como a taxa promocional, o dia em que ela termina e a taxa após ela. Os juros são calculados pela taxa promocional até esse dia e pela taxa posterior a partir dele. Limpe a data de término para tornar a taxa posterior a sua taxa anual.
+      intro_apr_expires_on: A taxa promocional termina em
       minimum_payment: Pagamento mínimo
       minimum_payment_placeholder: '100'
+      minimum_payment_floor: Valor mínimo absoluto
+      minimum_payment_floor_placeholder: '20'
+      minimum_payment_percent: Percentual do mínimo (%)
+      minimum_payment_percent_placeholder: '2'
+      minimum_payment_rule_description: Se o pagamento mínimo do seu cartão for uma parcela de cada fatura, informe o percentual e o menor valor possível. O mínimo passa a ser calculado sobre o saldo de cada fatura, truncado nos centavos, e substitui o mínimo fixo acima. Um valor mínimo sozinho não tem efeito; ele só se aplica junto com um percentual. Em um cartão vinculado via Plaid, o mínimo informado pelo seu banco tem prioridade. Valores acima do limite ou não pagos de faturas anteriores não são incluídos.
       statement_close_day: Dia de fechamento da fatura
       statement_cycle_description: O dia do mês em que a fatura fecha e o dia em que o pagamento vence. Com eles definidos, a aba Visão geral mostra o valor da última fatura e o que está se acumulando para a próxima. Um cartão vinculado preenche esses dados automaticamente e mantém o que você definiu manualmente.
       sophtron_balance_sign_auto: Automático
@@ -50,12 +66,18 @@ pt-BR:
         apr: Taxa anual
         balance_carried_label: Saldo remanescente
         balance_updates: Atualizações de saldo
+        bank_minimum_label: Mínimo do banco
         charges: Compras
         estimated_interest_label: Juros estimados
         interest_awaiting_sync: "Os juros ficam desconhecidos até que seus saldos sejam atualizados."
         interest_if_not_paid_by: "%{amount} se a fatura não for paga integralmente até %{date}"
         interest_not_paid_by: "%{amount}, fatura não paga integralmente até %{date}"
         interest_if_not_paid: "%{amount} se a fatura não for paga integralmente"
+        grace_line: Pague %{amount} até %{date} e as compras feitas desde então não terão juros
+        intro_apr_until:
+          one: Até %{date} (1 dia), depois %{rate}
+          other: Até %{date} (%{count} dias), depois %{rate}
+        minimum_label: Mínimo
         interest_residual: "%{amount}, juros residuais de uma fatura anterior não paga integralmente"
         daily_rate_label: Taxa diária
         closes_on_days:
@@ -70,11 +92,16 @@ pt-BR:
           one: Vence em %{date} (falta 1 dia)
           other: Vence em %{date} (faltam %{count} dias)
         credit_toward_next: Crédito para a próxima fatura
+        earlier_bill_remaining: "%{amount} de uma fatura anterior vence até lá"
+        earlier_bill_unknown: Um valor desconhecido de uma fatura anterior vence até lá
         edit_card_details: Editar dados do cartão
+        next_statement_forecast: Próxima fatura de cerca de %{amount} se nada mais for pago ou lançado, com vencimento em %{date}
         payments_applied: Pagamentos aplicados
         scheduled_payment: Pagamento agendado de %{amount} em %{date}
         since_last_statement: Desde a última fatura
         statement_balance: Valor da fatura
+        statement_gap: Não consta nos registros da sua conta
+        statement_gap_on_records: Nos seus registros, mas não na fatura
         credit_limit: "Limite de crédito"
         utilization: "Usando %{percent} do limite"
         status_paid: Paga

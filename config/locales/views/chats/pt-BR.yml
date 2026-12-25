@@ -4,6 +4,7 @@ pt-BR:
     demo_banner_title: "Modo de Demonstração Ativo"
     demo_banner_message: "Tokens de LLM gratuitos por cortesia do Vercel AI Gateway. Os resultados podem variar, pois alteramos frequentemente os pesos dos modelos para fins de teste. Consulte a documentação da Vercel para saber para onde vão suas conversas! 🤖"
     thinking: "Pensando..."
+    waiting_in_line: "Aguardando na fila..."
     ai_busy: Só estou terminando uma tarefa em segundo plano e já vou direto para a sua mensagem.
     reservation:
       ready_html: Adiei algumas tarefas em segundo plano para cuidar direto da sua mensagem. Elas voltam em %{countdown} s, então continue digitando!

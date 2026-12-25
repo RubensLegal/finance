@@ -83,6 +83,10 @@ pt-BR:
       loan_payment: Pagamento de empréstimo
       account_label: Conta
       amount: Valor
+      balance_unavailable: Saldo ainda não disponível
+      labels: Tags
+      transfer_tooltip: "%{type}: %{from_account} %{arrow} %{to_account}"
+      transfer_tooltip_account_only: "%{type}: %{account}"
       category_label: Categoria
       date_label: Data
       delete: Excluir
@@ -108,6 +112,9 @@ pt-BR:
       create_bill: Criar conta a pagar
       mark_recurring_subtitle: Acompanhe como uma transação recorrente. A variação de valor é calculada automaticamente com base nos últimos 6 meses de transações similares.
       mark_recurring_title: Transação Recorrente
+      create_rule: Criar regra
+      create_rule_subtitle: Automatize futuras transações como esta.
+      create_rule_title: Criar regra
       applied_to_title: Contas pagas por esta transação
       applied_to_detail: "%{amount} para a conta a pagar com vencimento em %{date}"
       applied_to_unreviewed: Requer revisão
@@ -154,6 +161,8 @@ pt-BR:
       transfer_or_debt_payment: Transferência ou pagamento de dívida?
       open_matcher: Abrir vinculação
       convert: Converter
+      account: Conta
+      notes: Notas
     activity_labels:
       buy: Compra
       sell: Venda
@@ -217,6 +226,8 @@ pt-BR:
       review_recommended_tooltip: Grande diferença de valor — recomenda-se revisar para verificar se é uma duplicata
       scheduled: Agendada
       scheduled_tooltip: Com data futura — não afetará seu saldo até lá
+      one_time_income_tooltip: Receita pontual (excluída das médias)
+      one_time_expense_tooltip: Despesa pontual (excluída das médias)
       split: Dividida
       split_tooltip: Esta transação foi dividida em várias partes
       split_child_tooltip: Parte de uma transação dividida
@@ -406,6 +417,7 @@ pt-BR:
           ai_history: Histórico de IA
           attachment_with: Com anexo
           attachment_without: Sem anexo
+          budget: "Orçamento: %{name}"
         attachment_filter:
           with: Com anexo
           without: Sem anexo
@@ -445,6 +457,7 @@ pt-BR:
         filter: Filtrar
     attachments:
       cannot_exceed: Não é possível ter mais de %{count} anexos por transação
+      too_many_parts: Envie no máximo %{count} arquivos por requisição
       uploaded_one: Anexo enviado com sucesso
       uploaded_many: "%{count} anexos enviados com sucesso"
       failed_upload: "Falha ao enviar o anexo: %{error}"

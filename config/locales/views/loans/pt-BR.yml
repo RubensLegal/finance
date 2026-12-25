@@ -83,6 +83,7 @@ pt-BR:
         clear: Limpar
         comparison_basis: Em comparação com pagar a parcela atual sem nenhum valor extra, a partir do saldo de hoje.
         dated_note: Os valores extras semanais e quinzenais são contabilizados na parcela seguinte a cada pagamento, então a economia de juros mostrada pode estar subestimada, nunca superestimada.
+        extra: Extra
         extra_not_cleared: Mesmo com este valor extra, o empréstimo não é quitado até o vencimento original. Tente um valor maior.
         frequencies:
           fortnightly: Quinzenal
@@ -100,16 +101,22 @@ pt-BR:
         no_scheduled_repayments: Não restam parcelas previstas neste empréstimo, mas ainda há saldo devedor, então não há parcela à qual somar um valor extra.
         not_applicable: Não há mais nada a pagar neste empréstimo, então não há pagamento extra para simular.
         payoff_with_extra: Quitação com o extra
+        revised_schedule: Cronograma revisado
+        revised_schedule_intro: Cada parcela com o valor extra, até o empréstimo ser quitado. Parcela é o pagamento programado; Extra é o que você adiciona naquele período.
         total_cost: Custo total a partir de hoje
         total_cost_not_cleared: Não quitado até o vencimento original
         total_cost_saved: "%{amount} a menos do que sem o extra"
         variable_rate_notice: A taxa deste empréstimo muda ao longo do tempo. Estes valores aplicam as alterações de taxa já registradas; uma alteração que ainda não foi registrada mudará estes valores.
       repayment_progress:
+        estimated_interest: Os juros são estimados a partir do cronograma.
+        incomplete_data: Alguns pagamentos não puderam ser convertidos para a moeda do empréstimo, então estes totais podem estar incompletos.
         instalment: Parcela %{number} · %{date}
         insurance: Seguro
         interest: Juros
         of_original: de %{amount}
+        paid_so_far: Pago até agora · %{date}
         principal: Amortização
+        principal_and_interest: Amortização + juros
         repaid: Pago
         total: Total
       schedule:
@@ -136,6 +143,7 @@ pt-BR:
         leverage_band_high: Alta
         leverage_band_moderate: Moderada
         leverage_multiple: "%{ratio}x"
+        loan_to_value: "%{percentage} do valor de compra financiado (LTV)"
         monthly_payment: Parcela Mensal
         not_applicable: N/A
         original_payoff_date: Data de Quitação Original

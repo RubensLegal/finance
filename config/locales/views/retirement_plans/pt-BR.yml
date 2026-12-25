@@ -1,0 +1,164 @@
+---
+pt-BR:
+  retirement_plans:
+    edit:
+      heading: Configurações de independência financeira
+    form:
+      safe_withdrawal_rate: Taxa segura de retirada (%)
+      safe_withdrawal_rate_hint: A parcela da sua carteira da qual você planeja viver a cada ano. 4% é a regra prática mais comum.
+      expected_annual_return: Retorno anual esperado (%)
+      savings_rate: Taxa de poupança (%)
+      savings_rate_placeholder: Calculada a partir das suas receitas e despesas
+      savings_rate_hint: "Deixe em branco para usar o que você realmente poupa, com base na mediana mensal das suas receitas e despesas nos últimos 12 meses completos. A taxa é aplicada à sua receita registrada de %{income} por ano."
+      savings_rate_zero: Suas despesas registradas estão iguais ou acima das suas receitas registradas, então a taxa de poupança calculada é 0% e o plano não acrescenta nada vindo da sua renda. Defina uma taxa de poupança para planejar com ela.
+      no_tracked_income: Nenhuma receita foi registrada nos últimos 12 meses completos, então o plano não acrescenta nada vindo da sua renda, independentemente da taxa de poupança. O cálculo considera as receitas que entram nas suas contas.
+      retirement_date: Data de aposentadoria
+      retirement_date_hint: O plano funciona por anos civis, portanto você passa a contar como aposentado a partir de 1º de janeiro do ano desta data.
+      save: Salvar
+      planner_heading: Planejador ano a ano
+      mode: Planejar para
+      modes:
+        traditional: Aposentar na minha data de aposentadoria
+        fire: Aposentar assim que o dinheiro permitir
+      birth_year: Ano de nascimento
+      end_age: Planejar até a idade
+      inflation_rate: Inflação (%)
+      returns_hint: O retorno esperado é o seu retorno composto anual antes da inflação. Os valores são antes dos impostos.
+      return_volatility: Volatilidade do retorno (%)
+      return_volatility_hint: O quanto o retorno de um ano costuma variar em relação ao esperado. 12% corresponde aproximadamente a uma carteira equilibrada; ações sozinhas variam mais.
+      funding_accounts: Financiar o plano com
+      funding_accounts_hint: Marque as contas das quais o seu plano se alimenta. Sem nenhuma marcada, ele usa todas as suas contas em dinheiro, de investimento e cripto.
+      success_target: Meta de confiança (%)
+    update:
+      success: Configurações de independência financeira salvas
+    summary:
+      fi_number: Meta de independência financeira
+      fi_number_explainer: "%{expenses} por ano de custo de vida a uma taxa de retirada de %{rate}"
+      assets: "%{amount} em dinheiro e investimentos"
+      progress: "%{percent}% do caminho"
+      independent: "Financeiramente independente · %{percent}%"
+      progress_aria: Progresso rumo à sua meta de independência financeira
+      savings_rate: Taxa de poupança
+      of_income: "de %{income} por ano"
+      derived: das suas receitas e despesas
+      savings_rate_zero: Suas despesas registradas estão iguais ou acima das suas receitas registradas, então o plano não acrescenta nada vindo da sua renda. Defina uma taxa de poupança nas configurações para planejar com ela.
+      no_tracked_income: Nenhuma receita foi registrada nos últimos 12 meses completos, então o plano não acrescenta nada vindo da sua renda, independentemente da taxa de poupança. O cálculo considera as receitas que entram nas suas contas.
+      no_expenses: Adicione algumas despesas para ver sua meta de independência financeira. Ela é calculada a partir da mediana mensal das suas despesas nos últimos 12 meses completos, deixando de fora pagamentos de empréstimos e dinheiro investido.
+      unconverted:
+        one: 1 conta não foi considerada porque não tem taxa de câmbio para hoje.
+        other: "%{count} contas não foram consideradas porque não têm taxa de câmbio para hoje."
+      edit: Configurações
+      planner: Planejador ano a ano
+    show:
+      title: Planejador de aposentadoria
+      subtitle: Sua carteira ano a ano, até a idade que você planeja.
+      settings: Configurações
+      unconverted_streams:
+        one: 1 linha de despesa ou receita ficou fora do plano porque não tem taxa de câmbio para hoje.
+        other: "%{count} linhas de despesa ou receita ficaram fora do plano porque não têm taxa de câmbio para hoje."
+      unconverted_accounts:
+        one: 1 conta ficou fora do plano porque não tem taxa de câmbio para hoje.
+        other: "%{count} contas ficaram fora do plano porque não têm taxa de câmbio para hoje."
+      monte_carlo: Chance de sucesso
+      monte_carlo_loading: Executando %{paths} simulações do seu plano.
+      streams: Despesas e receitas
+      add_stream: Adicionar
+      streams_explainer: Estas linhas conduzem seu plano ano a ano. Sua meta de independência financeira é calculada a partir das suas despesas nos últimos 12 meses, então alterar uma linha aqui muda o plano, mas não essa meta.
+      no_streams: Nada adicionado ainda. Seu custo de vida e as parcelas de empréstimos são adicionados na primeira vez que você salvar suas configurações.
+      columns:
+        name: Nome
+        kind: Tipo
+        years: Anos
+        amount: Valor
+      stream_kinds:
+        expense: Despesa
+        income: Receita
+        one_off: Valor único
+      stream_years: "todo ano, de %{from} a %{to}"
+      stream_once: "uma vez, em %{year}"
+      now: agora
+      end_age: fim do plano
+      fixed: valor fixo
+      edit: Editar
+      delete: Excluir
+      confirm_delete: Excluir %{name}?
+    planner:
+      add_spending: Adicionar despesa
+      settings: Configurações
+      needs:
+        birth_year: Adicione seu ano de nascimento nas configurações para ver seu plano ano a ano.
+        retirement_date: Adicione uma data de aposentadoria nas configurações ou mude para se aposentar assim que o dinheiro permitir.
+        retirement_spending: Adicione as despesas que sua aposentadoria precisa cobrir para ver até quando o dinheiro dura. Sem nada para gastar, qualquer ano serviria.
+        spending_unconverted: Suas despesas na aposentadoria aguardam uma taxa de câmbio para a sua moeda, então ainda não há o que planejar.
+        years: Suas configurações não deixam anos para planejar. Confira seu ano de nascimento, a idade até a qual você planeja e sua data de aposentadoria.
+      outcome:
+        fire: "Com o retorno esperado, você poderia se aposentar em %{year}, aos %{age} anos, e o dinheiro dura até o fim do plano."
+        fire_unreachable: "Com o retorno esperado, nenhum ano de aposentadoria dura até os %{end_age} anos. Aposentando-se no último ano com despesas a cobrir, o dinheiro acaba aos %{age} anos."
+        lasts: "Com o retorno esperado, o dinheiro dura até os %{end_age} anos."
+        runs_out: "Com o retorno esperado, o dinheiro acaba aos %{age} anos."
+      assumptions: Retornos esperados, não uma previsão. Antes dos impostos. O crescimento usa uma única taxa anual em todas as suas contas financiadoras.
+      chart: Carteira ao fim de cada ano, em dinheiro de hoje
+      table_label: Seu plano ano a ano
+      columns:
+        year: Ano
+        age: Idade
+        contribution: Aportes
+        withdrawal: Retiradas
+        growth: Rendimento
+        end_value: Fim do ano
+        end_value_real: Em dinheiro de hoje
+      milestones:
+        title: Marcos, em dinheiro de hoje
+        names:
+          fi_25: 25% da sua meta de IF
+          fi_50: 50% da sua meta de IF
+          fi_75: 75% da sua meta de IF
+          fi_100: Independência financeira
+          coast: Coast FI
+        reached: Alcançado
+        in_year: "%{year}, aos %{age} anos"
+        not_reached: Não alcançado no plano
+        coast_hint: "Coast FI é quando suas economias atuais, sem novos aportes, crescem sozinhas até atingir sua meta de IF em %{year}."
+        fire_before_fi_number: "Sua meta de IF é %{multiple} vezes um ano de despesas, pela regra dos %{rate}. Aposentar-se em %{year} exige apenas que o dinheiro dure até os %{end_age} anos, contando receitas como uma previdência, por isso pode acontecer antes de atingir essa meta."
+    streams:
+      seeded:
+        living_costs: Custo de vida
+      form:
+        kind: Tipo
+        kinds:
+          expense: Despesa
+          income: Receita, como previdência ou pensão
+          one_off: Valor único
+        name: Nome
+        annual_amount: Valor
+        annual_amount_hint: Valor anual para despesas ou receitas. Um valor único é pago uma vez, no ano De.
+        start_year: Do ano
+        start_year_placeholder: Agora
+        end_year: Até o ano
+        end_year_placeholder: Fim do plano
+        end_year_hint: Deixe em branco para um valor único.
+        indexed: Corrige pela inflação
+        indexed_hint: Desative para valores fixos, como a parcela de um empréstimo.
+        save: Salvar
+      new:
+        heading: Adicionar despesa ou receita
+      edit:
+        heading: Editar despesa ou receita
+      create:
+        success: Adicionado
+      update:
+        success: Salvo
+      destroy:
+        success: Excluído
+    monte_carlo:
+      unavailable: Não é possível simular este plano. Confira seu ano de nascimento, a idade até a qual você planeja e sua data de aposentadoria.
+      success_rate: Chance de o dinheiro durar
+      success_rate_hint: "Proporção dos %{paths} mercados simulados em que o dinheiro dura até o fim do plano, aposentando-se em %{year}."
+      stress: Se os piores anos vierem primeiro
+      stress_hint: Os mesmos retornos, mas com os piores anos de cada simulação no início da aposentadoria.
+      confident_year: "Aposentadoria mais cedo com %{target} de confiança"
+      at_age: "aos %{age} anos"
+      no_confident_year: "Nenhum ano de aposentadoria atinge a meta antes dos %{end_age} anos."
+      heatmap: Chance de sucesso por retorno esperado (linhas) e taxa de poupança (colunas)
+      heatmap_axes: Retorno / poupança
+      assumptions: "Os retornos anuais variam em torno do retorno esperado com %{volatility} de volatilidade, de forma independente a cada ano. Antes dos impostos."

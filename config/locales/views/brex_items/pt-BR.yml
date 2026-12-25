@@ -265,6 +265,7 @@ pt-BR:
       credentials_invalid: Token de API da Brex inválido ou permissões de conta insuficientes
       failed: A sincronização falhou. Tente novamente ou entre em contato com o suporte.
       import_failed: A importação da Brex falhou.
+      import_failed_with_error: "Falha na importação da Brex: %{error}"
       importing_accounts: Importando contas da Brex...
       processing_transactions: Processando transações...
       transactions_failed:

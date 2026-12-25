@@ -39,14 +39,61 @@ pt-BR:
         other: "%{count} instituições"
   monobank_items:
     default_connection_name: Conexão do Monobank
+    errors:
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
+    api_error:
+      common_issues: "Problemas comuns:"
+      expired_credentials: Crie um novo token pessoal em api.monobank.ua.
+      expired_credentials_label: "Token revogado:"
+      heading: Não foi possível conectar ao Monobank
+      invalid_token: Verifique seu token pessoal do Monobank nas Configurações do provedor.
+      invalid_token_label: "Token inválido:"
+      network: Verifique sua conexão com a internet.
+      network_label: "Problema de rede:"
+      permissions: Certifique-se de que o token pertença à conta do Monobank que você deseja vincular.
+      permissions_label: "Conta incorreta:"
+      service: O Monobank permite uma solicitação por minuto; aguarde um minuto e tente novamente.
+      service_label: "Ocupado ou fora do ar:"
+      settings_link: Verificar Configurações do provedor
+      title: Erro de conexão com o Monobank
+    setup_required:
+      description: Antes de vincular contas do Monobank, você precisa adicionar seu token pessoal do Monobank.
+      heading: Token pessoal não configurado
+      settings_link: Ir para Configurações do provedor
+      setup_steps: "Etapas de configuração:"
+      steps:
+        enter_token: Insira seu token pessoal do Monobank
+        find_section_html: "Encontre a seção <strong>Monobank</strong>"
+        open_settings_html: "Acesse <strong>Configurações > Provedores</strong>"
+        return_to_link: Volte aqui para vincular suas contas
+      title: Configuração do Monobank necessária
+    subtype_select:
+      placeholder:
+        subtype: Selecione o subtipo
+        type: Selecione o tipo
     syncer:
+      account_processing_failed:
+        one: "%{count} conta do Monobank falhou durante o processamento."
+        other: "%{count} contas do Monobank falharam durante o processamento."
+      account_sync_failed:
+        one: Não foi possível agendar a sincronização de %{count} conta do Monobank.
+        other: Não foi possível agendar a sincronização de %{count} contas do Monobank.
+      accounts_failed:
+        one: "Importação do Monobank: %{count} conta não foi atualizada"
+        other: "Importação do Monobank: %{count} contas não foram atualizadas"
+      balances_failed: "Contas cujo saldo não pôde ser atualizado: %{count}"
       failed: Não foi possível sincronizar a conexão do Monobank
+      import_failed: A importação do Monobank falhou.
+      import_failed_with_error: "Importação do Monobank: %{error}"
       importing_accounts: Importando contas do Monobank...
       checking_account_configuration: Verificando a configuração da conta...
       accounts_need_setup:
         one: "%{count} conta precisa de configuração..."
         other: "%{count} contas precisam de configuração..."
       processing_transactions: Processando transações...
+      transactions_failed:
+        one: "Importação do Monobank: falha ao buscar transações de %{count} conta"
+        other: "Importação do Monobank: falha ao buscar transações de %{count} contas"
       calculating_balances: Calculando saldos...
     provider_panel:
       add_connection: Adicionar conexão do Monobank
@@ -61,6 +108,7 @@ pt-BR:
       sync: Sincronizar
       disconnect: Desconectar
       disconnect_confirm: Tem certeza de que deseja desconectar %{name}?
+      disconnect_label: "Desconectar %{name}"
       rate_limit_notice: O Monobank permite uma solicitação por minuto; por isso, cada sincronização busca poucas contas por vez, e o histórico mais antigo chega ao longo de várias sincronizações.
     create:
       success: Conexão do Monobank salva.
@@ -72,10 +120,25 @@ pt-BR:
       title: Vincular contas do Monobank
       description: Escolha os cartões ou cofrinhos do Monobank que deseja adicionar.
       no_accounts_found: Nenhuma conta não vinculada do Monobank foi encontrada.
+      no_api_token: O token do Monobank não está configurado. Configure-o nas Configurações.
       no_credentials_configured: Configure o Monobank nas configurações do provedor primeiro.
+      no_name_placeholder: (Sem nome)
+      configure_name_in_monobank: Não é possível importar - nomeie esta conta no Monobank
+      select_connection: Escolha uma conexão do Monobank nas Configurações do provedor.
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
       cancel: Cancelar
       link_accounts: Vincular contas
     link_accounts:
+      all_already_linked:
+        one: A conta selecionada (%{names}) já está vinculada
+        other: "Todas as %{count} contas selecionadas já estão vinculadas: %{names}"
+      api_error: "Erro da API: %{message}"
+      invalid_account_names:
+        one: Não é possível vincular uma conta com o nome em branco
+        other: Não é possível vincular %{count} contas com os nomes em branco
+      partial_invalid: "%{created_count} conta(s) vinculada(s) com sucesso, %{already_linked_count} já estavam vinculadas, %{invalid_count} conta(s) tinham nomes inválidos"
+      partial_success: "%{created_count} conta(s) vinculada(s) com sucesso. %{already_linked_count} conta(s) já estavam vinculadas: %{already_linked_names}"
+      select_connection: Escolha uma conexão do Monobank antes de vincular contas.
       success:
         one: "%{count} conta do Monobank vinculada."
         other: "%{count} contas do Monobank vinculadas."
@@ -87,18 +150,32 @@ pt-BR:
       title: Vincular conta do Monobank a %{account_name}
       description: Escolha uma conta do Monobank não vinculada para conectar a esta conta.
       all_accounts_already_linked: Nenhuma conta não vinculada do Monobank foi encontrada.
+      no_account_specified: Nenhuma conta especificada
+      no_api_token: O token do Monobank não está configurado. Configure-o nas Configurações.
       no_credentials_configured: Configure o Monobank nas configurações do provedor primeiro.
+      no_name_placeholder: (Sem nome)
+      configure_name_in_monobank: Não é possível importar - nomeie esta conta no Monobank
+      select_connection: Escolha uma conexão do Monobank nas Configurações do provedor.
+      unexpected_error: Ocorreu um erro inesperado. Tente novamente mais tarde.
       account_already_linked: Esta conta já está vinculada a um provedor.
       cancel: Cancelar
       link_account: Vincular conta
     link_existing_account:
       success: Conta do Monobank vinculada a %{account_name}.
       account_already_linked: Esta conta já está vinculada a um provedor.
+      api_error: "Erro da API: %{message}"
+      invalid_account_name: Não é possível vincular uma conta do Monobank com o nome em branco.
+      no_account_specified: Nenhuma conta especificada
+      no_api_token: Token do Monobank não encontrado. Configure-o nas Configurações do provedor.
       provider_account_already_linked: Esta conta do Monobank já está vinculada.
+      provider_account_not_found: Conta do Monobank não encontrada
       missing_parameters: Selecione uma conta do Monobank para vincular.
+      select_connection: Escolha uma conexão do Monobank antes de vincular contas.
     setup_accounts:
       title: Vincular contas do Monobank
       subtitle: Escolha como cada cartão ou cofrinho do Monobank deve aparecer no Sure.
+      creating_accounts: Criando contas...
+      fetch_failed: Não foi possível atualizar as contas
       no_api_token: Configure primeiro as credenciais do Monobank.
       api_error: Não foi possível atualizar as contas do Monobank; por isso, são exibidas as contas salvas na última sincronização.
       no_accounts_to_setup: Nenhuma conta para configurar
@@ -108,6 +185,8 @@ pt-BR:
       account_types:
         skip: Ignorar
         depository: Dinheiro
+      subtype_labels:
+        depository: "Subtipo de conta:"
       create_accounts: Criar contas
       cancel: Cancelar
     complete_account_setup:
@@ -117,10 +196,16 @@ pt-BR:
       all_skipped: Nenhuma conta do Monobank foi criada.
       no_accounts: Nenhuma conta do Monobank foi selecionada.
       creation_failed: Não foi possível criar as contas do Monobank.
+      creation_failed_count: "Não foi possível criar %{count} conta(s)."
+      partial_skipped: "%{created_count} conta(s) criada(s) com sucesso; %{skipped_count} conta(s) foram ignoradas."
+      partial_success: "%{created_count} conta(s) criada(s) com sucesso, mas %{failed_count} conta(s) falharam."
+      unexpected_error: Ocorreu um erro inesperado
     monobank_item:
       deletion_in_progress: Exclusão em andamento
       syncing: Sincronizando
       error: Erro
+      requires_update: A conexão precisa ser atualizada
+      update_credentials: Atualizar token
       status: Sincronizado há %{timestamp}
       status_with_summary: Sincronizado há %{timestamp} · %{summary}
       status_never: Nunca sincronizado

@@ -15,6 +15,14 @@ pt-BR:
         disable_modal_click_outside_description: Impede que os modais fechem ao clicar fora deles. Útil para evitar perder alterações não salvas acidentalmente.
         transactions_title: Transações
         transactions_subtitle: Personalize como as transações são exibidas
+        compact_title: Tabela compacta
+        compact_description: Usa um layout de linhas mais denso para exibir mais transações de uma vez. Aplica-se à página de transações e aos feeds de atividades das contas. Requer recursos em prévia.
+        group_by_date_title: Agrupar por data
+        group_by_date_description: Na tabela compacta, agrupa as transações por dia com cabeçalhos de data. Quando desativado, as transações aparecem em uma lista contínua nas duas páginas.
+        show_notes_title: Mostrar notas
+        show_notes_description: Exibe também as notas de cada transação nas listas de transações, como uma linha extra na lista padrão ou como uma coluna na tabela compacta. Quando desativado, as notas aparecem apenas nos detalhes da transação.
+        per_page_title: Transações por página
+        per_page_description: Quantidade padrão de transações exibidas por página em ambas as páginas. Você ainda pode alterar isso em qualquer uma das páginas.
         dashboard_title: Painel
         dashboard_subtitle: Personalize como o painel é exibido
         dashboard_two_column_title: Layout de duas colunas

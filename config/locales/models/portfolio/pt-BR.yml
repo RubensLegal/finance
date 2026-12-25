@@ -1,0 +1,11 @@
+---
+pt-BR:
+  activemodel:
+    errors:
+      models:
+        portfolio/allocation_targets:
+          attributes:
+            weights:
+              out_of_range: para %{class_name} deve ser um número de 0 a 100
+              total: devem somar 100, e não %{total}
+              unknown_class: informa uma classe de ativos desconhecida, %{class_name}

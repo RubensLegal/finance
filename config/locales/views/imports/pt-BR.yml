@@ -176,6 +176,9 @@ pt-BR:
         account_label: Conta
         name_label: Nome
         note_label: Observação
+        activity_label: Tipo de atividade
+        amount_label: Valor
+        activity_hint: Linhas marcadas como Dividendo, Juros ou Taxa são importadas usando a coluna de valor. Linhas de Compra e Venda continuam usando quantidade e preço, e o rótulo delas define a direção. A configuração de sinal da quantidade vale apenas para linhas sem rótulo de atividade.
         no_security_provider_warning: O provedor de preços de ativos não está configurado. A importação das suas negociações funcionará, mas o Sure não preencherá o histórico de preços. Acesse as configurações para configurá-lo.
         date_format_label: Formato da data
         apply_configuration: Aplicar configuração
@@ -371,6 +374,8 @@ pt-BR:
       invalid_account: Conta não encontrada.
     publish:
       started: Sua importação foi iniciada em segundo plano.
+      enqueue_failed: Não foi possível colocar a importação na fila. Nada foi publicado — tente novamente.
+      already_claimed: Esta importação já está sendo processada. Verifique novamente em instantes.
       max_rows_exceeded: Sua importação excede o número máximo de %{max} linhas.
       guest_new_categories_or_tags: Convidados não podem criar categorias nem tags. Associe-as às existentes ou deixe-as em branco.
     revert:
@@ -475,6 +480,7 @@ pt-BR:
           revert_failed: Falha na reversão
           complete: Concluída
           failed: Falhou
+          cancelled: Interrompida
         actions:
           revert: Reverter
           confirm_revert: Isso excluirá as transações importadas, mas você ainda poderá revisar e importar seus dados novamente a qualquer momento.
@@ -506,6 +512,8 @@ pt-BR:
       resume: Retomar %{type}
       sources: Fontes
       title: Nova importação
+      failed_documents_title: Alguns documentos não puderam ser indexados
+      failed_documents_description: Eles não estão pesquisáveis. Envie-os novamente para tentar de novo.
     create:
       file_too_large: O arquivo é grande demais. O tamanho máximo é %{max_size} MB.
       invalid_file_type: Tipo de arquivo inválido. Envie um arquivo CSV.
@@ -577,6 +585,7 @@ pt-BR:
         provider_merchant_id: ID no provedor
       provider_merchant_diff_row: "%{field}: mantendo %{kept}; o arquivo tem %{imported}"
     errors:
+      blank_dates: Informe uma data para cada linha antes de publicar.
       custom_column_requires_inflow: Importações com coluna personalizada exigem que uma coluna de entrada seja selecionada
       interrupted: O processo em segundo plano foi interrompido antes de terminar. Os dados importados foram desfeitos — você pode tentar novamente com segurança.
       presumed_lost: Marcada como falha porque a tarefa em segundo plano foi dada como perdida. Os dados importados foram desfeitos — você pode tentar novamente com segurança.
@@ -592,6 +601,8 @@ pt-BR:
       processing_title: Processando seu PDF
       processing_description: Estamos analisando seu documento com IA. Isso pode levar um momento. Você receberá um e-mail quando a análise terminar.
       check_status: Verificar status
+      stop: Parar
+      stopped_title: Processamento interrompido
       back_to_dashboard: Voltar ao painel
       failed_title: Falha no processamento
       failed_description: Não foi possível processar seu documento PDF. Tente novamente ou entre em contato com o suporte.
@@ -608,8 +619,58 @@ pt-BR:
       unknown_state_description: Esta importação está em um status inesperado. Volte às importações.
       processing_failed_with_message: "%{message}"
       processing_failed_generic: "Falha no processamento: %{error}"
+      account_errors:
+        no_credit: A conta do provedor de IA não tem mais créditos.
+        unauthorized: O provedor de IA rejeitou sua chave de API.
+        rate_limited: O provedor de IA está limitando as requisições desta conta.
+        model_missing: O provedor de IA não possui o modelo configurado.
       errors:
         provider_no_pdf_support: O provedor de IA não oferece suporte ao processamento de PDF
+        unavailable:
+          default: Nenhum modelo configurado nesta instância consegue ler este PDF.
+          not_configured: A importação de PDF precisa de um provedor de IA. Peça ao seu administrador para configurar um.
+          capability_missing: O modelo de IA configurado nesta instância não consegue ler documentos.
+          no_text_layer: Este PDF é uma digitalização sem texto, então não pode ser lido como texto. Leia-o como Automático, Imagens ou OCR se um modelo configurado aqui conseguir ler páginas digitalizadas.
+          needs_documents: O modelo de IA configurado aqui não consegue ler um arquivo PDF diretamente. Em vez disso, leia-o como texto ou imagens.
+          needs_vision: O modelo de IA configurado aqui não consegue ler imagens de páginas. Em vez disso, leia-o como texto.
+          needs_ocr_route: Nenhum modelo de OCR está configurado nesta instância.
+          too_large: Este PDF excede o tamanho aceito pelo provedor de IA em um único arquivo. Divida-o em arquivos menores ou leia-o como texto ou imagens.
+          page_too_large: Uma página deste PDF é grande demais para ser lida como imagem. Salve o PDF com um tamanho de página menor e envie-o novamente.
+          missing_binary: "Este servidor não consegue transformar páginas de PDF em imagens: o pdftoppm (poppler-utils) não está instalado. Peça ao seu administrador para instalá-lo."
+          render_failed: Este servidor não conseguiu transformar as páginas do PDF em imagens. Tente novamente ou peça ao seu administrador para verificar os logs.
+          unreadable: Não foi possível abrir este arquivo como um PDF.
+          invalid_output: O modelo de IA configurado aqui respondeu, mas não em um formato que o Sure consiga ler como extrato. Tente outro modo de leitura ou um modelo que siga instruções JSON.
+      read_as:
+        label: Ler PDFs como
+        options:
+          auto: Automático
+          pdf: PDF
+          images: Imagens
+          ocr: OCR
+          text: Texto
+        unavailable: "%{option} (%{reason})"
+        reasons:
+          needs_documents: precisa de um modelo que leia PDFs
+          needs_vision: precisa de um modelo com visão
+          needs_ocr_route: precisa de um modelo de OCR
+      reread:
+        label: Ler novamente como
+        submit: Ler novamente
+        success: Lendo o extrato novamente.
+        enqueue_failed: Não foi possível colocar a releitura na fila, então a leitura atual foi mantida. Tente novamente.
+        not_allowed: Esta importação não pode ser lida novamente depois que suas transações são publicadas.
+      review_flag:
+        title: Confira estas transações antes de publicar
+        description: O extrato foi lido como %{way} e a extração falhou nestas verificações, então algumas linhas podem estar erradas ou faltando.
+        checks:
+          balances: Os saldos inicial e final do extrato não foram encontrados, então não foi possível conferir as transações com eles.
+          reconciles: O saldo inicial somado a todas as transações não fecha com o saldo final.
+          amounts_in_source: Alguns valores não aparecem no texto do extrato.
+          dates_anchored: Muitas datas não correspondem às datas impressas ao lado de seus valores.
+          complete: Algumas páginas não puderam ser lidas, então pode haver transações faltando.
+        confirm_title: Publicar transações que falharam nas verificações?
+        confirm_body: Algumas linhas podem estar erradas ou faltando. Revise-as primeiro ou leia o extrato novamente de outra forma.
+        confirm_button: Publicar mesmo assim
       ready_for_review_title: Pronto para revisão
       ready_for_review_description:
         one: "%{count} transação do seu extrato ainda não está nesta conta. Revise e publique para adicioná-la."

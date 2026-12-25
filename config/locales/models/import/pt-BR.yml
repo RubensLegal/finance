@@ -16,3 +16,9 @@ pt-BR:
           attributes:
             raw_file_str:
               invalid_csv_format: não é um formato CSV válido
+        import/row:
+          attributes:
+            entity_type:
+              unsupported_trade_activity: deve ser Compra (Buy), Venda (Sell), Dividendo (Dividend), Juros (Interest) ou Taxa (Fee)
+            amount:
+              required_for_trade_activity: é obrigatório para linhas de Dividendo, Juros e Taxa

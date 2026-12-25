@@ -25,6 +25,7 @@ pt-BR:
       type_dividend: Dividendo
       type_interest: Juros
       dividend_requires_security: O ativo é obrigatório para dividendos
+      security_required: Um ativo (ticker) é obrigatório
       trade_requires_security: Um ativo (ticker) é obrigatório para negociações de compra e venda
     trade:
       scheduled: Agendada

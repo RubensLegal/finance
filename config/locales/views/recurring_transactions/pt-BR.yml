@@ -82,8 +82,16 @@ pt-BR:
       covered_income_confirm: Adicionar receita
       covered_income_create_anyway: Adicionar uma receita separada mesmo assim
     smart_fills:
+      stop: Parar
       create:
         failed: Não foi possível analisar o histórico de cobranças agora. O formulário manteve os valores da própria transação.
+        waiting: Lendo o histórico desta cobrança para sugerir os detalhes da conta a pagar.
+        worker_unhealthy: O worker em segundo plano que executa tarefas de IA pode estar fora do ar ou sobrecarregado.
+      result:
+        failed: Não foi possível analisar o histórico desta cobrança agora. Os valores da própria transação continuam aqui.
+        stopped: Interrompido. O modelo ainda pode concluir esta requisição; nada aqui será alterado.
+        no_changes: A análise terminou sem propor alterações para esta cobrança.
+        access_revoked: Esta transação não está mais disponível, então a sugestão dela não pode ser exibida.
     pick_entry:
       title: Encontre uma transação para começar
       income_title: Encontre um depósito para começar

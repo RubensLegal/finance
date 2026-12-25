@@ -13,9 +13,11 @@ pt-BR:
       success: Custo de aquisição desbloqueado. Ele poderá ser atualizado na próxima sincronização.
     remap_security:
       success: Ativo atualizado com sucesso.
+      failed: Não foi possível atualizar o ativo. Nada foi alterado; tente novamente.
       security_not_found: Não foi possível encontrar o ativo selecionado.
     reset_security:
       success: Ativo redefinido para o valor do provedor.
+      failed: Não foi possível redefinir o ativo. Nada foi alterado; tente novamente.
     sync_prices:
       success: Dados de mercado sincronizados com sucesso.
       unavailable: A sincronização de dados de mercado não está disponível para ativos offline.

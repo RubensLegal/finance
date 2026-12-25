@@ -12,6 +12,7 @@ pt-BR:
           duplicate_actions: A regra não pode ter ações duplicadas %{types}
           nested_conditions: Condições compostas não podem ser aninhadas
           split_not_alone: Uma regra de divisão não pode ter outras ações
+          conflicting_note_actions: Uma regra não pode definir e adicionar uma linha às notas da transação ao mesmo tempo
         rule/action:
           attributes:
             value:

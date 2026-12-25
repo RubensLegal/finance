@@ -6,6 +6,7 @@ pt-BR:
         transaction:
           attributes:
             attachments:
+              empty_file: o arquivo %{index} está vazio
               too_many: "não é possível exceder %{max} arquivos por transação"
               too_large: "O arquivo %{index} é muito grande (máximo de %{max_mb}MB)"
               invalid_format: "O arquivo %{index} possui um formato não suportado (%{file_format})"
