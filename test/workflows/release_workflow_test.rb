@@ -197,12 +197,12 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       git!(dir, "tag", "-a", "v0.7.7", "-m", "annotated")
       git!(dir, "push", "origin", "v0.7.7")
       assert run_step(dir, "merge", "compatibility", "COMPATIBILITY_VERSION" => "0.7.7").first
-      original = git!(remote, "rev-parse", "v0.7.7-alpha.3")
+      original = git!(dir, "--git-dir", remote, "rev-parse", "v0.7.7-alpha.3")
       git!(dir, "commit", "--allow-empty", "-m", "different")
       success, output = run_step(dir, "merge", "compatibility", "COMPATIBILITY_VERSION" => "0.7.7-alpha.3")
       assert_not success
       assert_includes output, "refusing to move"
-      assert_equal original, git!(remote, "rev-parse", "v0.7.7-alpha.3")
+      assert_equal original, git!(dir, "--git-dir", remote, "rev-parse", "v0.7.7-alpha.3")
     end
   end
 
