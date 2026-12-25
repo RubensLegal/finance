@@ -6,10 +6,10 @@ require "rails/all"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-module Sure
-  # Matches Rails::Application::Finisher#setup_default_session_store for Sure::Application
-  # ("_#{railtie_name.chomp("_application")}_session" → "_sure_session").
-  SESSION_COOKIE_KEY = "_sure_session"
+module Finance
+  # Matches Rails::Application::Finisher#setup_default_session_store for Finance::Application
+  # ("_#{railtie_name.chomp("_application")}_session" → "_finance_session").
+  SESSION_COOKIE_KEY = "_finance_session"
 
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.

@@ -1,8 +1,8 @@
 require "test_helper"
 require "rubocop"
-require Rails.root.join("lib/rubocop/cop/sure/no_ai_env")
+require Rails.root.join("lib/rubocop/cop/finance/no_ai_env")
 
-class RuboCop::Cop::Sure::NoAiEnvTest < ActiveSupport::TestCase
+class RuboCop::Cop::Finance::NoAiEnvTest < ActiveSupport::TestCase
   PERMANENT = %w[app/models/ai/legacy_env_config.rb db/migrate/**/*].freeze
 
   test "flags ENV reads of AI configuration" do
@@ -33,18 +33,18 @@ class RuboCop::Cop::Sure::NoAiEnvTest < ActiveSupport::TestCase
 
   # The allowlist in .rubocop.yml may only shrink: once a file stops reading AI ENV, it leaves.
   test "every allowlisted file still reads AI ENV" do
-    excluded = YAML.load_file(Rails.root.join(".rubocop.yml")).dig("Sure/NoAiEnv", "Exclude") - PERMANENT
+    excluded = YAML.load_file(Rails.root.join(".rubocop.yml")).dig("Finance/NoAiEnv", "Exclude") - PERMANENT
 
     excluded.each do |path|
       source = File.read(Rails.root.join(path))
-      assert offenses(source).any?, "#{path} no longer reads AI ENV; remove it from Sure/NoAiEnv's allowlist in .rubocop.yml"
+      assert offenses(source).any?, "#{path} no longer reads AI ENV; remove it from Finance/NoAiEnv's allowlist in .rubocop.yml"
     end
   end
 
   private
     def offenses(source)
-      config = RuboCop::Config.new({ "Sure/NoAiEnv" => { "Enabled" => true } }, "test.rb")
-      cop = RuboCop::Cop::Sure::NoAiEnv.new(config)
+      config = RuboCop::Config.new({ "Finance/NoAiEnv" => { "Enabled" => true } }, "test.rb")
+      cop = RuboCop::Cop::Finance::NoAiEnv.new(config)
       processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f, "test.rb")
       report = RuboCop::Cop::Commissioner.new([ cop ], [], raise_error: true).investigate(processed)
       assert_empty report.errors

@@ -1,8 +1,8 @@
 require "test_helper"
 require "rubocop"
-require Rails.root.join("lib/rubocop/cop/sure/ai_outside_capsule")
+require Rails.root.join("lib/rubocop/cop/finance/ai_outside_capsule")
 
-class RuboCop::Cop::Sure::AiOutsideCapsuleTest < ActiveSupport::TestCase
+class RuboCop::Cop::Finance::AiOutsideCapsuleTest < ActiveSupport::TestCase
   ALLOWED = [ "app/models/eval/**/*.rb", "lib/tasks/evals.rake" ].freeze
   CAPSULE = "app/models/ai/capsule.rb"
   JOB = "app/jobs/application_job.rb"
@@ -38,7 +38,7 @@ class RuboCop::Cop::Sure::AiOutsideCapsuleTest < ActiveSupport::TestCase
   end
 
   test "the allowlist is only the eval runner, its rake tasks and the capsule itself" do
-    config = YAML.load_file(Rails.root.join(".rubocop.yml")).fetch("Sure/AiOutsideCapsule")
+    config = YAML.load_file(Rails.root.join(".rubocop.yml")).fetch("Finance/AiOutsideCapsule")
 
     assert_equal ALLOWED + [ CAPSULE ], config.fetch("Exclude")
     assert_equal [ JOB ], config.fetch("AllowedWithinPaths")
@@ -57,8 +57,8 @@ class RuboCop::Cop::Sure::AiOutsideCapsuleTest < ActiveSupport::TestCase
   private
     def offenses(source, path: "app/models/test.rb")
       settings = { "Enabled" => true, "AllowedWithinPaths" => [ JOB ] }
-      config = RuboCop::Config.new({ "Sure/AiOutsideCapsule" => settings }, Rails.root.join(".rubocop.yml").to_s)
-      cop = RuboCop::Cop::Sure::AiOutsideCapsule.new(config)
+      config = RuboCop::Config.new({ "Finance/AiOutsideCapsule" => settings }, Rails.root.join(".rubocop.yml").to_s)
+      cop = RuboCop::Cop::Finance::AiOutsideCapsule.new(config)
       processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f, Rails.root.join(path).to_s)
       report = RuboCop::Cop::Commissioner.new([ cop ], [], raise_error: true).investigate(processed)
       assert_empty report.errors

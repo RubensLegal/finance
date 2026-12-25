@@ -2,7 +2,7 @@
 
 module RuboCop
   module Cop
-    module Sure
+    module Finance
       # Flags code that sets the AI capsule's mark itself. Every model call runs in a job on an AI
       # queue, and ApplicationJob is what marks one; evals are the only code that calls a model from
       # the command line, through `outside`. Each way in is allowlisted to the files that need it

@@ -1,8 +1,8 @@
 require "test_helper"
 require "rubocop"
-require Rails.root.join("lib/rubocop/cop/sure/sorted_list")
+require Rails.root.join("lib/rubocop/cop/finance/sorted_list")
 
-class RuboCop::Cop::Sure::SortedListTest < ActiveSupport::TestCase
+class RuboCop::Cop::Finance::SortedListTest < ActiveSupport::TestCase
   test "accepts a marked list in alphabetical order" do
     assert_empty offenses(<<~RUBY)
       # sorted
@@ -54,8 +54,8 @@ class RuboCop::Cop::Sure::SortedListTest < ActiveSupport::TestCase
   private
 
     def offenses(source)
-      config = RuboCop::Config.new({ "Sure/SortedList" => { "Enabled" => true } }, "test.rb")
-      cop = RuboCop::Cop::Sure::SortedList.new(config)
+      config = RuboCop::Config.new({ "Finance/SortedList" => { "Enabled" => true } }, "test.rb")
+      cop = RuboCop::Cop::Finance::SortedList.new(config)
       processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f, "test.rb")
       report = RuboCop::Cop::Commissioner.new([ cop ], [], raise_error: true).investigate(processed)
       assert_empty report.errors

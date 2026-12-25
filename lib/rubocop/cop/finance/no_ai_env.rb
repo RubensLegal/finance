@@ -2,7 +2,7 @@
 
 module RuboCop
   module Cop
-    module Sure
+    module Finance
       # Flags ENV reads of AI configuration. ENV variables are permanent once released and differ
       # between containers, so AI code reads its configuration through Ai::Config instead. Only the
       # loaders read the old variables.

@@ -2,7 +2,7 @@
 
 module RuboCop
   module Cop
-    module Sure
+    module Finance
       # Keeps a hash's keys, or an array's elements, in alphabetical order when the line
       # above the literal is the comment `# sorted`. Lists that every new provider extends
       # use it, so a new entry has a known place and two branches adding one rarely

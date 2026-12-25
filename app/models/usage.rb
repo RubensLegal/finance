@@ -48,7 +48,7 @@ class Usage
     return unless claim(event, claim_id)
 
     properties = {
-      sure_version: Sure.version.to_s,
+      sure_version: Finance.version.to_s,
       "$process_person_profile" => false,
       "$geoip_disable" => !web
     }

@@ -1,4 +1,4 @@
-module Sure
+module Finance
   class << self
     def version
       Calver.new(version_string)

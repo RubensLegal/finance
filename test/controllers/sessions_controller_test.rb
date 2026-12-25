@@ -1534,7 +1534,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "the session cookie is HttpOnly and SameSite=Lax" do
     sign_in @user
 
-    # Set-Cookie is an array and Rails' own _sure_session cookie carries the
+    # Set-Cookie is an array and Rails' own _finance_session cookie carries the
     # same flags, so a regex over the joined header matches across cookie
     # boundaries and passes even when session_token has neither. Isolate the
     # one cookie under test.

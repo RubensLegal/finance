@@ -2,7 +2,7 @@
 
 module RuboCop
   module Cop
-    module Sure
+    module Finance
       # Flags long heredocs in the AI layer and controllers:
       # a prompt is a file in app/prompts/<name>/ (instructions.txt.erb, input.txt.erb), rendered
       # by Ai::Prompt, so it's reviewed like code, can be overridden per route entry and per
