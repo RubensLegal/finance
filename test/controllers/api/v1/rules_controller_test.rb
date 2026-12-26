@@ -192,6 +192,32 @@ class Api::V1::RulesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "resource_type must be one of: transaction", JSON.parse(response.body)["message"]
   end
 
+  test "member does not see rules targeting private accounts they cannot access" do
+    member = users(:family_member)
+    member.api_keys.active.destroy_all
+    member_key = ApiKey.create!(
+      user: member, name: "Member Read", scopes: [ "read" ],
+      source: "web", display_key: "test_member_rules_#{SecureRandom.hex(8)}"
+    )
+    private_account = @family.accounts.create!(
+      name: "Admin Private Rule Account", owner: @user,
+      balance: 0, currency: "USD", accountable: Depository.new
+    )
+    private_rule = @family.rules.build(name: "Private Account Rule", resource_type: "transaction", active: true)
+    private_rule.conditions.build(condition_type: "transaction_account", operator: "=", value: private_account.id)
+    private_rule.actions.build(action_type: "set_transaction_name", value: "Private")
+    private_rule.save!
+
+    get api_v1_rules_url, headers: api_headers(member_key)
+    assert_response :success
+    rule_ids = JSON.parse(response.body)["data"].map { |rule| rule["id"] }
+    assert_includes rule_ids, @rule.id
+    assert_not_includes rule_ids, private_rule.id
+
+    get api_v1_rule_url(private_rule), headers: api_headers(member_key)
+    assert_response :not_found
+  end
+
   private
 
     def api_key_without_read_scope

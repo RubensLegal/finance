@@ -9,7 +9,7 @@ class FamilyExportsController < ApplicationController
   end
 
   def create
-    @export = Current.family.family_exports.create!
+    @export = Current.family.family_exports.create!(user: Current.user)
     FamilyDataExportJob.perform_later(@export)
 
     respond_to do |format|
@@ -21,7 +21,7 @@ class FamilyExportsController < ApplicationController
   end
 
   def index
-    @pagy, @exports = pagy(Current.family.family_exports.ordered, limit: safe_per_page)
+    @pagy, @exports = pagy(Current.family.family_exports.visible_to(Current.user).ordered, limit: safe_per_page)
     @breadcrumbs = [
       [ t("breadcrumbs.home"), root_path ],
       [ t("breadcrumbs.exports"), family_exports_path ]
@@ -35,7 +35,7 @@ class FamilyExportsController < ApplicationController
 
   def download
     if @export.downloadable?
-      redirect_to @export.export_file, allow_other_host: true
+      redirect_to rails_blob_path(@export.export_file, disposition: :attachment)
     else
       redirect_to family_exports_path, alert: t("family_exports.export_not_ready")
     end
@@ -57,7 +57,7 @@ class FamilyExportsController < ApplicationController
   private
 
     def set_export
-      @export = Current.family.family_exports.find(params[:id])
+      @export = Current.family.family_exports.visible_to(Current.user).find(params[:id])
     end
 
     def require_admin

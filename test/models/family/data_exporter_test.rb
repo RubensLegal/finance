@@ -405,6 +405,43 @@ class Family::DataExporterTest < ActiveSupport::TestCase
     end
   end
 
+  test "user-scoped export omits private accounts and account rules of other family members" do
+    admin = users(:family_admin)
+    member = users(:family_member)
+    @account.update!(owner: admin)
+    private_account = @family.accounts.create!(
+      name: "Member Private Vault",
+      owner: member,
+      accountable: Depository.new,
+      balance: 999,
+      currency: "USD"
+    )
+    private_entry = private_account.entries.create!(
+      date: Date.current,
+      amount: 55.55,
+      name: "Private Member Charge",
+      currency: "USD",
+      entryable: Transaction.new
+    )
+    private_rule = @family.rules.build(name: "Private Account Rule", resource_type: "transaction", active: true)
+    private_rule.conditions.build(condition_type: "transaction_account", operator: "=", value: private_account.id)
+    private_rule.actions.build(action_type: "set_transaction_name", value: "Private")
+    private_rule.save!
+
+    zip_data = Family::DataExporter.new(@family, user: admin).generate_export
+
+    Zip::File.open_buffer(zip_data) do |zip|
+      assert_includes zip.read("accounts.csv"), @account.name
+      refute_includes zip.read("accounts.csv"), private_account.name
+      refute_includes zip.read("transactions.csv"), private_entry.name
+      refute_includes zip.read("rules.csv"), private_rule.name
+      ndjson_content = zip.read("all.ndjson")
+      refute_includes ndjson_content, private_account.id
+      refute_includes ndjson_content, private_entry.id
+      refute_includes ndjson_content, private_rule.id
+    end
+  end
+
   test "exports rules in CSV format" do
     zip_data = @exporter.generate_export
 

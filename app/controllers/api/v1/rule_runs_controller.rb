@@ -44,6 +44,8 @@ class Api::V1::RuleRunsController < Api::V1::BaseController
     end
 
     def rule_runs_scope
-      RuleRun.for_family(current_resource_owner.family).includes(:rule)
+      RuleRun.for_family(current_resource_owner.family)
+        .where(rule_id: current_resource_owner.family.rules.visible_to(current_resource_owner).select(:id))
+        .includes(:rule)
     end
 end

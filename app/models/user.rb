@@ -28,6 +28,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :api_keys, dependent: :destroy
+  has_many :family_exports, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :web_push_subscriptions, dependent: :destroy
   has_many :webauthn_credentials, dependent: :destroy
@@ -315,6 +316,7 @@ class User < ApplicationRecord
   # Super Admin Invariant
   validate :ensure_not_last_super_admin, if: :losing_super_admin_privileges?
   before_destroy :ensure_not_last_super_admin_on_destroy
+  before_destroy :revoke_oauth_tokens!
 
   after_update_commit :purge_later, if: -> { saved_change_to_active?(from: true, to: false) }
   after_update_commit :revoke_all_access_tokens, if: -> { saved_change_to_active?(from: true, to: false) }
@@ -593,6 +595,18 @@ class User < ApplicationRecord
       reassign_owned_accounts!
       destroy
     end
+  end
+
+  def remove_from_family!
+    transaction do
+      lock!
+      reassign_owned_accounts!
+      revoke_all_credentials!
+      destroy!
+    end
+    true
+  rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid
+    false
   end
 
   # MFA
@@ -1242,7 +1256,7 @@ class User < ApplicationRecord
     end
 
     def totp
-      ROTP::TOTP.new(otp_secret, issuer: "Sure Finances")
+      ROTP::TOTP.new(otp_secret, issuer: Rails.configuration.x.product_name)
     end
 
     # Two requests carrying the same code can both pass verify before either

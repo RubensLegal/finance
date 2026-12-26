@@ -143,4 +143,36 @@ class Settings::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_raises(ActiveRecord::RecordNotFound) { User.find(@member.id) }
     assert_raises(ActiveRecord::RecordNotFound) { Invitation.find(invitation.id) }
   end
+
+  test "removing a member reassigns their owned accounts and revokes OAuth tokens" do
+    owned = @admin.family.accounts.create!(
+      name: "Member Private Checking", balance: 100, currency: "USD",
+      accountable: Depository.new, owner: @member
+    )
+    oauth_app = Doorkeeper::Application.create!(name: "Test Client", redirect_uri: "https://example.com/cb", scopes: "read")
+    token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: @member.id, scopes: "read", expires_in: 1.hour)
+
+    sign_in @admin
+    delete settings_profile_path(user_id: @member)
+
+    assert_redirected_to settings_profile_path
+    assert_equal @admin.id, owned.reload.owner_id
+    assert token.reload.revoked?
+  end
+
+  test "regular admin cannot remove a super_admin in the same family" do
+    super_admin = @admin.family.users.create!(
+      first_name: "Super", last_name: "Owner", email: "super-in-family@example.com",
+      password: user_password_test, role: "super_admin", onboarded_at: Time.current, ui_layout: "dashboard"
+    )
+
+    sign_in @admin
+    assert_no_difference("User.count") do
+      delete settings_profile_path(user_id: super_admin)
+    end
+
+    assert_redirected_to settings_profile_path
+    assert_equal I18n.t("settings.profiles.destroy.not_authorized"), flash[:alert]
+    assert User.exists?(super_admin.id)
+  end
 end

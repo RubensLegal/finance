@@ -11,7 +11,7 @@ class AccountStatementsController < ApplicationController
     visible_storage_scope = Current.family.account_statements.viewable_by(Current.user)
     linked_statement_scope = account_statements.viewable_by(Current.user).with_account.by_period
 
-    @unmatched_pagy, @unmatched_statements = pagy(account_statements.inbox.ordered, limit: safe_per_page, page_param: :unmatched_page)
+    @unmatched_pagy, @unmatched_statements = pagy(account_statements.viewable_by(Current.user).inbox.ordered, limit: safe_per_page, page_param: :unmatched_page)
     @linked_pagy, @linked_statements = pagy(linked_statement_scope, limit: safe_per_page, page_param: :linked_page)
     @total_storage_bytes = visible_storage_scope.sum(:byte_size)
     @accounts = Current.user.accessible_accounts.visible.alphabetically

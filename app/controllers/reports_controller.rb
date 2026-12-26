@@ -249,7 +249,7 @@ class ReportsController < ApplicationController
 
       {
         notes: html.call("shared/exchange_rate_notes", { family: Current.family }),
-        has_transactions: Current.family.transactions.any?,
+        has_transactions: Current.accessible_entries.where(entryable_type: "Transaction").exists?,
         summary: html.call("reports/summary_dashboard", { metrics: @summary_metrics, period_type: @period_type }),
         sections: build_reports_sections.map do |section|
           section.except(:partial, :locals).merge(html: (html.call(section[:partial], section[:locals]) if section[:visible]))
@@ -1520,6 +1520,11 @@ class ReportsController < ApplicationController
 
     # Export Authentication - handles both session and API key auth
     def authenticate_for_export
+      if params[:api_key].present?
+        render plain: "API keys are not accepted in URL query parameters; send the X-Api-Key header instead.", status: :bad_request
+        return false
+      end
+
       if api_key_present?
         # Use API key authentication
         authenticate_with_api_key
@@ -1531,11 +1536,11 @@ class ReportsController < ApplicationController
 
     # API Key Authentication Methods
     def api_key_present?
-      params[:api_key].present? || request.headers["X-Api-Key"].present?
+      request.headers["X-Api-Key"].present?
     end
 
     def authenticate_with_api_key
-      api_key_value = params[:api_key] || request.headers["X-Api-Key"]
+      api_key_value = request.headers["X-Api-Key"]
 
       unless api_key_value
         render plain: "API key is required", status: :unauthorized

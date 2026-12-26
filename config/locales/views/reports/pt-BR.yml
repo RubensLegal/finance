@@ -255,9 +255,9 @@ pt-BR:
       step1: "Vá em Configurações → Chaves de API"
       step2: "Crie uma nova chave de API com permissão de \"leitura\""
       step3: Copie a chave de API
-      step4: "Adicione à URL como: &api_key=SUA_CHAVE"
-      example: Exemplo
-      then_use: Então use a URL completa com =IMPORTDATA() no Google Sheets.
+      step4_header: "Envie a chave no cabeçalho HTTP X-Api-Key (nunca na URL)"
+      example: URL do endpoint de exportação
+      then_use_header: "No Google Sheets, use o Apps Script (UrlFetchApp) enviando o cabeçalho X-Api-Key para importar este CSV com segurança, sem expor sua chave na URL."
       go_to_api_keys: Ir para Chaves de API
       close: Entendi
     print:

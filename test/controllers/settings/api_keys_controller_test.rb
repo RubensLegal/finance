@@ -308,4 +308,22 @@ class Settings::ApiKeysControllerTest < ActionDispatch::IntegrationTest
     assert new_key.present?
     assert_redirected_to settings_api_key_path(new_key, newly_created: true)
   end
+
+  test "guest cannot create a read_write API key or see read_write option" do
+    guest = family_guest
+    sign_in guest
+
+    get new_settings_api_key_path
+    assert_response :success
+    assert_select "input[name='api_key[scopes]'][value='read_write']", count: 0
+    assert_select "input[name='api_key[scopes]'][value='read']", count: 1
+
+    assert_no_difference "ApiKey.count" do
+      post settings_api_keys_path, params: {
+        api_key: { name: "Guest Write Key", scopes: "read_write" }
+      }
+    end
+    assert_redirected_to settings_api_keys_path
+    assert_equal I18n.t("shared.require_non_guest"), flash[:alert]
+  end
 end

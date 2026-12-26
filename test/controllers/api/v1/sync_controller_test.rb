@@ -63,6 +63,19 @@ class Api::V1::SyncControllerTest < ActionDispatch::IntegrationTest
     assert response_data.key?("error")
   end
 
+  test "should reject sync for guest even with read_write OAuth token" do
+    guest = family_guest
+    oauth_app = Doorkeeper::Application.create!(name: "Guest Sync App", redirect_uri: "https://example.com/cb", scopes: "read_write")
+    token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: guest.id, scopes: "read_write", expires_in: 1.hour)
+
+    assert_no_enqueued_jobs(only: SyncJob) do
+      post api_v1_sync_job_url, headers: { "Authorization" => "Bearer #{token.token}" }
+    end
+
+    assert_response :forbidden
+    assert_equal "forbidden", JSON.parse(response.body)["error"]
+  end
+
   test "should return proper sync details in response" do
     post api_v1_sync_job_url, headers: api_headers(@api_key)
     assert_response :accepted

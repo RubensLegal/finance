@@ -224,6 +224,25 @@ class Api::V1::FamilyExportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "another admin cannot view or download another admin's user-scoped export" do
+    other_admin = @family.users.create!(
+      first_name: "Second", last_name: "Admin", email: "second-api-admin@example.com",
+      password: user_password_test, role: "admin", onboarded_at: Time.current, ui_layout: "dashboard"
+    )
+    other_key = ApiKey.create!(
+      user: other_admin, name: "Second Admin Key", scopes: [ "read" ],
+      display_key: "test_other_admin_#{SecureRandom.hex(8)}", source: "web"
+    )
+    export = @family.family_exports.create!(user: @admin, status: "completed")
+    export.export_file.attach(io: StringIO.new("zip"), filename: "private.zip", content_type: "application/zip")
+
+    get api_v1_family_export_url(export), headers: api_headers(other_key)
+    assert_response :not_found
+
+    get download_api_v1_family_export_url(export), headers: api_headers(other_key)
+    assert_response :not_found
+  end
+
   private
 
     def api_headers(api_key)

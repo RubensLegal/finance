@@ -94,11 +94,15 @@ class AccountStatement < ApplicationRecord
   }
   scope :with_account, -> { where.not(account_id: nil) }
   # viewable_by? in SQL, so lists filter before they paginate: a linked
-  # statement follows its account, an unlinked one is for statement managers.
+  # statement follows its account, an unlinked one is visible to admins or its uploader.
   scope :viewable_by, ->(user) {
     family_statements = where(family_id: user.family_id)
     linked = family_statements.where(account_id: user.accessible_accounts.select(:id))
-    statement_manager?(user) ? linked.or(family_statements.where(account_id: nil)) : linked
+    return linked unless statement_manager?(user)
+
+    unlinked = family_statements.where(account_id: nil)
+    unlinked = unlinked.where("account_statements.uploader_id IS NULL OR account_statements.uploader_id = ?", user.id) unless user.admin?
+    linked.or(unlinked)
   }
   scope :unmatched, -> { where(account_id: nil).where(review_status: "unmatched") }
   # Rejecting a suggestion leaves the statement accountless, so it stays in the inbox where it can be found and deleted.
@@ -272,13 +276,19 @@ class AccountStatement < ApplicationRecord
   def viewable_by?(user)
     return false unless user&.family_id == family_id
 
-    account.present? ? account.shared_with?(user) : self.class.statement_manager?(user)
+    if account.present?
+      account.shared_with?(user)
+    else
+      self.class.statement_manager?(user) && (user.admin? || uploader_id.nil? || uploader_id == user.id)
+    end
   end
 
   def manageable_by?(user)
     return false unless user&.family_id == family_id
 
-    return self.class.statement_manager?(user) if account.blank?
+    if account.blank?
+      return self.class.statement_manager?(user) && (user.admin? || uploader_id.nil? || uploader_id == user.id)
+    end
 
     account.permission_for(user).in?([ :owner, :full_control ]) && self.class.statement_manager?(user)
   end

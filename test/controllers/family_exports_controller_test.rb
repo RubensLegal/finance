@@ -192,4 +192,25 @@ class FamilyExportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "second admin cannot access another admin's user-scoped export" do
+    other_admin = @family.users.create!(
+      first_name: "Other", last_name: "Admin", email: "other-family-admin@example.com",
+      password: user_password_test, role: "admin", onboarded_at: Time.current, ui_layout: "dashboard"
+    )
+    export = @family.family_exports.create!(user: @admin, status: "completed")
+    export.export_file.attach(io: StringIO.new("zip"), filename: "private.zip", content_type: "application/zip")
+
+    sign_in other_admin
+    get family_exports_path
+    assert_response :success
+    refute_includes response.body, export.filename
+
+    get download_family_export_path(export)
+    assert_response :not_found
+
+    delete family_export_path(export)
+    assert_response :not_found
+    assert FamilyExport.exists?(export.id)
+  end
 end

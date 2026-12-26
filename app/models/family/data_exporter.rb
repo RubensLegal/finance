@@ -5,8 +5,9 @@ class Family::DataExporter
   EXPORT_VERSION = 2
   TRANSACTIONS_CSV_HEADERS = [ "date", "account_name", "amount", "name", "category", "tags", "notes", "currency" ].freeze
 
-  def initialize(family)
+  def initialize(family, user: nil)
     @family = family
+    @user = user
   end
 
   def generate_export
@@ -93,8 +94,7 @@ class Family::DataExporter
       generate_sanitized_csv do |csv|
         csv << [ "id", "name", "type", "subtype", "balance", "currency", "created_at" ]
 
-        # Only export accounts belonging to this family
-        @family.accounts.includes(:accountable).find_each do |account|
+        scoped_accounts.includes(:accountable).find_each do |account|
           csv << [
             account.id,
             account.name,
@@ -139,8 +139,7 @@ class Family::DataExporter
       generate_sanitized_csv do |csv|
         csv << [ "date", "account_name", "ticker", "quantity", "price", "amount", "currency" ]
 
-        # Only export trades from accounts belonging to this family
-        @family.trades
+        scoped_trades
           .includes(:security, entry: :account)
           .find_each do |trade|
             csv << [
@@ -192,9 +191,7 @@ class Family::DataExporter
       generate_sanitized_csv do |csv|
         csv << [ "name", "resource_type", "active", "effective_date", "conditions", "actions", "group" ]
 
-        # Only export rules belonging to this family, in run order so an
-        # import recreates them in the same order
-        @family.rules.includes(:rule_group, conditions: :sub_conditions, actions: []).ordered.each do |rule|
+        scoped_rules.includes(:rule_group, conditions: :sub_conditions, actions: []).ordered.each do |rule|
           csv << [
             rule.name,
             rule.resource_type,
@@ -222,7 +219,7 @@ class Family::DataExporter
     end
 
     def transaction_attachment_manifest_items
-      @family.transactions
+      scoped_transactions
         .with_attached_attachments
         .includes(:attachments_attachments, entry: :account)
         .flat_map do |transaction|
@@ -241,7 +238,7 @@ class Family::DataExporter
     end
 
     def family_document_attachment_manifest_items
-      @family.family_documents.with_attached_file.filter_map do |document|
+      scoped_family_documents.with_attached_file.filter_map do |document|
         next unless document.file.attached?
 
         attachment_manifest_item(
@@ -288,7 +285,7 @@ class Family::DataExporter
       lines = []
 
       # Export accounts with full accountable data
-      @family.accounts.includes(:accountable).find_each do |account|
+      scoped_accounts.includes(:accountable).find_each do |account|
         data = account.as_json(
           include: {
             accountable: {}
@@ -306,8 +303,7 @@ class Family::DataExporter
         }.to_json
       end
 
-      Balance.joins(:account)
-        .where(accounts: { family_id: @family.id })
+      Balance.where(account_id: scoped_account_ids)
         .chronological
         .each do |balance|
         lines << {
@@ -385,7 +381,7 @@ class Family::DataExporter
       end
 
       # Export recurring transactions after accounts and merchants so import can remap dependencies.
-      @family.recurring_transactions.includes(:account, :merchant).find_each do |recurring_transaction|
+      scoped_recurring_transactions.includes(:account, :merchant).find_each do |recurring_transaction|
         lines << {
           type: "RecurringTransaction",
           data: serialize_recurring_transaction_for_export(recurring_transaction)
@@ -395,21 +391,19 @@ class Family::DataExporter
       # The Bills subsystem hangs off those series. Rules and occurrences need
       # only the series; allocations, price changes and rejections also point
       # at transactions, so the importer replays them after transactions land.
-      RecurrenceRule.joins(:recurring_transaction)
-                    .where(recurring_transactions: { family_id: @family.id })
+      RecurrenceRule.where(recurring_transaction_id: scoped_recurring_transactions.select(:id))
                     .find_each do |rule|
         lines << { type: "RecurrenceRule", data: serialize_recurrence_rule_for_export(rule) }.to_json
       end
 
-      @family.recurring_occurrences.find_each do |occurrence|
+      scoped_recurring_occurrences.find_each do |occurrence|
         lines << {
           type: "RecurringOccurrence",
           data: serialize_recurring_occurrence_for_export(occurrence)
         }.to_json
       end
 
-      RecurringAllocation.joins(:recurring_occurrence)
-                         .where(recurring_occurrences: { family_id: @family.id })
+      RecurringAllocation.where(recurring_occurrence_id: scoped_recurring_occurrences.select(:id))
                          .includes(:entry)
                          .find_each do |allocation|
         lines << {
@@ -418,8 +412,7 @@ class Family::DataExporter
         }.to_json
       end
 
-      RecurringPriceChange.joins(:recurring_transaction)
-                          .where(recurring_transactions: { family_id: @family.id })
+      RecurringPriceChange.where(recurring_transaction_id: scoped_recurring_transactions.select(:id))
                           .includes(:entry)
                           .find_each do |change|
         lines << {
@@ -428,8 +421,7 @@ class Family::DataExporter
         }.to_json
       end
 
-      RecurringMatchRejection.joins(:recurring_transaction)
-                             .where(recurring_transactions: { family_id: @family.id })
+      RecurringMatchRejection.where(recurring_transaction_id: scoped_recurring_transactions.select(:id))
                              .includes(:entry)
                              .find_each do |rejection|
         lines << {
@@ -518,11 +510,11 @@ class Family::DataExporter
       # entries in file order, so the file's order is the imported replay
       # order, and a named lot, which replays before its sale, is always
       # ahead of it, even when an import arrives in chunks.
-      lot_total_costs = HoldingLot.derived.joins(:account).where(accounts: { family_id: @family.id })
+      lot_total_costs = HoldingLot.derived.where(account_id: scoped_account_ids)
         .where.not(manual_total_cost: nil).pluck(:source_entry_id, :manual_total_cost).to_h
       # The trade records load in bounded batches, each in the replay order
       # of its ids; the lines written from them are held with the rest.
-      trade_ids = @family.trades
+      trade_ids = scoped_trades
         .order(Arel.sql("entries.date ASC, entries.created_at ASC, CASE WHEN trades.qty < 0 THEN 1 ELSE 0 END ASC, entries.id ASC"))
         .pluck(:id)
       trade_ids.each_slice(trade_export_batch_size) do |ids|
@@ -561,7 +553,7 @@ class Family::DataExporter
       end
 
       # Export holding snapshots for backup and portfolio verification.
-      @family.holdings.includes(:account, :security).find_each do |holding|
+      scoped_holdings.includes(:account, :security).find_each do |holding|
         lines << {
           type: "Holding",
           data: {
@@ -595,7 +587,7 @@ class Family::DataExporter
       end
 
       # Export valuations
-      @family.entries.valuations.includes(:account, :entryable).find_each do |entry|
+      scoped_valuations.includes(:account, :entryable).find_each do |entry|
         lines << {
           type: "Valuation",
           data: {
@@ -614,7 +606,7 @@ class Family::DataExporter
       end
 
       # Export budgets
-      @family.budgets.find_each do |budget|
+      scoped_budgets.find_each do |budget|
         lines << {
           type: "Budget",
           data: budget.as_json
@@ -622,7 +614,7 @@ class Family::DataExporter
       end
 
       # Export budget categories
-      @family.budget_categories.includes(:budget, :category).find_each do |budget_category|
+      scoped_budget_categories.includes(:budget, :category).find_each do |budget_category|
         lines << {
           type: "BudgetCategory",
           data: budget_category.as_json
@@ -630,7 +622,7 @@ class Family::DataExporter
       end
 
       # Export rules with versioned schema, in run order
-      @family.rules.includes(:rule_group, conditions: :sub_conditions, actions: []).ordered.each do |rule|
+      scoped_rules.includes(:rule_group, conditions: :sub_conditions, actions: []).ordered.each do |rule|
         lines << {
           type: "Rule",
           version: 1,
@@ -641,12 +633,66 @@ class Family::DataExporter
       lines.join("\n")
     end
 
+    def scoped_accounts
+      @user ? @family.accounts.accessible_by(@user) : @family.accounts
+    end
+
+    def scoped_account_ids
+      scoped_accounts.unscope(:order).select(:id)
+    end
+
+    def scoped_transactions
+      @user ? Transaction.joins(:entry).where(entries: { account_id: scoped_account_ids }) : @family.transactions
+    end
+
+    def scoped_trades
+      @user ? Trade.joins(:entry).where(entries: { account_id: scoped_account_ids }) : @family.trades
+    end
+
+    def scoped_holdings
+      @user ? @family.holdings.where(account_id: scoped_account_ids) : @family.holdings
+    end
+
+    def scoped_valuations
+      @user ? @family.entries.valuations.where(account_id: scoped_account_ids) : @family.entries.valuations
+    end
+
+    def scoped_recurring_transactions
+      @user ? @family.recurring_transactions.where(account_id: scoped_account_ids) : @family.recurring_transactions
+    end
+
+    def scoped_recurring_occurrences
+      @user ? @family.recurring_occurrences.where(recurring_transaction_id: scoped_recurring_transactions.select(:id)) : @family.recurring_occurrences
+    end
+
+    def scoped_budgets
+      @user ? @family.budgets.where(user_id: Budget.visible_owner_ids(@user)) : @family.budgets
+    end
+
+    def scoped_budget_categories
+      @user ? @family.budget_categories.where(budget_id: scoped_budgets.select(:id)) : @family.budget_categories
+    end
+
+    def scoped_rules
+      @user ? @family.rules.visible_to(@user) : @family.rules
+    end
+
+    def scoped_family_documents
+      return @family.family_documents unless @user
+
+      unlinked = @family.family_documents.where(account_id: nil).where.not(FamilyDocument::UNKNOWN_STATEMENT)
+      unlinked = unlinked.where("uploader_id IS NULL OR uploader_id = ?", @user.id) unless @user.admin?
+      @family.family_documents.where(account_id: scoped_account_ids).or(unlinked)
+    end
+
     def exportable_transactions
-      @family.transactions.merge(Entry.excluding_split_parents)
+      scoped_transactions.merge(Entry.excluding_split_parents)
     end
 
     def ndjson_exportable_transactions
-      @family.transactions.joins(:entry).where(entries: { parent_entry_id: nil })
+      return @family.transactions.joins(:entry).where(entries: { parent_entry_id: nil }) unless @user
+
+      scoped_transactions.where(entries: { parent_entry_id: nil })
     end
 
     def serialize_split_lines_for_export(parent_entry)
@@ -691,8 +737,8 @@ class Family::DataExporter
     end
 
     def referenced_merchant_ids
-      transaction_ids = @family.transactions.where.not(merchant_id: nil).distinct.pluck(:merchant_id)
-      recurring_ids = @family.recurring_transactions.where.not(merchant_id: nil).distinct.pluck(:merchant_id)
+      transaction_ids = scoped_transactions.where.not(merchant_id: nil).distinct.pluck(:merchant_id)
+      recurring_ids = scoped_recurring_transactions.where.not(merchant_id: nil).distinct.pluck(:merchant_id)
       (transaction_ids + recurring_ids).uniq
     end
 

@@ -35,6 +35,27 @@ class AccountStatementsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, private_account.name
   end
 
+  test "member does not see another member's unmatched inbox statement" do
+    other_member = @account.family.users.create!(
+      first_name: "Second", last_name: "Member", email: "second-member@example.com",
+      password: user_password_test, role: "member", onboarded_at: Time.current, ui_layout: "dashboard"
+    )
+    private_unmatched = AccountStatement.create_from_upload!(
+      family: @account.family,
+      account: nil,
+      uploader: other_member,
+      file: uploaded_file(filename: "other_member_inbox.csv", content_type: "text/csv", content: "date,amount\n2024-01-03,3\n")
+    )
+
+    sign_in users(:family_member)
+    get account_statements_url
+    assert_response :success
+    refute_includes response.body, private_unmatched.filename
+
+    get account_statement_url(private_unmatched)
+    assert_response :not_found
+  end
+
   test "non manager cannot open statement vault" do
     sign_in family_guest
 

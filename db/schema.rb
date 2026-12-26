@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -936,7 +936,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.uuid "family_id", null: false
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
+    t.uuid "user_id"
     t.index ["family_id"], name: "index_family_exports_on_family_id"
+    t.index ["user_id"], name: "index_family_exports_on_user_id"
   end
 
   create_table "family_merchant_associations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3409,6 +3411,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   add_foreign_key "family_documents", "families"
   add_foreign_key "family_documents", "users", column: "uploader_id", on_delete: :nullify
   add_foreign_key "family_exports", "families"
+  add_foreign_key "family_exports", "users", on_delete: :nullify
   add_foreign_key "family_merchant_associations", "families"
   add_foreign_key "family_merchant_associations", "merchants"
   add_foreign_key "financekit_account_lineages", "accounts", on_delete: :nullify

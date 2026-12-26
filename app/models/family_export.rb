@@ -5,6 +5,7 @@ class FamilyExport < ApplicationRecord
   STUCK_AFTER = 2.hours
 
   belongs_to :family
+  belongs_to :user, optional: true
 
   has_one_attached :export_file, dependent: :purge_later
 
@@ -16,6 +17,7 @@ class FamilyExport < ApplicationRecord
   }, default: :pending, validate: true
 
   scope :ordered, -> { order(created_at: :desc) }
+  scope :visible_to, ->(user) { user ? where(user_id: [ nil, user.id ]) : all }
 
   # See Import::PRESUMED_LOST_AFTER — same dead-worker failure mode. Exports
   # build in minutes; a pending/processing export idle for an hour is lost.
@@ -71,8 +73,12 @@ class FamilyExport < ApplicationRecord
       end
   end
 
+  def visible_to?(viewer)
+    viewer&.admin? && family_id == viewer.family_id && (user_id.nil? || user_id == viewer.id)
+  end
+
   def filename
-    "sure_export_#{created_at.strftime('%Y%m%d_%H%M%S')}.zip"
+    "finance_export_#{created_at.strftime('%Y%m%d_%H%M%S')}.zip"
   end
 
   def downloadable?

@@ -152,8 +152,6 @@ class Assistant::Function::GetDocumentText < Assistant::Function
     def find_accessible_statement(id)
       return nil unless id.present? && valid_uuid?(id.to_s)
 
-      family.account_statements
-            .where(account_id: [ nil, *user.accessible_accounts.pluck(:id) ])
-            .find_by(id: id)
+      family.account_statements.viewable_by(user).find_by(id: id)
     end
 end

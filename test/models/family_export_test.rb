@@ -43,9 +43,21 @@ class FamilyExportTest < ActiveSupport::TestCase
   test "filename is generated correctly" do
     travel_to Time.zone.local(2024, 1, 15, 14, 30, 0) do
       export = @family.family_exports.create!
-      expected_filename = "sure_export_20240115_143000.zip"
+      expected_filename = "finance_export_20240115_143000.zip"
       assert_equal expected_filename, export.filename
     end
+  end
+
+  test "visible_to? restricts user-owned exports to the requesting admin" do
+    second_admin = @family.users.create!(
+      first_name: "Second", last_name: "Admin", email: "second-admin@example.com",
+      password: "Maybetestpassword817983172!", role: "admin", onboarded_at: Time.current, ui_layout: "dashboard"
+    )
+    user_export = @family.family_exports.create!(user: users(:family_admin))
+
+    assert user_export.visible_to?(users(:family_admin))
+    assert_not user_export.visible_to?(second_admin)
+    assert @export.visible_to?(second_admin)
   end
 
   test "downloadable? returns true for completed export with file" do

@@ -7,15 +7,15 @@
         <li><%= t("reports.google_sheets_instructions.step1") %></li>
         <li><%= t("reports.google_sheets_instructions.step2") %></li>
         <li><%= t("reports.google_sheets_instructions.step3") %></li>
-        <li><%= t("reports.google_sheets_instructions.step4") %></li>
+        <li><%= t("reports.google_sheets_instructions.step4_header") %></li>
       </ol>
       <div class="space-y-2">
         <p class="font-medium text-primary"><%= t("reports.google_sheets_instructions.example") %></p>
         <div class="bg-surface-inset p-3 rounded-lg font-mono text-xs text-primary break-all">
-          <%= @csv_url %>&api_key=YOUR_API_KEY_HERE
+          <%= @csv_url %>
         </div>
       </div>
-      <p><%= t("reports.google_sheets_instructions.then_use") %></p>
+      <p><%= t("reports.google_sheets_instructions.then_use_header") %></p>
     </div>
   <% end %>
   <div class="flex justify-end gap-2 px-4">

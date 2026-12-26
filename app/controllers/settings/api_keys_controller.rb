@@ -27,6 +27,15 @@ class Settings::ApiKeysController < ApplicationController
   end
 
   def create
+    if Current.user.guest? && Array(api_key_params[:scopes]).include?("read_write")
+      respond_to do |format|
+        format.html { redirect_to settings_api_keys_path, alert: t("shared.require_non_guest") }
+        format.turbo_stream { head :forbidden }
+        format.json { head :forbidden }
+      end
+      return
+    end
+
     @plain_key = ApiKey.generate_secure_key
     @api_key = Current.user.api_keys.build(api_key_params)
     @api_key.key = @plain_key

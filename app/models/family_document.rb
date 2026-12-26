@@ -39,7 +39,22 @@ class FamilyDocument < ApplicationRecord
   # from any account, so nobody reads it.
   scope :readable_by, ->(user) {
     unlinked = where(account_id: nil).where.not(UNKNOWN_STATEMENT)
-    unlinked = unlinked.where("metadata->>'account_statement_id' IS NULL") unless AccountStatement.statement_manager?(user)
+    if AccountStatement.statement_manager?(user)
+      unless user.admin?
+        unlinked = unlinked.where(
+          "metadata->>'account_statement_id' IS NULL OR EXISTS (" \
+          "SELECT 1 FROM account_statements " \
+          "WHERE account_statements.id::text = family_documents.metadata->>'account_statement_id' " \
+          "AND account_statements.family_id = :family_id " \
+          "AND account_statements.account_id IS NULL " \
+          "AND (account_statements.uploader_id IS NULL OR account_statements.uploader_id = :user_id))",
+          family_id: user.family_id,
+          user_id: user.id
+        )
+      end
+    else
+      unlinked = unlinked.where("metadata->>'account_statement_id' IS NULL")
+    end
 
     unlinked.or(where(account_id: Account.accessible_by(user).select(:id)))
             .where(status: "ready")

@@ -68,12 +68,12 @@ Rails.application.config.to_prepare do
         false
       end
 
-      # Mirrors FamilyExportsController, which limits exports to family admins.
+      # Mirrors FamilyExportsController, which limits exports to the requesting family admin.
       def family_export_attachment_authorized?(attachment)
         export = attachment.record
         return false if export.nil?
 
-        export.family_id == Current.family&.id && Current.user.admin?
+        export.visible_to?(Current.user)
       rescue ActiveRecord::RecordNotFound, NoMethodError
         false
       end
@@ -90,9 +90,11 @@ Rails.application.config.to_prepare do
 
       def family_record_attachment_authorized?(attachment)
         record = attachment.record
-        return false if record.nil?
+        return false if record.nil? || record.family_id != Current.family&.id
+        return record.account.shared_with?(Current.user) if record.respond_to?(:account) && record.account.present?
+        return record.uploader_id.nil? || record.uploader_id == Current.user&.id || Current.user&.admin? if record.is_a?(FamilyDocument) && record.metadata.to_h["account_statement_id"].present?
 
-        record.family_id == Current.family&.id
+        true
       rescue ActiveRecord::RecordNotFound, NoMethodError
         false
       end
@@ -153,7 +155,7 @@ Rails.application.config.to_prepare do
         export = attachment.record
         return false if export.nil?
 
-        export.family_id == Current.family&.id && Current.user.admin?
+        export.visible_to?(Current.user)
       rescue ActiveRecord::RecordNotFound, NoMethodError
         false
       end

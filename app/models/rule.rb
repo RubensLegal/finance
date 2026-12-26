@@ -39,6 +39,24 @@ class Rule < ApplicationRecord
   # the same moment before anyone reordered them.
   scope :ordered, -> { order(:position, :created_at, :id) }
   scope :applied_immediately, -> { where(active: true, apply_immediately: true) }
+  scope :visible_to, ->(user) {
+    return all unless user
+
+    accessible_ids = Account.where(family_id: user.family_id).accessible_by(user).select(Arel.sql("LOWER(accounts.id::text)"))
+    direct_ids = Rule::Condition.where(condition_type: "transaction_account")
+      .where.not(rule_id: nil)
+      .where.not(value: [ nil, "" ])
+      .where("LOWER(rule_conditions.value) NOT IN (?)", accessible_ids)
+      .select(:rule_id)
+    nested_parent_ids = Rule::Condition.where(condition_type: "transaction_account")
+      .where.not(parent_id: nil)
+      .where.not(value: [ nil, "" ])
+      .where("LOWER(rule_conditions.value) NOT IN (?)", accessible_ids)
+      .select(:parent_id)
+    nested_ids = Rule::Condition.where(id: nested_parent_ids).where.not(rule_id: nil).select(:rule_id)
+
+    where(family_id: user.family_id).where.not(id: direct_ids).where.not(id: nested_ids)
+  }
 
   validates :resource_type, presence: true, if: -> { resource_type.to_s.valid_encoding? }
   # A NUL or invalid encoding is reported by DatabaseTextValidator instead.

@@ -10,7 +10,7 @@ class FamilyDataExportJob < ApplicationJob
 
     family_export.update!(status: :processing)
 
-    exporter = Family::DataExporter.new(family_export.family)
+    exporter = Family::DataExporter.new(family_export.family, user: family_export.user)
     zip_file = exporter.generate_export
 
     family_export.export_file.attach(

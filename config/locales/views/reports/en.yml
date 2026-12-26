@@ -255,9 +255,9 @@ en:
       step1: "Go to Settings → API Keys"
       step2: "Create a new API key with \"read\" permission"
       step3: Copy the API key
-      step4: "Add it to this URL as: &api_key=YOUR_KEY"
-      example: Example
-      then_use: Then use the full URL with =IMPORTDATA() in Google Sheets.
+      step4_header: "Send the key in the X-Api-Key HTTP header (never in the URL)"
+      example: Export Endpoint URL
+      then_use_header: "In Google Sheets, use Apps Script (UrlFetchApp) with the X-Api-Key header to import this CSV securely without exposing your key in the URL."
       go_to_api_keys: Go to API Keys
       close: Got it
     print:

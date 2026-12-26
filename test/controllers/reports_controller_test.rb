@@ -1235,9 +1235,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
       format: :csv,
       period_type: :ytd,
       start_date: Date.current.beginning_of_year,
-      end_date: Date.current,
-      api_key: api_key.plain_key
-    )
+      end_date: Date.current
+    ), headers: { "X-Api-Key" => api_key.plain_key }
 
     assert_response :ok
     assert_equal "text/csv", @response.media_type
@@ -1283,9 +1282,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
       format: :csv,
       period_type: :ytd,
       start_date: Date.current.beginning_of_year,
-      end_date: Date.current,
-      api_key: token_value
-    )
+      end_date: Date.current
+    ), headers: { "X-Api-Key" => token_value }
 
     assert_response :ok
     assert_equal "text/csv", @response.media_type
@@ -1307,9 +1305,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     get export_transactions_reports_path(
       format: :csv,
-      period_type: :ytd,
-      api_key: token_value
-    )
+      period_type: :ytd
+    ), headers: { "X-Api-Key" => token_value }
 
     assert_response :unauthorized
     assert_match /Invalid or expired API key/, @response.body
@@ -1320,9 +1317,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   test "export transactions with invalid API key" do
     get export_transactions_reports_path(
       format: :csv,
-      period_type: :ytd,
-      api_key: "invalid_key"
-    )
+      period_type: :ytd
+    ), headers: { "X-Api-Key" => "invalid_key" }
 
     assert_response :unauthorized
     assert_match /Invalid or expired API key/, @response.body
@@ -2456,6 +2452,19 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes CGI.unescapeHTML(@response.body), export_transactions_reports_url(period_type: :monthly, filter_tag_ids: [ tag.id ], format: :csv)
+    assert_not_includes @response.body, "api_key="
+  end
+
+  test "export transactions accepts X-Api-Key header without session and rejects api_key query param" do
+    key = ApiKey.create!(user: @user, name: "CSV Export Key", key: ApiKey.generate_secure_key, scopes: [ "read" ])
+
+    reset!
+    get export_transactions_reports_path(format: :csv, period_type: :monthly, api_key: key.plain_key)
+    assert_response :bad_request
+
+    get export_transactions_reports_path(format: :csv, period_type: :monthly), headers: { "X-Api-Key" => key.plain_key }
+    assert_response :ok
+    assert_equal "text/csv", response.media_type
   end
 
   test "the tag filter limits the summary, trends and breakdown to transactions with any of the tags" do
