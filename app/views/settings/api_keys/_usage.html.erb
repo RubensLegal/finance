@@ -1,8 +1,41 @@
 <%# locals: (api_key:, title:, description:) %>
-<div class="bg-surface-inset rounded-xl p-4">
-  <h4 class="font-medium text-primary mb-3"><%= title %></h4>
-  <p class="text-secondary text-sm mb-3"><%= description %></p>
-  <div class="bg-container rounded-lg p-3 font-mono text-sm text-primary border border-primary break-all">
-    curl -H "X-Api-Key: <%= api_key.plain_key %>" <%= request.base_url %>/api/v1/accounts
+<div class="bg-surface-inset rounded-xl p-4 space-y-3">
+  <div>
+    <h4 class="font-medium text-primary mb-1"><%= title %></h4>
+    <p class="text-secondary text-sm"><%= description %></p>
   </div>
+
+  <% unless Setting.api_enabled? %>
+    <%= render DS::Alert.new(
+          title: t("settings.api_keys.usage.disabled_title"),
+          message: t("settings.api_keys.usage.disabled_message"),
+          variant: :warning
+        ) %>
+  <% end %>
+
+  <% [
+       { key: :accounts, cmd: "curl -H \"X-Api-Key: #{api_key.plain_key}\" #{request.base_url}/api/v1/accounts" },
+       { key: :transactions, cmd: "curl -H \"X-Api-Key: #{api_key.plain_key}\" \"#{request.base_url}/api/v1/transactions?per_page=20\"" },
+       { key: :export_csv, cmd: "curl -H \"X-Api-Key: #{api_key.plain_key}\" #{request.base_url}/reports/export_transactions.csv" }
+     ].each do |example| %>
+    <div class="bg-container rounded-lg p-3 border border-primary space-y-1.5"
+         data-controller="clipboard"
+         data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-secondary"><%= t("settings.api_keys.usage.examples.#{example[:key]}") %></span>
+        <%= render DS::Button.new(
+              text: t("settings.api_keys.usage.copy"),
+              variant: :ghost,
+              icon: "copy",
+              size: :sm,
+              data: { action: "clipboard#copy" }
+            ) %>
+      </div>
+      <code class="block font-mono text-xs text-primary break-all" data-clipboard-target="source"><%= example[:cmd] %></code>
+    </div>
+  <% end %>
+
+  <%= render DS::Note.new(title: t("settings.api_keys.usage.security_title")) do %>
+    <p><%= t("settings.api_keys.usage.security_note") %></p>
+  <% end %>
 </div>

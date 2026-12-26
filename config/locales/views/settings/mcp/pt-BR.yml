@@ -4,17 +4,53 @@ pt-BR:
     mcp:
       show:
         page_title: Servidor MCP
+        admin_ai_hub: Abrir Hub Admin de IA e API
+        disabled_alert:
+          title: Servidor MCP desativado pelo administrador
+          message: O administrador desta instância desativou temporariamente o acesso MCP nas configurações de IA e API. Clientes existentes não poderão conectar até ser reativado.
         connect_title: Conectar um assistente de IA
-        connect_subtitle: Cole esta URL no Claude.ai (ou em qualquer cliente compatível com MCP) para conectá-lo à sua conta do Sure.
+        connect_subtitle: "Cole esta URL no Claude, ChatGPT, Google Antigravity, Cursor ou qualquer cliente compatível com MCP para conectá-lo à sua conta do %{product_name}."
         copy_url: Copiar
         copied: Copiado!
-        how_to_connect_title: Como conectar o Claude
-        step_1: Abra o Claude.ai e acesse Configurações → Personalizar → Conectores.
-        step_2: Clique em "Adicionar conector" e cole a URL do servidor MCP acima.
-        step_3: Clique em Conectar — você será redirecionado ao Sure para entrar e autorizar o acesso.
-        step_4: Após a autorização, o Claude poderá ler suas contas, transações e dados de saldo.
+        how_to_connect_title: Fluxo rápido de conexão OAuth
+        step_1: "Copie a URL do servidor MCP acima."
+        step_2: "Adicione um conector personalizado ou servidor MCP no seu aplicativo de IA e cole a URL."
+        step_3: "Entre no %{product_name} e aprove o acesso quando a tela OAuth abrir no navegador."
+        step_4: "Após autorizado, sua IA poderá consultar contas, transações, saldos e orçamentos."
+        client_guides_title: Guias passo a passo por cliente
+        copy_config_label: Trecho JSON copiável para mcpServers
+        copy_config: Copiar JSON
+        clients:
+          claude:
+            title: Anthropic Claude (Claude.ai e Claude Desktop)
+            subtitle: Conector OAuth direto — sem tokens manuais
+            steps:
+              - "Abra o Claude.ai ou Claude Desktop e acesse Configurações → Conectores (ou Personalizar → Conectores)."
+              - "Clique em Adicionar conector personalizado e cole %{mcp_url}."
+              - "Clique em Conectar, faça login no %{product_name} e aprove as permissões."
+          antigravity:
+            title: Google Antigravity (créditos pré-pagos do Workspace)
+            subtitle: Usa seus créditos pré-pagos do Google Workspace no Antigravity conectando via MCP
+            steps:
+              - "Abra o Google Antigravity → Agent Manager → MCP Servers → View raw config (mcp_config.json)."
+              - "Cole o JSON abaixo com a ponte mcp-remote (ou configure serverUrl + Bearer token se usar token MCP estático)."
+              - "Salve e reinicie os servidores MCP; quando o navegador abrir, entre no %{product_name} para autorizar via OAuth."
+          chatgpt:
+            title: OpenAI ChatGPT (Conectores e Codex)
+            subtitle: Conecte o ChatGPT com Modo Desenvolvedor / MCP ou Codex CLI
+            steps:
+              - "No ChatGPT (Plus/Pro/Team/Enterprise), ative o Modo Desenvolvedor ou acesse Configurações → Conectores → Criar."
+              - "Cole %{mcp_url} como URL do servidor MCP e selecione autenticação OAuth."
+              - "Conclua o login no %{product_name}; no Codex CLI ou ferramentas locais, use mcp-remote apontando para %{mcp_url}."
+          cursor:
+            title: Cursor, VS Code Copilot e Windsurf
+            subtitle: Agentes de IDE via mcp.json com ponte OAuth mcp-remote
+            steps:
+              - "Abra a configuração MCP da sua IDE (ex.: .vscode/mcp.json ou ~/.cursor/mcp.json)."
+              - "Cole o trecho JSON abaixo usando %{mcp_url}."
+              - "Inicie o servidor e conclua o login único via OAuth no %{product_name}."
         connected_title: Clientes conectados
-        connected_subtitle: Estes aplicativos têm acesso aos seus dados do Sure no momento. Revogue os que você não usa mais.
+        connected_subtitle: "Estes aplicativos têm acesso aos seus dados do %{product_name} no momento. Revogue os que você não usa mais."
         unknown_client: Cliente desconhecido
         connected_ago: Conectado há %{time}
         revoke: Revogar

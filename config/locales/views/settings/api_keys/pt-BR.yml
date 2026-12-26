@@ -34,6 +34,16 @@ pt-BR:
         revoke_confirmation: Tem certeza de que deseja revogar “%{name}”? Isso desativará imediatamente qualquer aplicação que use esta chave.
       key_reveal:
         copied: Copiado!
+      usage:
+        disabled_title: "REST API v1 está desativada no momento"
+        disabled_message: "Um administrador desativou a REST API v1 no Hub de IA e API. As chaves existentes retornam 403 até ser reativada."
+        copy: "Copiar"
+        examples:
+          accounts: "Listar contas (REST API v1)"
+          transactions: "Listar transações (REST API v1)"
+          export_csv: "Exportar transações em CSV (somente cabeçalho X-Api-Key)"
+        security_title: "Lembrete de segurança"
+        security_note: "Envie sua chave sempre no cabeçalho HTTP X-Api-Key — nunca adicione ?api_key=... na URL ou query string, pois URLs ficam gravadas em logs de navegadores, proxies e relatórios."
       show:
         title: "Gerenciamento de Chave de API"
         newly_created:

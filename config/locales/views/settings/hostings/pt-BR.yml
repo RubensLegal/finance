@@ -27,6 +27,10 @@ pt-BR:
         demo_refresh: Atualização dos dados de demonstração
         general: Configurações Gerais
         ai_assistant: Assistente de IA
+        ai_hub_callout:
+          title: Hub Central de IA, MCP e API disponível
+          description: Use predefinições prontas para OpenAI/ChatGPT, Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, Ollama, governança de MCP e guias passo a passo.
+          cta: Abrir Hub de IA e API
         financial_data_providers: Provedores de Dados Financeiros
         property_valuation_providers: Provedores de Avaliação de Imóveis
         sync_settings: Configurações de Sincronização
@@ -80,7 +84,7 @@ pt-BR:
           mansa: Mansa
       assistant_settings:
         title: Assistente de IA
-        description: Escolha como o assistente de chat responde. O integrado usa diretamente o provedor de LLM configurado. O externo delega a um agente de IA remoto que pode acessar as ferramentas financeiras do Sure via MCP. A opção Nenhum no app remove o chat do app e mantém o MCP disponível para seus próprios agentes.
+        description: Escolha como o assistente de chat responde. O integrado usa diretamente o provedor de LLM configurado. O externo delega a um agente de IA remoto que pode acessar as ferramentas financeiras do %{product_name} via MCP. A opção Nenhum no app remove o chat do app e mantém o MCP disponível para seus próprios agentes.
         type_label: Tipo de assistente
         type_builtin: Integrado (LLM direto)
         type_external: Externo (agente remoto)
@@ -101,6 +105,9 @@ pt-BR:
         agent_id_placeholder: main (padrão)
         agent_id_help: O Sure carrega esta lista a partir da resposta de /v1/models do endpoint. O agente selecionado controla o roteamento; o modelo por trás dele é gerenciado pelo serviço externo.
         agent_discovery_configure_first: Salve uma URL de endpoint e um token de API válidos para carregar os agentes disponíveis.
+        allowed_emails_label: E-mails permitidos (opcional)
+        allowed_emails_placeholder: "alice@exemplo.com, bob@exemplo.com"
+        allowed_emails_help: Lista separada por vírgulas dos e-mails autorizados a acionar o assistente externo. Deixe em branco para permitir qualquer usuário autenticado quando configurado.
         external_agent_required: Selecione um agente externo antes de salvar.
         external_agent_invalid: Selecione um agente retornado pelo endpoint configurado.
         external_agent_reselect: O endpoint mudou e o agente selecionado antes não está disponível nele. Selecione um agente do novo endpoint.
@@ -178,6 +185,7 @@ pt-BR:
         model_label: Modelo padrão (opcional)
         model_placeholder: claude-sonnet-4-6 (padrão)
         model_help: Usado no chat e no processamento de PDFs. As operações em lote (categorização, detecção de estabelecimentos) usam o Haiku por padrão, para reduzir custos.
+        save: Salvar configurações da Anthropic
       categorization_provider_selector:
         title: Categorização de transações
         preview_pill: Prévia
@@ -236,21 +244,45 @@ pt-BR:
         json_mode_none: Nenhum (ideal para modelos padrão)
         json_mode_json_object: JSON Object
         json_mode_help: O modo Estrito funciona melhor com modelos de raciocínio (qwen-thinking, deepseek-reasoner). O modo Nenhum funciona melhor com modelos padrão (llama, mistral, gpt-oss).
+        supports_pdf_label: Envio nativo de PDF e arquivos
+        supports_pdf_help: Mantenha ativado para OpenAI, Gemini e proxies compatíveis com blocos de PDF/arquivo. Desative para Ollama local ou modelos apenas-texto para usar texto extraído.
         budget_heading: Limites de tokens
         budget_description: Aplica-se às chamadas compatíveis com OpenAI (chat, categorização automática, detecção de estabelecimentos e processamento de PDFs). Os valores padrão são conservadores, pensados para modelos locais com contexto pequeno. Aumente-os para modelos em nuvem com janelas de contexto maiores.
         context_window_label: Janela de contexto (opcional)
         context_window_help: "Total de tokens que o modelo aceita. Padrão: 2048 — aumente para 8192+ para a OpenAI em nuvem ou modelos locais com contexto grande."
         max_response_tokens_label: Máximo de tokens na resposta (opcional)
         max_response_tokens_help: "Tokens reservados para a resposta do modelo. Padrão: 512. Reduza para liberar espaço para um histórico mais longo."
+        max_tool_iterations_label: Máximo de chamadas de ferramentas por turno (opcional)
+        max_tool_iterations_help: "Limite máximo de chamadas sequenciais de ferramentas antes da resposta final. Padrão: 10 (intervalo: 1–25). ASSISTANT_MAX_TOOL_CALL_ITERATIONS substitui este campo."
         timeout_heading: Tempos limite
-        timeout_description: Controla por quanto tempo as chamadas a modelos compatíveis com OpenAI podem durar antes que o Sure desista. Aumente esses valores se você roda um modelo local em hardware lento.
+        timeout_description: Controla por quanto tempo as chamadas a modelos compatíveis com OpenAI podem durar antes que o %{product_name} desista. Aumente esses valores se você roda um modelo local em hardware lento.
         openai_request_timeout_label: Tempo limite da requisição em segundos (opcional)
         openai_request_timeout_help: "Padrão: 60. Aplica-se a cada requisição HTTP compatível com OpenAI, incluindo categorização automática, detecção de estabelecimentos, chat, processamento de PDFs e chamadas ao vector store. OPENAI_REQUEST_TIMEOUT substitui este campo."
         ai_response_timeout_label: Tempo limite da resposta em segundos (opcional)
         ai_response_timeout_help: "Padrão: 90. Aplica-se apenas ao watchdog do turno completo do chat, então dimensione-o como uma soma: (1 + ASSISTANT_MAX_TOOL_CALL_ITERATIONS) × tempo limite da requisição, mais o tempo de execução das ferramentas e de fila. AI_RESPONSE_TIMEOUT substitui este campo."
         ai_health_probe_timeout_label: Tempo limite da verificação de saúde em segundos (opcional)
         ai_health_probe_timeout_help: "Padrão: 5. Vale apenas para as verificações de IA em tempo real em Configurações → Saúde do sistema, nunca para chamadas reais de IA. Aumente o valor se as verificações de PDF indicarem tempo esgotado com um modelo na nuvem. AI_HEALTH_PROBE_TIMEOUT tem prioridade sobre este campo."
-        title: OpenAI
+        save: Salvar configurações compatíveis com OpenAI
+        title: Compatível com OpenAI / ChatGPT / Gemini / Grok
+      vector_store_settings:
+        title: Busca em Documentos e Embeddings (Vector Store)
+        description: Configure como PDFs enviados e extratos financeiros são indexados para busca semântica. Use o armazenamento nativo da OpenAI ou PostgreSQL pgvector com qualquer endpoint de embeddings compatível com OpenAI (Gemini, OpenRouter, Ollama).
+        provider_label: Backend de armazenamento vetorial
+        provider_auto: Automático (OpenAI quando direto, senão pgvector)
+        provider_openai: OpenAI Vector Store
+        provider_pgvector: PostgreSQL pgvector (autossuficiente)
+        provider_qdrant: Qdrant
+        provider_help: Selecione pgvector ao usar Gemini, Grok, Anthropic, OpenRouter ou Ollama local.
+        uri_base_label: URL Base de Embeddings (Opcional)
+        uri_base_placeholder: "https://generativelanguage.googleapis.com/v1beta/openai"
+        uri_base_help: Deixe em branco para reutilizar a URL Base da OpenAI. Obrigatório para Gemini, OpenRouter ou Ollama quando o LLM principal for Anthropic ou xAI Grok.
+        access_token_label: Chave de API de Embeddings (Opcional)
+        access_token_placeholder: Deixe em branco para reutilizar a chave do LLM
+        access_token_help: "Token separado opcional para o serviço de embeddings (ex.: uma chave Gemini ou OpenAI ao usar Grok ou Claude no chat)."
+        model_label: Modelo de Embedding (Opcional)
+        dimensions_label: Dimensões do Embedding (Opcional)
+        model_help: "Deve coincidir com a coluna vector da tabela vector_store_chunks no PostgreSQL (padrão: 1024 para mxbai-embed-large, ou 1024/1536 via MRL para gemini-embedding-001 e text-embedding-3-small)."
+        save: Salvar configurações do Vector Store
       yahoo_finance_settings:
         title: Yahoo Finance
         description: O Yahoo Finance fornece acesso gratuito a preços de ações, taxas de câmbio e dados financeiros sem exigir uma chave de API.

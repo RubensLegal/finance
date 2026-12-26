@@ -8,6 +8,8 @@ class AiHealth
   OPENAI_DEFAULT_ENDPOINT = "https://api.openai.com/v1".freeze
   ANTHROPIC_DEFAULT_ENDPOINT = "https://api.anthropic.com".freeze
   OPENAI_COMPATIBLE_PROVIDER_DOMAINS = {
+    gemini: %w[generativelanguage.googleapis.com],
+    xai: %w[api.x.ai us.api.x.ai],
     openrouter: %w[openrouter.ai],
     together: %w[together.ai together.xyz],
     kilo: %w[kilo.ai],

@@ -349,6 +349,8 @@ en:
             openai: OpenAI
             openai_compatible: OpenAI-compatible
             anthropic: Anthropic
+            gemini: Google Gemini
+            xai: xAI (Grok)
             ollama: Ollama
             openrouter: OpenRouter
             together: Together

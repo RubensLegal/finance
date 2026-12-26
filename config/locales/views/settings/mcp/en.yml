@@ -4,17 +4,53 @@ en:
     mcp:
       show:
         page_title: MCP Server
+        admin_ai_hub: Open Admin AI & API Hub
+        disabled_alert:
+          title: MCP server is disabled by administrator
+          message: Your instance administrator has temporarily disabled MCP access in Admin AI & API Settings. Existing clients cannot connect until it is re-enabled.
         connect_title: Connect an AI assistant
-        connect_subtitle: Paste this URL into Claude.ai (or any MCP-compatible client) to connect it to your Sure account.
+        connect_subtitle: "Paste this URL into Claude, ChatGPT, Google Antigravity, Cursor, or any MCP-compatible client to connect it to your %{product_name} account."
         copy_url: Copy
         copied: Copied!
-        how_to_connect_title: How to connect Claude
-        step_1: "Open Claude.ai and go to Settings → Customize → Connectors."
-        step_2: Click "Add connector" and paste the MCP server URL above.
-        step_3: Click Connect — you'll be redirected to Sure to sign in and authorize access.
-        step_4: Once authorized, Claude can read your accounts, transactions, and balance data.
+        how_to_connect_title: Quick OAuth connection flow
+        step_1: "Copy the MCP server URL above."
+        step_2: "Add a custom connector or MCP server in your AI app and paste the URL."
+        step_3: "Sign in to %{product_name} and approve access when the OAuth browser prompt opens."
+        step_4: "Once authorized, your AI can read accounts, transactions, balances, and budgets."
+        client_guides_title: Step-by-step client guides
+        copy_config_label: Copyable mcpServers JSON snippet
+        copy_config: Copy JSON
+        clients:
+          claude:
+            title: Anthropic Claude (Claude.ai & Claude Desktop)
+            subtitle: Direct OAuth connector — zero manual tokens required
+            steps:
+              - "Open Claude.ai or Claude Desktop and go to Settings → Connectors (or Customize → Connectors)."
+              - "Click Add custom connector and paste %{mcp_url}."
+              - "Click Connect, sign in to %{product_name}, and approve the permissions."
+          antigravity:
+            title: Google Antigravity (Workspace prepaid credits)
+            subtitle: Uses your Google Workspace Antigravity credits externally via MCP
+            steps:
+              - "Open Google Antigravity → Agent Manager → MCP Servers → View raw config (mcp_config.json)."
+              - "Paste the mcp-remote stdio bridge JSON below (or configure serverUrl + Bearer token if using static MCP token auth)."
+              - "Save and restart/refresh MCP servers; when the browser opens, sign in to %{product_name} to authorize via OAuth."
+          chatgpt:
+            title: OpenAI ChatGPT (Apps / Connectors & Codex)
+            subtitle: Connect ChatGPT with Developer Mode / MCP or Codex CLI
+            steps:
+              - "In ChatGPT (Plus/Pro/Team/Enterprise), enable Developer Mode or go to Settings → Connectors → Create."
+              - "Paste %{mcp_url} as the MCP Server URL and select OAuth authentication."
+              - "Complete login in %{product_name}; for Codex CLI or local tools, use mcp-remote pointing to %{mcp_url}."
+          cursor:
+            title: Cursor, VS Code Copilot & Windsurf
+            subtitle: IDE agents via mcp.json with mcp-remote OAuth bridge
+            steps:
+              - "Open your IDE MCP configuration (e.g. .vscode/mcp.json or ~/.cursor/mcp.json)."
+              - "Paste the JSON snippet below using %{mcp_url}."
+              - "Start the server and complete the one-time %{product_name} OAuth login in your browser."
         connected_title: Connected clients
-        connected_subtitle: These apps currently have access to your Sure data. Revoke any you no longer use.
+        connected_subtitle: "These apps currently have access to your %{product_name} data. Revoke any you no longer use."
         unknown_client: Unknown client
         connected_ago: "Connected %{time} ago"
         revoke: Revoke

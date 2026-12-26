@@ -616,6 +616,18 @@ class Api::V1::BaseControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "returns 403 when REST API v1 is disabled via Setting" do
+    Setting.api_enabled = false
+
+    get "/api/v1/test", headers: { "X-Api-Key" => @plain_api_key }
+
+    assert_response :forbidden
+    assert_equal "api_disabled", response.parsed_body["error"]
+  ensure
+    Setting.where(var: "api_enabled").delete_all
+    Setting.clear_cache
+  end
+
   test "string_filter_param reads a stripped string, blank as absent" do
     assert_equal "coffee shop", read_filter(:string_filter_param, "  coffee shop ")
     assert_nil read_filter(:string_filter_param, "   ")

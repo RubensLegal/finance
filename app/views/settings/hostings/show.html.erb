@@ -4,6 +4,23 @@
   <%= render DS::Alert.new(message: t(".instance_settings_restricted"), variant: :info) %>
 <% end %>
 <%= settings_section title: t(".ai_assistant") do %>
+  <% if Current.user&.super_admin? %>
+    <div class="mb-4">
+      <%= render DS::Alert.new(title: t(".ai_hub_callout.title"), variant: :info) do %>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p><%= t(".ai_hub_callout.description") %></p>
+          <%= render DS::Link.new(
+                text: t(".ai_hub_callout.cta"),
+                href: admin_ai_settings_path,
+                variant: "outline",
+                size: "sm",
+                icon: "sparkles",
+                class: "shrink-0"
+              ) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
   <%= render "settings/hostings/assistant_settings", manages_instance_settings: manages_instance_settings %>
 <% end %>
 <% if manages_instance_settings || preview_features_enabled? %>
@@ -36,6 +53,7 @@
         <%= render "settings/hostings/categorization_provider_selector", manages_instance_settings: manages_instance_settings %>
       <% end %>
       <% if manages_instance_settings %>
+        <%= render "settings/hostings/vector_store_settings" %>
         <%= render "settings/hostings/ai_local_chat_first_settings" %>
         <%= render "settings/hostings/brand_fetch_settings" %>
         <%= render "settings/hostings/web_push_settings" %>

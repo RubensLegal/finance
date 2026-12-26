@@ -140,4 +140,17 @@ class Settings::McpControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to settings_mcp_path
     assert token.reload.revoked_at.present?
   end
+
+  test "shows disabled banner when MCP is disabled by administrator and renders client guides" do
+    Setting.mcp_enabled = false
+
+    get settings_mcp_path
+    assert_response :success
+    assert_includes response.body, I18n.t("settings.mcp.show.disabled_alert.title")
+    assert_includes response.body, "Google Antigravity"
+    assert_includes response.body, "OpenAI ChatGPT"
+  ensure
+    Setting.where(var: "mcp_enabled").delete_all
+    Setting.clear_cache
+  end
 end

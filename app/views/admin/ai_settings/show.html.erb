@@ -1,0 +1,160 @@
+<%= content_for :page_title, t(".title") %>
+<%= content_for :page_actions do %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render DS::Link.new(
+          text: t(".actions.system_health"),
+          href: admin_system_health_path(tab: "ai"),
+          variant: "outline",
+          size: "sm",
+          icon: "heart-pulse"
+        ) %>
+    <%= render DS::Link.new(
+          text: t(".actions.user_mcp"),
+          href: settings_mcp_path,
+          variant: "outline",
+          size: "sm",
+          icon: "plug"
+        ) %>
+    <%= render DS::Link.new(
+          text: t(".actions.api_keys"),
+          href: settings_api_keys_path,
+          variant: "outline",
+          size: "sm",
+          icon: "key"
+        ) %>
+  </div>
+<% end %>
+
+<div class="space-y-4" data-controller="ai-provider-preset">
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t(".overview.title") %></h2>
+      <p class="text-sm text-secondary"><%= t(".overview.description", product_name: product_name) %></p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-surface-inset rounded-lg p-3 space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-secondary uppercase tracking-wide"><%= t(".overview.llm_label") %></span>
+          <% llm_ok = (Setting.llm_provider.to_s.downcase == "anthropic" ? Provider::Anthropic.configured? : Provider::Openai.configured?) %>
+          <%= render DS::Pill.new(
+                label: llm_ok ? t(".status.configured") : t(".status.not_configured"),
+                tone: llm_ok ? :success : :warning,
+                marker: false
+              ) %>
+        </div>
+        <p class="text-sm font-medium text-primary break-words"><%= active_llm_summary_label %></p>
+      </div>
+
+      <div class="bg-surface-inset rounded-lg p-3 space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-secondary uppercase tracking-wide"><%= t(".overview.vector_label") %></span>
+          <%= render DS::Pill.new(
+                label: VectorStore.configured? ? t(".status.ready") : t(".status.optional"),
+                tone: VectorStore.configured? ? :success : :neutral,
+                marker: false
+              ) %>
+        </div>
+        <p class="text-sm font-medium text-primary break-words"><%= active_vector_store_label %></p>
+      </div>
+
+      <div class="bg-surface-inset rounded-lg p-3 space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-secondary uppercase tracking-wide"><%= t(".overview.mcp_label") %></span>
+          <%= render DS::Pill.new(
+                label: Setting.mcp_enabled? ? t(".status.enabled") : t(".status.disabled"),
+                tone: Setting.mcp_enabled? ? :success : :neutral,
+                marker: false
+              ) %>
+        </div>
+        <p class="text-xs text-secondary break-all font-mono"><%= @mcp_url %></p>
+      </div>
+
+      <div class="bg-surface-inset rounded-lg p-3 space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-secondary uppercase tracking-wide"><%= t(".overview.api_label") %></span>
+          <%= render DS::Pill.new(
+                label: Setting.api_enabled? ? t(".status.enabled") : t(".status.disabled"),
+                tone: Setting.api_enabled? ? :success : :neutral,
+                marker: false
+              ) %>
+        </div>
+        <p class="text-xs text-secondary break-all font-mono"><%= @api_base_url %></p>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="hidden rounded-lg border border-primary bg-container p-3 text-sm text-primary"
+       role="status"
+       aria-live="polite"
+       data-ai-provider-preset-target="statusBanner"></div>
+
+  <%= render DS::Tabs.new(
+        active_tab: @active_tab,
+        url_param_key: "tab",
+        testid: "admin-ai-settings-tabs"
+      ) do |tabs| %>
+    <% tabs.with_nav do |nav| %>
+      <% nav.with_btn(id: "providers", label: t(".tabs.providers")) %>
+      <% nav.with_btn(id: "mcp_api", label: t(".tabs.mcp_api")) %>
+      <% nav.with_btn(id: "guides", label: t(".tabs.guides")) %>
+    <% end %>
+
+    <% tabs.with_panel(tab_id: "providers") do %>
+      <div class="space-y-4">
+        <%= render "admin/ai_settings/provider_presets" %>
+
+        <%= settings_section title: t("settings.hostings.show.ai_assistant") do %>
+          <%= render "settings/hostings/assistant_settings",
+                     manages_instance_settings: true,
+                     settings_url: admin_ai_settings_path(tab: "providers"),
+                     disconnect_url: disconnect_external_assistant_admin_ai_settings_path %>
+        <% end %>
+
+        <%= settings_section title: t(".providers_section_title") do %>
+          <div class="space-y-6" data-controller="provider-settings" data-provider-settings-active-value="<%= Setting.llm_provider %>">
+            <%= render "settings/hostings/llm_provider_selector",
+                       settings_url: admin_ai_settings_path(tab: "providers") %>
+
+            <div class="pt-4 border-t border-secondary">
+              <%= tag.div data: { "provider-settings-target": "panel", provider: "openai" },
+                          hidden: Setting.llm_provider != "openai" do %>
+                <%= render "settings/hostings/openai_settings",
+                           settings_url: admin_ai_settings_path(tab: "providers") %>
+              <% end %>
+              <%= tag.div data: { "provider-settings-target": "panel", provider: "anthropic" },
+                          hidden: Setting.llm_provider != "anthropic" do %>
+                <%= render "settings/hostings/anthropic_settings",
+                           settings_url: admin_ai_settings_path(tab: "providers") %>
+              <% end %>
+            </div>
+
+            <% if preview_features_enabled? %>
+              <div class="pt-4 border-t border-secondary">
+                <%= render "settings/hostings/categorization_provider_selector",
+                           manages_instance_settings: true,
+                           settings_url: admin_ai_settings_path(tab: "providers") %>
+              </div>
+            <% end %>
+
+            <%= render "settings/hostings/vector_store_settings",
+                       settings_url: admin_ai_settings_path(tab: "providers") %>
+
+            <div class="pt-4 border-t border-secondary">
+              <%= render "settings/hostings/ai_local_chat_first_settings",
+                         settings_url: admin_ai_settings_path(tab: "providers") %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% tabs.with_panel(tab_id: "mcp_api") do %>
+      <%= render "admin/ai_settings/mcp_api_settings" %>
+    <% end %>
+
+    <% tabs.with_panel(tab_id: "guides") do %>
+      <%= render "admin/ai_settings/ai_guides" %>
+    <% end %>
+  <% end %>
+</div>

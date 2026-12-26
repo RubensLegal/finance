@@ -13,6 +13,7 @@ class McpController < ApplicationController
   skip_before_action :set_default_chat
   skip_before_action :detect_os
 
+  before_action :ensure_mcp_enabled!
   before_action :authenticate_mcp_token!
   localize_after_authentication
   after_action :set_mcp_response_headers
@@ -179,18 +180,24 @@ class McpController < ApplicationController
       true
     end
 
+    def ensure_mcp_enabled!
+      return if Setting.mcp_enabled?
+
+      render json: { error: "mcp_disabled", message: "MCP server is disabled by the instance administrator" }, status: :forbidden
+    end
+
     def authenticate_via_env_token(token)
-      expected = ENV["MCP_API_TOKEN"]
+      expected = Setting.effective_mcp_api_token
       return false unless expected.present?
       return false unless ActiveSupport::SecurityUtils.secure_compare(
         OpenSSL::Digest::SHA256.hexdigest(token),
         OpenSSL::Digest::SHA256.hexdigest(expected)
       )
 
-      user = User.find_by_email_with_legacy_fallback(ENV["MCP_USER_EMAIL"])
+      user = User.find_by_email_with_legacy_fallback(Setting.effective_mcp_user_email)
 
       unless user&.active?
-        Rails.logger.warn "[MCP] MCP_USER_EMAIL does not match an active user — check environment configuration"
+        Rails.logger.warn "[MCP] MCP_USER_EMAIL does not match an active user — check environment or admin MCP configuration"
         return false
       end
 

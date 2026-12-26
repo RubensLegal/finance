@@ -1,0 +1,177 @@
+<%
+  mcp_enabled_locked = Setting.env_present?("MCP_ENABLED")
+  oauth_reg_locked = Setting.env_present?("MCP_OAUTH_REGISTRATION_ENABLED")
+  mcp_token_locked = Setting.env_present?("MCP_API_TOKEN")
+  mcp_email_locked = Setting.env_present?("MCP_USER_EMAIL")
+  api_enabled_locked = Setting.env_present?("API_ENABLED")
+%>
+
+<div class="space-y-4">
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t("admin.ai_settings.mcp_api_settings.endpoints.title") %></h2>
+      <p class="text-sm text-secondary"><%= t("admin.ai_settings.mcp_api_settings.endpoints.description", product_name: product_name) %></p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <% [
+           { label: t("admin.ai_settings.mcp_api_settings.endpoints.mcp_endpoint"), url: @mcp_url },
+           { label: t("admin.ai_settings.mcp_api_settings.endpoints.oauth_discovery"), url: @oauth_discovery_url },
+           { label: t("admin.ai_settings.mcp_api_settings.endpoints.oauth_registration"), url: @oauth_registration_url },
+           { label: t("admin.ai_settings.mcp_api_settings.endpoints.rest_api"), url: @api_base_url }
+         ].each do |endpoint| %>
+        <div class="bg-surface-inset rounded-lg p-3 space-y-1.5"
+             data-controller="clipboard"
+             data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-secondary"><%= endpoint[:label] %></span>
+            <%= render DS::Button.new(
+                  text: t("settings.mcp.show.copy_url"),
+                  variant: :ghost,
+                  icon: "copy",
+                  size: :sm,
+                  data: { action: "clipboard#copy" }
+                ) %>
+          </div>
+          <code class="block font-mono text-xs text-primary break-all" data-clipboard-target="source"><%= endpoint[:url] %></code>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t("admin.ai_settings.mcp_api_settings.governance.title") %></h2>
+      <p class="text-sm text-secondary"><%= t("admin.ai_settings.mcp_api_settings.governance.description", product_name: product_name) %></p>
+    </div>
+
+    <%= styled_form_with model: Setting.new,
+                         url: admin_ai_settings_path(tab: "mcp_api"),
+                         method: :patch,
+                         class: "space-y-4",
+                         data: {
+                           controller: "auto-submit-form",
+                           "auto-submit-form-trigger-event-value": "change"
+                         } do |form| %>
+      <%= render DS::SettingRow.new(
+            label: t("admin.ai_settings.mcp_api_settings.governance.mcp_enabled_label"),
+            hint: t("admin.ai_settings.mcp_api_settings.governance.mcp_enabled_help")
+          ) do |row| %>
+        <%= form.toggle :mcp_enabled,
+                        checked: Setting.mcp_enabled?,
+                        disabled: mcp_enabled_locked,
+                        "aria-labelledby": row.label_id,
+                        "aria-describedby": row.hint_id,
+                        data: { "auto-submit-form-target": "auto" } %>
+      <% end %>
+      <% if mcp_enabled_locked %>
+        <p class="text-xs text-secondary"><%= t("admin.ai_settings.mcp_api_settings.env_locked", var: "MCP_ENABLED") %></p>
+      <% end %>
+
+      <div class="pt-3 border-t border-secondary">
+        <%= render DS::SettingRow.new(
+              label: t("admin.ai_settings.mcp_api_settings.governance.oauth_reg_label"),
+              hint: t("admin.ai_settings.mcp_api_settings.governance.oauth_reg_help")
+            ) do |row| %>
+          <%= form.toggle :mcp_oauth_registration_enabled,
+                          checked: Setting.mcp_oauth_registration_enabled?,
+                          disabled: oauth_reg_locked,
+                          "aria-labelledby": row.label_id,
+                          "aria-describedby": row.hint_id,
+                          data: { "auto-submit-form-target": "auto" } %>
+        <% end %>
+        <% if oauth_reg_locked %>
+          <p class="text-xs text-secondary mt-1"><%= t("admin.ai_settings.mcp_api_settings.env_locked", var: "MCP_OAUTH_REGISTRATION_ENABLED") %></p>
+        <% end %>
+      </div>
+
+      <div class="pt-3 border-t border-secondary">
+        <%= render DS::SettingRow.new(
+              label: t("admin.ai_settings.mcp_api_settings.governance.api_enabled_label"),
+              hint: t("admin.ai_settings.mcp_api_settings.governance.api_enabled_help")
+            ) do |row| %>
+          <%= form.toggle :api_enabled,
+                          checked: Setting.api_enabled?,
+                          disabled: api_enabled_locked,
+                          "aria-labelledby": row.label_id,
+                          "aria-describedby": row.hint_id,
+                          data: { "auto-submit-form-target": "auto" } %>
+        <% end %>
+        <% if api_enabled_locked %>
+          <p class="text-xs text-secondary mt-1"><%= t("admin.ai_settings.mcp_api_settings.env_locked", var: "API_ENABLED") %></p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t("admin.ai_settings.mcp_api_settings.static_mcp.title") %></h2>
+      <p class="text-sm text-secondary"><%= t("admin.ai_settings.mcp_api_settings.static_mcp.description", product_name: product_name) %></p>
+    </div>
+
+    <%= render DS::Alert.new(
+          title: t("admin.ai_settings.mcp_api_settings.static_mcp.security_title"),
+          message: t("admin.ai_settings.mcp_api_settings.static_mcp.security_note"),
+          variant: :warning
+        ) %>
+
+    <%= styled_form_with model: Setting.new,
+                         url: admin_ai_settings_path(tab: "mcp_api"),
+                         method: :patch,
+                         class: "space-y-4" do |form| %>
+      <%= form.password_field :mcp_api_token,
+                              label: t("admin.ai_settings.mcp_api_settings.static_mcp.token_label"),
+                              placeholder: t("admin.ai_settings.mcp_api_settings.static_mcp.token_placeholder"),
+                              value: (Setting.effective_mcp_api_token.present? ? "********" : nil),
+                              autocomplete: "off",
+                              autocapitalize: "none",
+                              spellcheck: "false",
+                              disabled: mcp_token_locked %>
+      <% if mcp_token_locked %>
+        <p class="text-xs text-secondary"><%= t("admin.ai_settings.mcp_api_settings.env_locked", var: "MCP_API_TOKEN") %></p>
+      <% else %>
+        <p class="text-xs text-secondary"><%= t("admin.ai_settings.mcp_api_settings.static_mcp.token_help") %></p>
+      <% end %>
+
+      <%= form.email_field :mcp_user_email,
+                           label: t("admin.ai_settings.mcp_api_settings.static_mcp.email_label"),
+                           placeholder: t("admin.ai_settings.mcp_api_settings.static_mcp.email_placeholder"),
+                           value: Setting.env_value("MCP_USER_EMAIL") || @mcp_user_email_input || Setting.mcp_user_email,
+                           autocomplete: "off",
+                           autocapitalize: "none",
+                           spellcheck: "false",
+                           disabled: mcp_email_locked %>
+      <% if mcp_email_locked %>
+        <p class="text-xs text-secondary"><%= t("admin.ai_settings.mcp_api_settings.env_locked", var: "MCP_USER_EMAIL") %></p>
+      <% else %>
+        <p class="text-xs text-secondary"><%= t("admin.ai_settings.mcp_api_settings.static_mcp.email_help") %></p>
+      <% end %>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <%= render DS::Link.new(
+                text: t("admin.ai_settings.mcp_api_settings.static_mcp.manage_oauth_link"),
+                href: settings_mcp_path,
+                variant: "outline",
+                size: "sm",
+                icon: "plug"
+              ) %>
+          <%= render DS::Link.new(
+                text: t("admin.ai_settings.mcp_api_settings.static_mcp.manage_api_keys_link"),
+                href: settings_api_keys_path,
+                variant: "outline",
+                size: "sm",
+                icon: "key"
+              ) %>
+        </div>
+
+        <%= render DS::Button.new(
+              text: t("admin.ai_settings.mcp_api_settings.static_mcp.save"),
+              type: :submit,
+              class: "w-full sm:w-auto justify-center"
+            ) %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

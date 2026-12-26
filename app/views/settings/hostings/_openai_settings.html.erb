@@ -1,15 +1,29 @@
+<%
+  settings_url = local_assigns.fetch(:settings_url, settings_hosting_path)
+  token_locked = Setting.env_present?("OPENAI_ACCESS_TOKEN")
+  uri_base_locked = Setting.env_present?("OPENAI_URI_BASE")
+  model_locked = Setting.env_present?("OPENAI_MODEL")
+  json_mode_locked = Setting.env_present?("LLM_JSON_MODE")
+  context_locked = Setting.env_present?("LLM_CONTEXT_WINDOW")
+  max_resp_locked = Setting.env_present?("LLM_MAX_RESPONSE_TOKENS")
+  req_timeout_locked = Setting.env_present?("OPENAI_REQUEST_TIMEOUT")
+  resp_timeout_locked = Setting.env_present?("AI_RESPONSE_TIMEOUT")
+  probe_timeout_from_env = Setting.env_value("AI_HEALTH_PROBE_TIMEOUT").to_i.positive?
+  pdf_processing_locked = Setting.env_defined?("OPENAI_SUPPORTS_PDF_PROCESSING")
+  tool_iter_locked = Setting.env_present?("ASSISTANT_MAX_TOOL_CALL_ITERATIONS")
+%>
 <div class="space-y-4">
   <div>
-    <h2 class="font-medium mb-1"><%= t(".title") %></h2>
-    <% if ENV["OPENAI_ACCESS_TOKEN"].present? %>
-      <p class="text-sm text-secondary"><%= t(".env_configured_message") %></p>
+    <h2 class="font-medium mb-1"><%= t("settings.hostings.openai_settings.title") %></h2>
+    <% if token_locked %>
+      <p class="text-sm text-secondary"><%= t("settings.hostings.openai_settings.env_configured_message") %></p>
     <% else %>
-      <p class="text-secondary text-sm mb-4"><%= t(".description") %></p>
+      <p class="text-secondary text-sm mb-4"><%= t("settings.hostings.openai_settings.description") %></p>
     <% end %>
   </div>
 
   <%= styled_form_with model: Setting.new,
-                       url: settings_hosting_path,
+                       url: settings_url,
                        method: :patch,
                        class: "space-y-4",
                        data: {
@@ -17,116 +31,142 @@
                          "auto-submit-form-trigger-event-value": "blur"
                        } do |form| %>
   <%= form.password_field :openai_access_token,
-                          label: t(".access_token_label"),
-                          placeholder: t(".access_token_placeholder"),
+                          label: t("settings.hostings.openai_settings.access_token_label"),
+                          placeholder: t("settings.hostings.openai_settings.access_token_placeholder"),
                           value: (Setting.openai_access_token.present? ? "********" : nil),
                           autocomplete: "off",
                           autocapitalize: "none",
                           spellcheck: "false",
                           inputmode: "text",
-                          disabled: ENV["OPENAI_ACCESS_TOKEN"].present?,
-                          data: { "auto-submit-form-target": "auto" } %>
+                          disabled: token_locked,
+                          data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "openaiToken" } %>
 
   <%= form.text_field :openai_uri_base,
-                      label: t(".uri_base_label"),
-                      placeholder: t(".uri_base_placeholder"),
-                      value: ENV["OPENAI_URI_BASE"].presence || @openai_uri_base_input || Setting.openai_uri_base,
+                      label: t("settings.hostings.openai_settings.uri_base_label"),
+                      placeholder: t("settings.hostings.openai_settings.uri_base_placeholder"),
+                      value: Setting.env_value("OPENAI_URI_BASE") || @openai_uri_base_input || Setting.openai_uri_base,
                       autocomplete: "off",
                       autocapitalize: "none",
                       spellcheck: "false",
                       inputmode: "url",
-                      disabled: ENV["OPENAI_URI_BASE"].present?,
-                      data: { "auto-submit-form-target": "auto" } %>
-  <p class="text-xs text-secondary mt-1"><%= t(".uri_base_local_help") %></p>
+                      disabled: uri_base_locked,
+                      data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "openaiBaseUrl" } %>
+  <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.openai_settings.uri_base_local_help", product_name: product_name) %></p>
 
   <%= form.text_field :openai_model,
-                      label: t(".model_label"),
-                      placeholder: t(".model_placeholder"),
-                      value: ENV["OPENAI_MODEL"].presence || @openai_model_input || Setting.openai_model,
+                      label: t("settings.hostings.openai_settings.model_label"),
+                      placeholder: t("settings.hostings.openai_settings.model_placeholder"),
+                      value: Setting.env_value("OPENAI_MODEL") || @openai_model_input || Setting.openai_model,
                       autocomplete: "off",
                       autocapitalize: "none",
                       spellcheck: "false",
                       inputmode: "text",
-                      disabled: ENV["OPENAI_MODEL"].present?,
-                      data: { "auto-submit-form-target": "auto" } %>
+                      disabled: model_locked,
+                      data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "openaiModel" } %>
   <p class="text-xs text-secondary mt-1">
-    <%= t(".model_required_help") %>
-    <%= t(".model_function_calling_help") %>
+    <%= t("settings.hostings.openai_settings.model_required_help") %>
+    <%= t("settings.hostings.openai_settings.model_function_calling_help") %>
     <% if Current.user&.super_admin? %>
-      <%= link_to t(".model_function_calling_link"), admin_system_health_path(tab: "ai"), class: "underline" %>
+      <%= link_to t("settings.hostings.openai_settings.model_function_calling_link"), admin_system_health_path(tab: "ai"), class: "underline" %>
     <% end %>
   </p>
 
   <%= form.select :openai_json_mode,
                   options_for_select(
                     [
-                      [t(".json_mode_auto"), ""],
-                      [t(".json_mode_strict"), "strict"],
-                      [t(".json_mode_none"), "none"],
-                      [t(".json_mode_json_object"), "json_object"]
+                      [t("settings.hostings.openai_settings.json_mode_auto"), ""],
+                      [t("settings.hostings.openai_settings.json_mode_strict"), "strict"],
+                      [t("settings.hostings.openai_settings.json_mode_none"), "none"],
+                      [t("settings.hostings.openai_settings.json_mode_json_object"), "json_object"]
                     ],
-                    ENV["LLM_JSON_MODE"].present? ? Ai::LegacyEnvConfig.openai_json_mode : Setting.openai_json_mode
+                    json_mode_locked ? Ai::LegacyEnvConfig.openai_json_mode : Setting.openai_json_mode
                   ),
-                  { label: t(".json_mode_label") },
-                  { disabled: ENV["LLM_JSON_MODE"].present?,
-                    data: { "auto-submit-form-target": "auto" } } %>
-  <p class="text-xs text-secondary mt-1"><%= t(".json_mode_help") %></p>
+                  { label: t("settings.hostings.openai_settings.json_mode_label") },
+                  { disabled: json_mode_locked,
+                    data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "openaiJsonMode" } } %>
+  <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.openai_settings.json_mode_help") %></p>
 
-  <div class="pt-4 border-t border-secondary">
-    <h3 class="font-medium mb-1"><%= t(".budget_heading") %></h3>
-    <p class="text-xs text-secondary mb-3"><%= t(".budget_description") %></p>
-
-    <%= form.number_field :llm_context_window,
-                          label: t(".context_window_label"),
-                          placeholder: "2048",
-                          value: ENV["LLM_CONTEXT_WINDOW"].present? ? Assistant::TokenBudget.context_window : Setting.llm_context_window,
-                          min: 256,
-                          disabled: ENV["LLM_CONTEXT_WINDOW"].present?,
-                          data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1 mb-3"><%= t(".context_window_help") %></p>
-
-    <%= form.number_field :llm_max_response_tokens,
-                          label: t(".max_response_tokens_label"),
-                          placeholder: "512",
-                          value: ENV["LLM_MAX_RESPONSE_TOKENS"].present? ? Provider::Openai.explicit_max_response_tokens : Setting.llm_max_response_tokens,
-                          min: 64,
-                          disabled: ENV["LLM_MAX_RESPONSE_TOKENS"].present?,
-                          data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1"><%= t(".max_response_tokens_help") %></p>
+  <div class="pt-4 border-t border-secondary space-y-3">
+    <%= render DS::SettingRow.new(
+          label: t("settings.hostings.openai_settings.supports_pdf_label"),
+          hint: t("settings.hostings.openai_settings.supports_pdf_help")
+        ) do |row| %>
+      <%= form.toggle :openai_supports_pdf_processing,
+                      checked: Setting.effective_openai_supports_pdf_processing?,
+                      disabled: pdf_processing_locked,
+                      "aria-labelledby": row.label_id,
+                      "aria-describedby": row.hint_id,
+                      data: { "auto-submit-form-target": "auto" } %>
+    <% end %>
   </div>
 
   <div class="pt-4 border-t border-secondary">
-    <h3 class="font-medium mb-1"><%= t(".timeout_heading") %></h3>
-    <p class="text-xs text-secondary mb-3"><%= t(".timeout_description") %></p>
+    <h3 class="font-medium mb-1"><%= t("settings.hostings.openai_settings.budget_heading") %></h3>
+    <p class="text-xs text-secondary mb-3"><%= t("settings.hostings.openai_settings.budget_description") %></p>
+
+    <%= form.number_field :llm_context_window,
+                          label: t("settings.hostings.openai_settings.context_window_label"),
+                          placeholder: "2048",
+                          value: context_locked ? Assistant::TokenBudget.context_window : Setting.llm_context_window,
+                          min: 256,
+                          disabled: context_locked,
+                          data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "contextWindow" } %>
+    <p class="text-xs text-secondary mt-1 mb-3"><%= t("settings.hostings.openai_settings.context_window_help") %></p>
+
+    <%= form.number_field :llm_max_response_tokens,
+                          label: t("settings.hostings.openai_settings.max_response_tokens_label"),
+                          placeholder: "512",
+                          value: max_resp_locked ? Provider::Openai.explicit_max_response_tokens : Setting.llm_max_response_tokens,
+                          min: 64,
+                          disabled: max_resp_locked,
+                          data: { "auto-submit-form-target": "auto" } %>
+    <p class="text-xs text-secondary mt-1 mb-3"><%= t("settings.hostings.openai_settings.max_response_tokens_help") %></p>
+
+    <%= form.number_field :assistant_max_tool_call_iterations,
+                          label: t("settings.hostings.openai_settings.max_tool_iterations_label"),
+                          placeholder: Assistant::Responder::DEFAULT_MAX_TOOL_CALL_ITERATIONS.to_s,
+                          value: Setting.env_value("ASSISTANT_MAX_TOOL_CALL_ITERATIONS") || Setting.assistant_max_tool_call_iterations,
+                          min: 1,
+                          max: 25,
+                          disabled: tool_iter_locked,
+                          data: { "auto-submit-form-target": "auto" } %>
+    <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.openai_settings.max_tool_iterations_help") %></p>
+  </div>
+
+  <div class="pt-4 border-t border-secondary">
+    <h3 class="font-medium mb-1"><%= t("settings.hostings.openai_settings.timeout_heading") %></h3>
+    <p class="text-xs text-secondary mb-3"><%= t("settings.hostings.openai_settings.timeout_description", product_name: product_name) %></p>
 
     <%= form.number_field :openai_request_timeout,
-                          label: t(".openai_request_timeout_label"),
+                          label: t("settings.hostings.openai_settings.openai_request_timeout_label"),
                           placeholder: Provider::Openai::DEFAULT_REQUEST_TIMEOUT.to_s,
-                          value: ENV["OPENAI_REQUEST_TIMEOUT"].present? ? Provider::Openai.request_timeout : Setting.openai_request_timeout,
+                          value: req_timeout_locked ? Provider::Openai.request_timeout : Setting.openai_request_timeout,
                           min: Provider::Openai::MIN_REQUEST_TIMEOUT,
-                          disabled: ENV["OPENAI_REQUEST_TIMEOUT"].present?,
+                          disabled: req_timeout_locked,
                           data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1 mb-3"><%= t(".openai_request_timeout_help") %></p>
+    <p class="text-xs text-secondary mt-1 mb-3"><%= t("settings.hostings.openai_settings.openai_request_timeout_help") %></p>
 
     <%= form.number_field :ai_response_timeout,
-                          label: t(".ai_response_timeout_label"),
+                          label: t("settings.hostings.openai_settings.ai_response_timeout_label"),
                           placeholder: Chat::DEFAULT_RESPONSE_TIMEOUT.to_i.to_s,
-                          value: ENV["AI_RESPONSE_TIMEOUT"].present? ? Chat.response_timeout.to_i : Setting.ai_response_timeout,
+                          value: resp_timeout_locked ? Chat.response_timeout.to_i : Setting.ai_response_timeout,
                           min: Chat::MIN_RESPONSE_TIMEOUT.to_i,
-                          disabled: ENV["AI_RESPONSE_TIMEOUT"].present?,
+                          disabled: resp_timeout_locked,
                           data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1 mb-3"><%= t(".ai_response_timeout_help") %></p>
+    <p class="text-xs text-secondary mt-1 mb-3"><%= t("settings.hostings.openai_settings.ai_response_timeout_help") %></p>
 
-    <%# Probe.timeout ignores a non-positive env value, so only a positive one locks the field. %>
-    <% probe_timeout_from_env = ENV["AI_HEALTH_PROBE_TIMEOUT"].to_s.strip.to_i.positive? %>
     <%= form.number_field :ai_health_probe_timeout,
-                          label: t(".ai_health_probe_timeout_label"),
+                          label: t("settings.hostings.openai_settings.ai_health_probe_timeout_label"),
                           placeholder: AiHealth::Probe::DEFAULT_TIMEOUT.to_s,
                           value: probe_timeout_from_env ? AiHealth::Probe.timeout : Setting.ai_health_probe_timeout,
                           min: 1,
                           disabled: probe_timeout_from_env,
                           data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1"><%= t(".ai_health_probe_timeout_help") %></p>
+    <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.openai_settings.ai_health_probe_timeout_help") %></p>
+  </div>
+
+  <div class="flex justify-end pt-2">
+    <%= render DS::Button.new(text: t("settings.hostings.openai_settings.save"), type: :submit, class: "w-full sm:w-auto justify-center") %>
   </div>
   <% end %>
 </div>

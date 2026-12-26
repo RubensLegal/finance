@@ -1,0 +1,203 @@
+---
+en:
+  admin:
+    ai_settings:
+      show:
+        title: AI, MCP & API Hub
+        actions:
+          system_health: AI Health Checks
+          user_mcp: My MCP Connections
+          api_keys: API Keys
+        overview:
+          title: Live Instance Connectivity Overview
+          description: "Configure built-in LLM providers, embeddings/vector search, MCP server access, REST API governance, and step-by-step AI client guides for %{product_name}."
+          llm_label: In-App LLM
+          vector_label: Vector Store
+          mcp_label: MCP Server
+          api_label: REST API v1
+        status:
+          configured: Configured
+          not_configured: Not configured
+          ready: Ready
+          optional: Optional
+          enabled: Enabled
+          disabled: Disabled
+          vector_auto: Automatic (OpenAI or pgvector)
+        tabs:
+          providers: Providers & Models
+          mcp_api: MCP & API Governance
+          guides: AI Setup Guides
+        providers_section_title: LLM, Categorization & Embeddings Configuration
+      provider_presets:
+        title: One-Click Provider Presets
+        description: Select a preset to fill non-secret endpoint URL, recommended model, context window, and Vector Store fields below. Paste your API key and save to activate.
+        model_label: Model
+        vector_label: Vector Store
+        get_key: Get API key
+        apply: Apply preset
+        applied_notice: "%{name} preset filled in the form below. Enter or verify your API key and save."
+        items:
+          openai:
+            title: OpenAI / ChatGPT
+            badge: Native PDF & Store
+            summary: Official OpenAI Responses API with native PDF analysis and managed OpenAI Vector Store.
+          gemini:
+            title: Google Gemini
+            badge: OpenAI-Compatible
+            summary: Gemini 2.5 Flash/Pro via Google AI Studio or Cloud Gemini API using pgvector document search.
+          xai:
+            title: xAI (Grok)
+            badge: Fast Reasoning
+            summary: Grok models via api.x.ai OpenAI-compatible API; pair with Gemini/OpenAI/Ollama embeddings for PDFs.
+          anthropic:
+            title: Anthropic (Claude)
+            badge: Native Messages
+            summary: Claude Sonnet/Opus for rich reasoning and native PDFs, with Haiku batch categorization.
+          openrouter:
+            title: OpenRouter
+            badge: Multi-Model
+            summary: Single API key routing to Gemini, Grok, Claude, GPT, and open models with OpenAI-compatible endpoints.
+          ollama:
+            title: Local (Ollama / LM Studio)
+            badge: Private Local
+            summary: Run local models and mxbai-embed-large embeddings on your own hardware with zero external cloud calls.
+      mcp_api_settings:
+        env_locked: "Locked by the %{var} environment variable. Remove it to manage this option here."
+        endpoints:
+          title: Active Instance Endpoints
+          description: "Copy these endpoints to connect external AI clients, OAuth MCP connectors, or REST API v1 automations to %{product_name}."
+          mcp_endpoint: MCP Server Endpoint (Streamable HTTP)
+          oauth_discovery: OAuth 2.0 Authorization Server Metadata
+          oauth_registration: Dynamic OAuth Client Registration (DCR)
+          rest_api: REST API v1 Base URL
+        governance:
+          title: MCP & API Access Governance
+          description: "Instance-wide switches controlling whether external AI agents and API clients may connect to %{product_name}."
+          mcp_enabled_label: Enable MCP server (/mcp)
+          mcp_enabled_help: Allows Claude, ChatGPT, Google Antigravity, Cursor, and custom MCP agents to connect via OAuth or token.
+          oauth_reg_label: Allow Dynamic OAuth Client Registration (/register)
+          oauth_reg_help: Required for one-click OAuth setup in Claude.ai, ChatGPT Connectors, and mcp-remote. Disable to restrict to pre-registered OAuth apps.
+          api_enabled_label: Enable REST API v1 (/api/v1/*)
+          api_enabled_help: Allows authenticated programmatic access with user X-Api-Key headers across accounts, transactions, sync, and exports.
+        static_mcp:
+          title: Static MCP Bearer Token (Optional Single-Household Fallback)
+          description: "For headless scripts or MCP clients without OAuth support. Leave blank in multi-user SaaS deployments so every user authenticates via per-user OAuth on %{product_name}."
+          security_title: Multi-tenant security notice
+          security_note: A static MCP token maps all bearer calls using that exact token to the single user email configured below. Prefer OAuth Dynamic Registration for shared or SaaS environments.
+          token_label: Static MCP API Token (Optional)
+          token_placeholder: Leave blank to require OAuth only
+          token_help: Stored encrypted at rest. Cleared when set to empty; ENV MCP_API_TOKEN overrides this setting.
+          email_label: Mapped User Email (Optional)
+          email_placeholder: "admin@example.com"
+          email_help: User email whose family scope is used when authenticating with the static MCP token above.
+          manage_oauth_link: Manage My OAuth Tokens
+          manage_api_keys_link: Manage User API Keys
+          save: Save Static MCP Credentials
+      ai_guides:
+        steps_heading: Step-by-step instructions
+        copy_snippet: Copy config
+        fill_preset: "Load %{name} preset"
+        intro:
+          title: How AI Integrations Work in Finance
+          description: "%{product_name} supports three complementary ways to work with AI — pick one or combine them simultaneously."
+          mode_builtin_title: 1. In-App AI Assistant & Categorization
+          mode_builtin_desc: "%{product_name} calls your configured LLM (OpenAI, Gemini, Grok, Claude, OpenRouter, or Ollama) directly for chat, merchant enrichment, categorization, and PDF parsing."
+          mode_mcp_title: 2. External AI Agents via MCP (/mcp)
+          mode_mcp_desc: "Claude, ChatGPT, Google Antigravity, Cursor, and VS Code connect to %{product_name} over MCP with OAuth 2.0 + PKCE and query live tools safely."
+          mode_api_title: 3. REST API v1 & Remote External Agent
+          mode_api_desc: "Automations, Google Sheets Apps Script, and external OpenAI-compatible agents authenticate via X-Api-Key or Bearer tokens."
+        items:
+          gemini:
+            title: Google Gemini (In-App Chat, Categorization & Embeddings)
+            subtitle: Google AI Studio / Google Cloud Gemini API via OpenAI-compatible endpoint
+            mode_badge: Built-in LLM + pgvector
+            callout_title: About Google Antigravity Prepaid Workspace Credits
+            callout_body: "Prepaid Google Workspace pay-as-you-go credits visible under gemini.admin.google.com (?section=antigravity) fund Google Antigravity clients only and cannot be used as an in-app Gemini API key. To use Gemini inside %{product_name}, generate an API key in Google AI Studio (aistudio.google.com/apikey) or Google Cloud Billing. To spend your Workspace Antigravity credits with %{product_name}, use the Antigravity MCP guide right below."
+            overview: "Use Gemini 2.5 Flash or Pro for fast, large-context chat, tool calling, transaction categorization, and native PDF parsing inside %{product_name}."
+            steps:
+              - "Generate a Gemini API key at https://aistudio.google.com/apikey (or attach Google Cloud Billing for higher production quotas)."
+              - "Click 'Load Google Gemini preset' below (or select OpenAI provider in the Providers tab) so Base URL is set to https://generativelanguage.googleapis.com/v1beta/openai and Model to gemini-2.5-flash."
+              - "Set Context Window to 100000+ and keep Native PDF upload enabled."
+              - "Under Document Search & Embeddings, select PostgreSQL pgvector, Embeddings Base URL https://generativelanguage.googleapis.com/v1beta/openai, Model gemini-embedding-001, and matching Dimensions (e.g. 1024)."
+              - "Paste your Gemini API key into Access Token, save, and verify all probes under AI Health Checks."
+            tip: "You can leave Embeddings API Key blank when using Gemini for both chat and embeddings — %{product_name} reuses your Gemini Access Token automatically."
+          antigravity:
+            title: Google Antigravity (IDE / Agent Manager via MCP)
+            subtitle: Spend your Google Workspace Antigravity prepaid credits while querying Finance
+            mode_badge: External MCP Client
+            callout_title: Recommended path for Google Workspace Antigravity credits
+            callout_body: "Because Google Antigravity authenticates with your Workspace account and draws down your Antigravity prepaid credits directly inside Antigravity, connecting it to %{product_name} via MCP lets your Antigravity agent analyze balances, transactions, and budgets without paying for a separate API key."
+            overview: "Connect Google Antigravity's Agent Manager to %{product_name}'s Streamable HTTP MCP server using OAuth 2.0 + PKCE (via mcp-remote) or a static bearer token."
+            snippet_label: Direct HTTP + Static Bearer Token (mcp_config.json)
+            bridge_snippet_label: Recommended OAuth 2.0 Bridge (mcp_config.json)
+            steps:
+              - "Ensure 'Enable MCP server' and 'Allow Dynamic OAuth Client Registration' are enabled in the MCP & API Governance tab."
+              - "Open Google Antigravity → Agent Manager → MCP Servers → View raw config (mcp_config.json)."
+              - "Paste the Recommended OAuth 2.0 Bridge JSON below (requires Node.js/npx) pointing to %{mcp_url}."
+              - "Save and refresh MCP servers in Antigravity, then complete the %{product_name} OAuth sign-in in the browser window that opens."
+              - "Verify in My MCP Connections that Antigravity appears as a connected OAuth client; ask the agent to summarize your recent transactions."
+            tip: "If Antigravity runs in an environment without a browser for OAuth, configure a Static MCP API Token + Mapped User Email in the MCP & API Governance tab and use the Direct HTTP + Static Bearer Token snippet."
+          openai_chatgpt:
+            title: OpenAI / ChatGPT (API Key + ChatGPT MCP Connectors)
+            subtitle: Native OpenAI Responses API + ChatGPT Developer Mode / Codex MCP
+            mode_badge: Built-in + MCP
+            overview: "Connect OpenAI directly for built-in chat, native PDF uploads, and OpenAI Vector Store — and optionally connect ChatGPT.com or Codex CLI back to %{product_name} over MCP."
+            snippet_label: Codex CLI / Local Bridge mcpServers JSON
+            steps:
+              - "For built-in AI: create an API key at https://platform.openai.com/api-keys and click 'Load OpenAI / ChatGPT preset' below."
+              - "Leave API Base URL blank (uses https://api.openai.com/v1 automatically), choose gpt-4.1 (or gpt-4o-mini for lower cost), and keep Vector Store on Automatic or OpenAI."
+              - "Paste your sk-... key into Access Token, save, and verify in AI Health Checks."
+              - "To connect ChatGPT.com itself: open ChatGPT Settings → Connectors → Create, paste %{mcp_url}, select OAuth, and approve access in %{product_name}."
+            tip: "OpenAI API keys (pay-as-you-go at platform.openai.com) are billed separately from a ChatGPT Plus/Pro consumer subscription."
+          xai_grok:
+            title: xAI (Grok)
+            subtitle: Grok models via xAI OpenAI-compatible API + companion embeddings
+            mode_badge: Built-in LLM
+            overview: "Use xAI Grok models (such as grok-4-fast-reasoning) inside %{product_name}'s chat and categorization engine."
+            steps:
+              - "Create an API key in the xAI Console (https://console.x.ai)."
+              - "Click 'Load xAI (Grok) preset' to set Base URL to https://api.x.ai/v1 (or https://us.api.x.ai/v1 for US regional endpoint) and Context Window to 128000."
+              - "Paste your xAI API key into Access Token and save."
+              - "Important for Document Search (PDF RAG): xAI does not expose a compatible /embeddings endpoint by default, so select PostgreSQL pgvector and enter a companion Embeddings Base URL + Embeddings API Key (e.g. Gemini or OpenAI or local Ollama)."
+            tip: "If you do not need semantic PDF document search right away, Grok chat, tool calls, and transaction categorization work immediately with pgvector left unconfigured."
+          anthropic_claude:
+            title: Anthropic (Claude API + Claude.ai / Desktop / Code MCP)
+            subtitle: Native Anthropic Messages API + zero-config OAuth MCP Connector
+            mode_badge: Native + MCP
+            overview: "Use Claude Sonnet/Opus inside %{product_name} (with automatic Haiku routing for cheap batch categorization), or connect Claude.ai / Claude Desktop / Claude Code to %{product_name} via MCP."
+            snippet_label: Claude Desktop / Claude Code mcpServers JSON
+            steps:
+              - "For built-in AI: generate a key at https://console.anthropic.com/settings/keys and click 'Load Anthropic (Claude) preset' below."
+              - "Paste your sk-ant-... API key under Anthropic (Claude), leave Base URL blank (unless routing via AWS Bedrock / GCP Vertex proxy), and set Model to claude-sonnet-4-6."
+              - "For document search with Claude, configure PostgreSQL pgvector with an Embeddings endpoint (OpenAI, Gemini, or Ollama), since Anthropic does not provide an embeddings API."
+              - "To connect Claude.ai directly via MCP: go to Claude.ai → Settings → Connectors → Add custom connector, paste %{mcp_url}, and authorize via OAuth."
+            tip: "For Claude Code CLI, you can also run: claude mcp add --transport http finance %{mcp_url}"
+          openrouter_local:
+            title: OpenRouter & Local Models (Ollama / LM Studio / llama.cpp)
+            subtitle: Multi-provider cloud gateway or 100% private self-hosted inference
+            mode_badge: Cloud Gateway / Local
+            overview: "Route to dozens of models with one OpenRouter key, or keep 100% of financial data inside your own network using Ollama or LM Studio."
+            steps:
+              - "For OpenRouter: create a key at https://openrouter.ai/keys, load the OpenRouter preset (Base URL https://openrouter.ai/api/v1), and choose a tool-calling model such as google/gemini-2.5-flash or anthropic/claude-sonnet-4.5."
+              - "For Local Ollama: install Ollama, pull a tool-capable chat model (e.g. ollama pull qwen3:8b) and embeddings model (ollama pull mxbai-embed-large), then load the Local preset."
+              - "Use http://localhost:11434/v1 if %{product_name} runs directly on the host, or http://ollama:11434/v1 if both run inside Docker Compose."
+              - "For local models on single-household hardware, disable Native PDF upload if your model lacks vision/file support, raise Timeouts (e.g. 180s), and enable 'Local model, one household'."
+            tip: "Make sure your chosen Ollama/OpenRouter model supports function calling (tools); verify tool-calling capability in AI Health Checks after saving."
+          rest_api_external:
+            title: REST API v1, Google Sheets & External OpenAI-Compatible Agents
+            subtitle: Header-authenticated programmatic access and remote agent delegation
+            mode_badge: REST API / Agent
+            overview: "Automate spreadsheets, custom dashboards, or delegate %{product_name}'s chat tab to an external agent service."
+            snippet_label: Verified header-only REST API v1 curl test
+            steps:
+              - "Generate a scoped Read-Only or Read/Write API key under Settings → API Keys."
+              - "Ensure 'Enable REST API v1' is active in the MCP & API Governance tab."
+              - "Send requests with the HTTP header X-Api-Key: YOUR_API_KEY to %{api_url}/accounts, %{api_url}/transactions, or /reports/export_transactions.csv."
+              - "In Google Sheets Apps Script, use UrlFetchApp.fetch(url, { headers: { 'X-Api-Key': key } }) — never put api_key in URL query parameters."
+              - "To delegate the in-app chat UI to your own OpenAI-compatible remote agent (e.g. OpenClaw), switch Assistant type to External in Providers & Models and save its /v1/chat/completions URL, Bearer token, and optional Allowed user emails."
+            tip: "For multi-user security, configure Allowed user emails on External Assistant when exposing a shared remote agent across a SaaS or multi-family deployment."
+      update:
+        invalid_range: "%{field} must be a whole number from %{minimum} to %{maximum}."
+        invalid_vector_store_provider: Vector store provider must be automatic, openai, pgvector, or qdrant.
+        invalid_embedding_uri_base: Embeddings Base URL must be a valid http(s) URL.
+        invalid_mcp_user_email: Mapped MCP user email must be a valid email address.

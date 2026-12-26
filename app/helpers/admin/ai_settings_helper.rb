@@ -1,0 +1,154 @@
+# frozen_string_literal: true
+
+module Admin
+  module AiSettingsHelper
+    def ai_provider_presets
+      [
+        {
+          key: :openai,
+          provider: "openai",
+          base_url: "",
+          model: "gpt-4.1",
+          context_window: 128_000,
+          json_mode: "",
+          vector_store: "openai",
+          embedding_base_url: "",
+          embedding_model: "text-embedding-3-small",
+          embedding_dimensions: 1536,
+          badge_tone: :success,
+          icon: "sparkles",
+          docs_url: "https://platform.openai.com/api-keys"
+        },
+        {
+          key: :gemini,
+          provider: "openai",
+          base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
+          model: "gemini-2.5-flash",
+          context_window: 100_000,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
+          embedding_model: "gemini-embedding-001",
+          embedding_dimensions: 1024,
+          badge_tone: :info,
+          icon: "zap",
+          docs_url: "https://aistudio.google.com/apikey"
+        },
+        {
+          key: :xai,
+          provider: "openai",
+          base_url: "https://api.x.ai/v1",
+          model: "grok-4-fast-reasoning",
+          context_window: 128_000,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: "",
+          embedding_model: "",
+          embedding_dimensions: 1024,
+          badge_tone: :violet,
+          icon: "cpu",
+          docs_url: "https://console.x.ai"
+        },
+        {
+          key: :anthropic,
+          provider: "anthropic",
+          base_url: "",
+          model: "claude-sonnet-4-6",
+          context_window: 200_000,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: "",
+          embedding_model: "",
+          embedding_dimensions: 1024,
+          badge_tone: :amber,
+          icon: "bot",
+          docs_url: "https://console.anthropic.com/settings/keys"
+        },
+        {
+          key: :openrouter,
+          provider: "openai",
+          base_url: "https://openrouter.ai/api/v1",
+          model: "google/gemini-2.5-flash",
+          context_window: 100_000,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: "https://openrouter.ai/api/v1",
+          embedding_model: "openai/text-embedding-3-small",
+          embedding_dimensions: 1536,
+          badge_tone: :fuchsia,
+          icon: "globe",
+          docs_url: "https://openrouter.ai/keys"
+        },
+        {
+          key: :ollama,
+          provider: "openai",
+          base_url: "http://localhost:11434/v1",
+          model: "qwen3:8b",
+          context_window: 8_192,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: "http://localhost:11434/v1",
+          embedding_model: "mxbai-embed-large",
+          embedding_dimensions: 1024,
+          badge_tone: :neutral,
+          icon: "server",
+          docs_url: "https://ollama.com/library"
+        }
+      ]
+    end
+
+    def active_llm_summary_label
+      active = Setting.llm_provider.to_s.downcase == "anthropic" ? "anthropic" : "openai"
+      if active == "anthropic"
+        return t("admin.ai_settings.status.not_configured") unless Provider::Anthropic.configured?
+
+        model = Setting.env_value("ANTHROPIC_MODEL").presence || Setting.anthropic_model.presence || Provider::Anthropic::DEFAULT_MODEL
+        "Anthropic (#{model})"
+      else
+        return t("admin.ai_settings.status.not_configured") unless Provider::Openai.configured?
+
+        base_url = Setting.env_value("OPENAI_URI_BASE").presence || Setting.openai_uri_base.presence
+        model = Setting.env_value("OPENAI_MODEL").presence || Setting.openai_model.presence || "gpt-4.1"
+        vendor = case base_url.to_s
+        when /generativelanguage\.googleapis\.com/i then "Google Gemini"
+        when /api\.x\.ai/i then "xAI Grok"
+        when /openrouter\.ai/i then "OpenRouter"
+        when /localhost|127\.0\.0\.1|ollama/i then "Local / Ollama"
+        when "" then "OpenAI"
+        else "OpenAI-Compatible"
+        end
+        "#{vendor} (#{model})"
+      end
+    end
+
+    def active_vector_store_label
+      Setting.env_value("VECTOR_STORE_PROVIDER").presence ||
+        Setting.vector_store_provider.presence ||
+        t("admin.ai_settings.status.vector_auto")
+    end
+
+    def mcp_stdio_bridge_snippet(mcp_url)
+      JSON.pretty_generate(
+        mcpServers: {
+          finance: {
+            command: "npx",
+            args: [ "-y", "mcp-remote", mcp_url ]
+          }
+        }
+      )
+    end
+
+    def mcp_http_header_snippet(mcp_url)
+      JSON.pretty_generate(
+        mcpServers: {
+          finance: {
+            serverUrl: mcp_url,
+            headers: {
+              Authorization: "Bearer YOUR_MCP_API_TOKEN"
+            }
+          }
+        }
+      )
+    end
+  end
+end

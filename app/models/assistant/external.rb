@@ -16,7 +16,7 @@ class Assistant::External < Assistant::Base
     end
 
     def allowed_user?(user)
-      allowed = ENV["EXTERNAL_ASSISTANT_ALLOWED_EMAILS"]
+      allowed = ENV["EXTERNAL_ASSISTANT_ALLOWED_EMAILS"].presence || Setting.external_assistant_allowed_emails.presence
       return true if allowed.blank?
       return false if user&.email.blank?
 

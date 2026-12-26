@@ -309,6 +309,25 @@ class Settings::ApiKeysControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to settings_api_key_path(new_key, newly_created: true)
   end
 
+  test "show renders disabled notice when API is disabled and shows header-only curl examples" do
+    Setting.api_enabled = false
+    created_key = ApiKey.create!(
+      user: @user,
+      name: "Header Test Key",
+      display_key: "header_test_key_123",
+      scopes: [ "read" ]
+    )
+
+    get settings_api_key_path(created_key)
+    assert_response :success
+    assert_includes response.body, I18n.t("settings.api_keys.usage.disabled_title")
+    assert_includes response.body, "X-Api-Key:"
+    assert_includes response.body, "/reports/export_transactions.csv"
+  ensure
+    Setting.where(var: "api_enabled").delete_all
+    Setting.clear_cache
+  end
+
   test "guest cannot create a read_write API key or see read_write option" do
     guest = family_guest
     sign_in guest

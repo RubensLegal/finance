@@ -28,6 +28,9 @@ class AiHealthTest < ActiveSupport::TestCase
     {
       "http://ollama:11434/v1" => :ollama,
       "http://127.0.0.1:11434/v1" => :ollama,
+      "https://generativelanguage.googleapis.com/v1beta/openai" => :gemini,
+      "https://api.x.ai/v1" => :xai,
+      "https://us.api.x.ai/v1" => :xai,
       "https://openrouter.ai/api/v1" => :openrouter,
       "https://api.together.ai/v1" => :together,
       "https://api.kilo.ai/api/gateway" => :kilo,

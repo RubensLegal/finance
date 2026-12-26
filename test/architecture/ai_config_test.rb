@@ -87,6 +87,33 @@ class AiConfigTest < ActiveSupport::TestCase
     end
   end
 
+  test "Settings-only installs can customize vector store, embeddings, and PDF toggle" do
+    VectorStore::Pgvector.stubs(:available?).returns(true)
+
+    with_env_overrides(AiLegacySetups::CONTROLLED.index_with { nil }) do
+      Setting.llm_provider = "openai"
+      Setting.openai_access_token = "sk-setting"
+      Setting.openai_uri_base = "https://gateway.example.test/v1"
+      Setting.openai_model = "gpt-4.1-mini"
+      Setting.vector_store_provider = "pgvector"
+      Setting.embedding_uri_base = "https://generativelanguage.googleapis.com/v1beta/openai"
+      Setting.embedding_access_token = "emb-key"
+      Setting.embedding_model = "gemini-embedding-001"
+      Setting.embedding_dimensions = 1024
+      Setting.openai_supports_pdf_processing = false
+      Setting.clear_cache
+
+      assert_equal "https://generativelanguage.googleapis.com/v1beta/openai", VectorStore.embedding_uri_base
+      assert_equal "emb-key", VectorStore.embedding_access_token
+      assert_equal "gemini-embedding-001", VectorStore.embedding_model
+      assert_equal 1024, VectorStore.embedding_dimensions
+      assert_nil Ai.plan(:extract_pdf, family: @family, user: @user)
+    end
+  ensure
+    Setting.where(var: %w[llm_provider openai_access_token openai_uri_base openai_model vector_store_provider embedding_uri_base embedding_access_token embedding_model embedding_dimensions openai_supports_pdf_processing]).delete_all
+    Setting.clear_cache
+  end
+
   test "the web and a worker build the same snapshot from the same ENV and settings" do
     in_ai_setup("M2", family: @family) do
       first = Ai::LegacyEnvConfig.build

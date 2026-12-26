@@ -27,6 +27,10 @@ en:
         demo_refresh: Demo data refresh
         general: General Settings
         ai_assistant: AI Assistant
+        ai_hub_callout:
+          title: Central AI, MCP & API Hub available
+          description: Use quick-start presets for OpenAI/ChatGPT, Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, Ollama, MCP governance, and step-by-step guides.
+          cta: Open AI & API Hub
         financial_data_providers: Financial Data Providers
         property_valuation_providers: Property Valuation Providers
         sync_settings: Sync Settings
@@ -77,7 +81,7 @@ en:
           mansa: Mansa
       assistant_settings:
         title: AI Assistant
-        description: Choose how the chat assistant responds. Builtin uses your configured LLM provider directly. External delegates to a remote AI agent that can call back to Sure's financial tools via MCP. None in app removes the in-app chat and keeps MCP available for your own agents.
+        description: Choose how the chat assistant responds. Builtin uses your configured LLM provider directly. External delegates to a remote AI agent that can call back to %{product_name}'s financial tools via MCP. None in app removes the in-app chat and keeps MCP available for your own agents.
         type_label: Assistant type
         type_builtin: Builtin (direct LLM)
         type_external: External (remote agent)
@@ -98,6 +102,9 @@ en:
         agent_id_placeholder: "main (default)"
         agent_id_help: Sure loads this list from the endpoint's /v1/models response. The selected agent controls routing; its underlying model is managed by the external service.
         agent_discovery_configure_first: Save a valid endpoint URL and API token to load available agents.
+        allowed_emails_label: Allowed user emails (Optional)
+        allowed_emails_placeholder: "alice@example.com, bob@example.com"
+        allowed_emails_help: Comma-separated list of user emails allowed to invoke the external assistant. Leave blank to allow any authenticated user when configured.
         external_agent_required: Select an external agent before saving.
         external_agent_invalid: Select an agent returned by the configured endpoint.
         external_agent_reselect: The endpoint changed and the previously selected agent is not available there. Select an agent from the new endpoint.
@@ -175,6 +182,7 @@ en:
         model_label: Default Model (Optional)
         model_placeholder: "claude-sonnet-4-6 (default)"
         model_help: Used for chat and PDF processing. Batch operations (categorize, merchant detection) default to Haiku for cost.
+        save: Save Anthropic settings
       categorization_provider_selector:
         title: Transaction Categorization
         preview_pill: Preview
@@ -233,21 +241,45 @@ en:
         json_mode_none: None (best for standard models)
         json_mode_json_object: JSON Object
         json_mode_help: "Strict mode works best with thinking models (qwen-thinking, deepseek-reasoner). None mode works best with standard models (llama, mistral, gpt-oss)."
+        supports_pdf_label: Native PDF upload & file processing
+        supports_pdf_help: Keep enabled for OpenAI, Gemini, and proxies supporting OpenAI file/PDF blocks. Turn off for local Ollama or text-only endpoints to fall back to extracted text.
         budget_heading: Token Budget
         budget_description: Applies to OpenAI-compatible calls (chat, auto-categorization, merchant detection, and PDF processing). Defaults are conservative for small-context local models. Raise for cloud models with larger context windows.
         context_window_label: Context Window (Optional)
         context_window_help: "Total tokens the model will accept. Default: 2048 — raise to 8192+ for cloud OpenAI or large-context local models."
         max_response_tokens_label: Max Response Tokens (Optional)
         max_response_tokens_help: "Tokens reserved for the model's reply. Default: 512. Lower to free up room for longer history."
+        max_tool_iterations_label: Max Tool Call Steps Per Turn (Optional)
+        max_tool_iterations_help: "Maximum sequential tool calls the assistant may run before answering. Default: 10 (range: 1–25). ASSISTANT_MAX_TOOL_CALL_ITERATIONS overrides this field."
         timeout_heading: Timeouts
-        timeout_description: Controls how long OpenAI-compatible model calls may run before Sure gives up. Raise these if you run a local model on slow hardware.
+        timeout_description: Controls how long OpenAI-compatible model calls may run before %{product_name} gives up. Raise these if you run a local model on slow hardware.
         openai_request_timeout_label: Request Timeout in Seconds (Optional)
         openai_request_timeout_help: "Default: 60. Applies to each OpenAI-compatible HTTP request, including auto-categorization, merchant detection, chat, PDF processing, and vector-store calls. OPENAI_REQUEST_TIMEOUT overrides this field."
         ai_response_timeout_label: Response Timeout in Seconds (Optional)
         ai_response_timeout_help: "Default: 90. Applies only to chat's whole-turn watchdog, so size it as a sum: (1 + ASSISTANT_MAX_TOOL_CALL_ITERATIONS) × request timeout, plus tool execution. It counts from when the reply starts. AI_RESPONSE_TIMEOUT overrides this field."
         ai_health_probe_timeout_label: Health Check Timeout in Seconds (Optional)
         ai_health_probe_timeout_help: "Default: 5. Applies only to the live AI checks under Settings → System health, never to real AI calls. Raise it if the PDF checks report a timeout with a cloud model. AI_HEALTH_PROBE_TIMEOUT overrides this field."
-        title: OpenAI
+        save: Save OpenAI-compatible settings
+        title: OpenAI-Compatible / ChatGPT / Gemini / Grok
+      vector_store_settings:
+        title: Document Search & Embeddings (Vector Store)
+        description: Configure how uploaded PDFs and financial documents are indexed for semantic search. Use OpenAI's built-in store or PostgreSQL pgvector with any OpenAI-compatible embeddings endpoint (Gemini, OpenRouter, Ollama).
+        provider_label: Vector store backend
+        provider_auto: Automatic (OpenAI when direct, otherwise pgvector)
+        provider_openai: OpenAI Vector Store
+        provider_pgvector: PostgreSQL pgvector (self-contained)
+        provider_qdrant: Qdrant
+        provider_help: Select pgvector when using Gemini, Grok, Anthropic, OpenRouter, or local Ollama models.
+        uri_base_label: Embeddings Base URL (Optional)
+        uri_base_placeholder: "https://generativelanguage.googleapis.com/v1beta/openai"
+        uri_base_help: Leave blank to reuse your OpenAI Base URL. Required for Gemini, OpenRouter, or Ollama when your main LLM is Anthropic or xAI Grok.
+        access_token_label: Embeddings API Key (Optional)
+        access_token_placeholder: Leave blank to reuse your LLM API key
+        access_token_help: Optional separate token for the embeddings service (e.g. a Gemini or OpenAI key when using Grok or Claude for chat).
+        model_label: Embedding Model (Optional)
+        dimensions_label: Embedding Dimensions (Optional)
+        model_help: "Match the vector column dimensions of your PostgreSQL vector_store_chunks table (default: 1024 for mxbai-embed-large, or 1024/1536 via MRL for gemini-embedding-001 and text-embedding-3-small)."
+        save: Save Vector Store settings
       yahoo_finance_settings:
         title: Yahoo Finance
         description: Yahoo Finance provides free access to stock prices, exchange rates, and financial data without requiring an API key.

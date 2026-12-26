@@ -37,10 +37,13 @@ class Ai::LegacyEnvConfig
   # The inputs a snapshot depends on, so Ai::Config rebuilds when one changes.
   ENV_PREFIXES = %w[OPENAI_ ANTHROPIC_ LLM_ JEV_ EMBEDDING_ VECTOR_STORE_ EXTERNAL_ASSISTANT_ CATEGORIZATION_PROVIDER].freeze
   SETTING_FIELDS = %i[
-    openai_access_token openai_uri_base openai_model openai_request_timeout anthropic_access_token anthropic_model
-    anthropic_base_url llm_provider jev_api_key jev_endpoint jev_model external_assistant_url external_assistant_token
-    external_assistant_model external_assistant_agent_id openai_json_mode llm_context_window llm_max_response_tokens
-    llm_max_items_per_call categorization_provider
+    openai_access_token openai_uri_base openai_model openai_request_timeout openai_supports_pdf_processing
+    anthropic_access_token anthropic_model anthropic_base_url llm_provider
+    jev_api_key jev_endpoint jev_model
+    external_assistant_url external_assistant_token external_assistant_model external_assistant_agent_id external_assistant_allowed_emails
+    openai_json_mode llm_context_window llm_max_response_tokens llm_max_items_per_call assistant_max_tool_call_iterations
+    categorization_provider
+    vector_store_provider embedding_uri_base embedding_access_token embedding_model embedding_dimensions
   ].freeze
   CATEGORIZATION_PROVIDERS = %w[llm jev].freeze
 
@@ -138,7 +141,8 @@ class Ai::LegacyEnvConfig
       )
       name = Provider::Openai.effective_model
       flag = ENV["OPENAI_SUPPORTS_PDF_PROCESSING"]   # raw: set but empty was an opt-out, and stays one
-      vision = (flag.nil? || flag.downcase.in?(%w[true 1 yes])) &&
+      vision_enabled = flag.nil? ? (Setting.openai_supports_pdf_processing != false) : flag.downcase.in?(%w[true 1 yes])
+      vision = vision_enabled &&
                (custom || Provider::Openai::VISION_CAPABLE_MODEL_PREFIXES.any? { name.start_with?(_1) })
       model = provider && llm_model(endpoint, provider, name, context_window: custom ? context_window : explicit_context_window,
                                     max_output_tokens: positive(env("LLM_MAX_RESPONSE_TOKENS"), Setting.llm_max_response_tokens),
@@ -231,7 +235,8 @@ class Ai::LegacyEnvConfig
       return unless Assistant::External.configured?
 
       config = Assistant::External.config
-      allowed = env("EXTERNAL_ASSISTANT_ALLOWED_EMAILS").to_s.split(",").map { _1.strip.downcase }.compact_blank
+      allowed_raw = env("EXTERNAL_ASSISTANT_ALLOWED_EMAILS") || Setting.external_assistant_allowed_emails.presence
+      allowed = allowed_raw.to_s.split(",").map { _1.strip.downcase }.compact_blank
       endpoint = Ai::Config::Endpoint.new(
         name: "external_assistant", protocol: :compatible, base_url: config.url, api_key: config.token,
         location: Ai::Config::Endpoint.location_for(config.url), timeout_seconds: EXTERNAL_ASSISTANT_TIMEOUT, agent: true,
@@ -244,7 +249,7 @@ class Ai::LegacyEnvConfig
     # OpenAI key is for OpenAI itself. A custom URL (OpenRouter, llama.cpp, Ollama) has no vector
     # stores, so documents stay off until VECTOR_STORE_PROVIDER names a store.
     def vector_store_backend
-      explicit = env("VECTOR_STORE_PROVIDER")&.to_sym
+      explicit = (env("VECTOR_STORE_PROVIDER") || Setting.vector_store_provider.presence)&.to_sym
       return explicit if explicit && VectorStore::Registry::ADAPTERS.key?(explicit)
       return :pgvector if Setting.llm_provider == "anthropic"
       return if Provider::Openai.custom_endpoint?(openai_uri_base)   # OpenAI's own URL, regional ones included, keeps it
@@ -284,18 +289,20 @@ class Ai::LegacyEnvConfig
     # key saved in Settings goes only to that OpenAI URL, never to a separate embedding server;
     # OPENAI_ACCESS_TOKEN falls back as it always has.
     def embedding_model
-      own_url = env("EMBEDDING_URI_BASE")
+      own_url = env("EMBEDDING_URI_BASE") || Setting.embedding_uri_base.presence
       inherited_url = Ai::Transport::Http.compatible_base(openai_uri_base) if openai_uri_base
       base_url = own_url || inherited_url || VectorStore::DEFAULT_EMBEDDING_URI_BASE
       saved_key = Setting.openai_access_token.presence if own_url.nil? || same_server?(own_url, openai_uri_base)
-      api_key = env("EMBEDDING_ACCESS_TOKEN") || env("OPENAI_ACCESS_TOKEN") || saved_key
+      api_key = env("EMBEDDING_ACCESS_TOKEN") || Setting.embedding_access_token.presence || env("OPENAI_ACCESS_TOKEN") || saved_key
       endpoint = Ai::Config::Endpoint.new(
         name: "embed", protocol: :compatible, base_url:, api_key:, location: Ai::Config::Endpoint.location_for(base_url),
         timeout_seconds: EMBEDDING_TIMEOUT, exact_base_url: true
       )
       Ai::Config::Model.new(
-        endpoint:, name: ENV.fetch("EMBEDDING_MODEL", VectorStore::DEFAULT_EMBEDDING_MODEL), capabilities: %i[embedding],
-        embedding_dimensions: ENV.fetch("EMBEDDING_DIMENSIONS", VectorStore::DEFAULT_EMBEDDING_DIMENSIONS).to_i
+        endpoint:,
+        name: env("EMBEDDING_MODEL") || Setting.embedding_model.presence || VectorStore::DEFAULT_EMBEDDING_MODEL,
+        capabilities: %i[embedding],
+        embedding_dimensions: positive(env("EMBEDDING_DIMENSIONS"), Setting.embedding_dimensions) || VectorStore::DEFAULT_EMBEDDING_DIMENSIONS
       )
     end
 

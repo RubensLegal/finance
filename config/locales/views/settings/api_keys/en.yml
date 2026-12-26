@@ -29,6 +29,16 @@ en:
         revoke_confirmation: "Are you sure you want to revoke \"%{name}\"? This will immediately disable any application using this key."
       key_reveal:
         copied: "Copied!"
+      usage:
+        disabled_title: "REST API v1 is currently disabled"
+        disabled_message: "An administrator has disabled REST API v1 in Admin AI & API Settings. Existing keys return 403 until re-enabled."
+        copy: "Copy"
+        examples:
+          accounts: "List accounts (REST API v1)"
+          transactions: "List transactions (REST API v1)"
+          export_csv: "Export transactions CSV (header-only X-Api-Key)"
+        security_title: "Security reminder"
+        security_note: "Always send your API key in the X-Api-Key HTTP request header — never append ?api_key=... in URLs or query parameters, as URLs are logged by browsers, proxies, and analytics."
       show:
         title: "API Key Management"
         newly_created:

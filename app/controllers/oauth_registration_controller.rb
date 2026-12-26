@@ -14,6 +14,14 @@ class OauthRegistrationController < ApplicationController
 
   # Registers a public OAuth client from MCP dynamic client registration.
   def create
+    unless Setting.mcp_enabled? && Setting.mcp_oauth_registration_enabled?
+      render json: {
+        error: "registration_disabled",
+        error_description: "Dynamic OAuth client registration is disabled by the instance administrator"
+      }, status: :forbidden
+      return
+    end
+
     body = JSON.parse(request.raw_post)
 
     redirect_uris = Oauth::ClientMetadataValidator.normalize_redirect_uris(body["redirect_uris"])

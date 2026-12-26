@@ -6,6 +6,7 @@ en:
       accounts_label: Accounts
       advanced_section_title: Advanced
       ai_prompts_label: AI Prompts
+      ai_settings_label: AI & API Hub
       auto_matches_label: Auto Matches
       classifier_label: Classifier
       background_jobs_label: Background jobs

@@ -61,6 +61,19 @@ class Setting < RailsSettings::Base
   field :external_assistant_token, type: :string
   field :external_assistant_model, type: :string
   field :external_assistant_agent_id, type: :string
+  field :external_assistant_allowed_emails, type: :string, default: ENV["EXTERNAL_ASSISTANT_ALLOWED_EMAILS"]
+  field :openai_supports_pdf_processing, type: :boolean, default: true
+  field :assistant_max_tool_call_iterations, type: :integer, default: integer_from_env("ASSISTANT_MAX_TOOL_CALL_ITERATIONS")
+  field :vector_store_provider, type: :string, default: ENV["VECTOR_STORE_PROVIDER"]
+  field :embedding_uri_base, type: :string, default: ENV["EMBEDDING_URI_BASE"]
+  field :embedding_access_token, type: :string, default: ENV["EMBEDDING_ACCESS_TOKEN"]
+  field :embedding_model, type: :string, default: ENV["EMBEDDING_MODEL"]
+  field :embedding_dimensions, type: :integer, default: integer_from_env("EMBEDDING_DIMENSIONS")
+  field :mcp_enabled, type: :boolean, default: true
+  field :mcp_oauth_registration_enabled, type: :boolean, default: true
+  field :mcp_api_token, type: :string, default: ENV["MCP_API_TOKEN"]
+  field :mcp_user_email, type: :string, default: ENV["MCP_USER_EMAIL"]
+  field :api_enabled, type: :boolean, default: true
   field :brand_fetch_client_id, type: :string, default: ENV["BRAND_FETCH_CLIENT_ID"]
   field :brand_fetch_high_res_logos, type: :boolean, default: ENV.fetch("BRAND_FETCH_HIGH_RES_LOGOS", "false") == "true"
 
@@ -176,6 +189,8 @@ class Setting < RailsSettings::Base
       anthropic_access_token
       jev_api_key
       external_assistant_token
+      embedding_access_token
+      mcp_api_token
       plaid_secret
       plaid_eu_secret
       web_push_vapid_private_key
@@ -527,5 +542,55 @@ class Setting < RailsSettings::Base
     if Provider::Openai.custom_endpoint?(uri_base_value) && model_value.blank?
       raise ValidationError, "OpenAI model is required when custom URI base is configured"
     end
+  end
+
+  def self.env_value(env_name)
+    ENV[env_name.to_s].presence
+  end
+
+  def self.env_present?(env_name)
+    ENV[env_name.to_s].present?
+  end
+
+  def self.env_defined?(env_name)
+    ENV.key?(env_name.to_s)
+  end
+
+  def self.effective_openai_supports_pdf_processing?
+    return ENV["OPENAI_SUPPORTS_PDF_PROCESSING"].to_s.downcase.in?(%w[true 1 yes]) if ENV.key?("OPENAI_SUPPORTS_PDF_PROCESSING")
+
+    openai_supports_pdf_processing != false
+  end
+
+  def self.mcp_enabled?
+    if ENV["MCP_ENABLED"].present?
+      ActiveModel::Type::Boolean.new.cast(ENV["MCP_ENABLED"]) == true
+    else
+      mcp_enabled != false
+    end
+  end
+
+  def self.mcp_oauth_registration_enabled?
+    if ENV["MCP_OAUTH_REGISTRATION_ENABLED"].present?
+      ActiveModel::Type::Boolean.new.cast(ENV["MCP_OAUTH_REGISTRATION_ENABLED"]) == true
+    else
+      mcp_oauth_registration_enabled != false
+    end
+  end
+
+  def self.api_enabled?
+    if ENV["API_ENABLED"].present?
+      ActiveModel::Type::Boolean.new.cast(ENV["API_ENABLED"]) == true
+    else
+      api_enabled != false
+    end
+  end
+
+  def self.effective_mcp_api_token
+    ENV["MCP_API_TOKEN"].presence || mcp_api_token.presence
+  end
+
+  def self.effective_mcp_user_email
+    ENV["MCP_USER_EMAIL"].presence || mcp_user_email.presence
   end
 end

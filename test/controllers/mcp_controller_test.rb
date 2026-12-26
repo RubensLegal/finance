@@ -1255,6 +1255,37 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "returns 403 when MCP server is disabled via Setting" do
+    Setting.mcp_enabled = false
+
+    with_mcp_env do
+      post "/mcp", params: jsonrpc_request("initialize").to_json,
+           headers: mcp_headers(@token)
+
+      assert_response :forbidden
+      assert_equal "mcp_disabled", JSON.parse(response.body)["error"]
+    end
+  ensure
+    Setting.where(var: "mcp_enabled").delete_all
+    Setting.clear_cache
+  end
+
+  test "authenticates with static MCP credentials stored in Setting when ENV is unset" do
+    Setting.mcp_api_token = @token
+    Setting.mcp_user_email = @user.email
+
+    with_env_overrides("MCP_API_TOKEN" => nil, "MCP_USER_EMAIL" => nil) do
+      post "/mcp", params: jsonrpc_request("initialize").to_json,
+           headers: mcp_headers(@token)
+
+      assert_response :ok
+      assert_mcp_initialize_response(JSON.parse(response.body)["result"])
+    end
+  ensure
+    Setting.where(var: %w[mcp_api_token mcp_user_email]).delete_all
+    Setting.clear_cache
+  end
+
   private
 
     def issue_mobile_token(user)

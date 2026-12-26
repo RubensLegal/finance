@@ -367,6 +367,25 @@ class OauthRegistrationControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "rejects dynamic client registration when disabled by admin setting" do
+    Setting.mcp_oauth_registration_enabled = false
+
+    assert_no_difference "Doorkeeper::Application.count" do
+      post "/register",
+        params: {
+          client_name: "Claude",
+          redirect_uris: [ "https://claude.ai/callback" ]
+        }.to_json,
+        headers: { "Content-Type" => "application/json" }
+    end
+
+    assert_response :forbidden
+    assert_equal "registration_disabled", JSON.parse(response.body)["error"]
+  ensure
+    Setting.where(var: "mcp_oauth_registration_enabled").delete_all
+    Setting.clear_cache
+  end
+
   test "rejects client names with bidirectional control characters" do
     [ "\u202Eelibom erus", "Claude\u2066 Agent\u2069", "Agent\u200F" ].each do |client_name|
       assert_no_difference "Doorkeeper::Application.count", client_name do

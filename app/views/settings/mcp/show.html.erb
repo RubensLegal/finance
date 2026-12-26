@@ -1,11 +1,30 @@
 <%= content_for :page_title, t(".page_title") %>
+<% if Current.user&.super_admin? %>
+  <%= content_for :page_actions do %>
+    <%= render DS::Link.new(
+          text: t(".admin_ai_hub"),
+          href: admin_ai_settings_path(tab: "mcp_api"),
+          variant: "outline",
+          size: "sm",
+          icon: "sparkles"
+        ) %>
+  <% end %>
+<% end %>
 
 <div class="space-y-4">
+  <% unless Setting.mcp_enabled? %>
+    <%= render DS::Alert.new(
+          title: t(".disabled_alert.title"),
+          message: t(".disabled_alert.message"),
+          variant: :warning
+        ) %>
+  <% end %>
+
   <div class="bg-container rounded-xl shadow-border-xs p-4">
     <div class="space-y-4">
       <div class="space-y-1">
         <h3 class="text-sm font-medium text-primary"><%= t(".connect_title") %></h3>
-        <p class="text-sm text-secondary"><%= t(".connect_subtitle") %></p>
+        <p class="text-sm text-secondary"><%= t(".connect_subtitle", product_name: product_name) %></p>
       </div>
 
       <div class="bg-surface-inset rounded-lg p-3" data-controller="clipboard" data-clipboard-copied-text-value="<%= t(".copied") %>">
@@ -34,15 +53,61 @@
           </li>
           <li class="flex items-start gap-2">
             <span class="flex-shrink-0 w-5 h-5 rounded-full bg-surface-inset text-primary text-xs font-medium flex items-center justify-center mt-0.5">3</span>
-            <span><%= t(".step_3") %></span>
+            <span><%= t(".step_3", product_name: product_name) %></span>
           </li>
           <li class="flex items-start gap-2">
             <span class="flex-shrink-0 w-5 h-5 rounded-full bg-surface-inset text-primary text-xs font-medium flex items-center justify-center mt-0.5">4</span>
-            <span><%= t(".step_4") %></span>
+            <span><%= t(".step_4", product_name: product_name) %></span>
           </li>
         </ol>
       </div>
     </div>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-sm font-medium text-primary px-1"><%= t(".client_guides_title") %></h3>
+
+    <% bridge_json = JSON.pretty_generate(mcpServers: { finance: { command: "npx", args: [ "-y", "mcp-remote", @mcp_url ] } }) %>
+
+    <% %i[claude antigravity chatgpt cursor].each do |client_key| %>
+      <%= render DS::Disclosure.new(variant: :card) do |disclosure| %>
+        <% disclosure.with_summary_content do %>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-medium text-primary"><%= t(".clients.#{client_key}.title") %></p>
+              <p class="text-xs text-secondary"><%= t(".clients.#{client_key}.subtitle") %></p>
+            </div>
+            <%= icon "chevron-down", class: "[details[open]>summary_&]:rotate-180 motion-safe:transition-transform motion-safe:duration-150 text-secondary" %>
+          </div>
+        <% end %>
+
+        <div class="space-y-3 pt-3 border-t border-secondary text-sm text-secondary">
+          <ol class="space-y-1.5 list-decimal list-inside">
+            <% t(".clients.#{client_key}.steps", mcp_url: @mcp_url, product_name: product_name).each do |step| %>
+              <li><%= step %></li>
+            <% end %>
+          </ol>
+
+          <% if %i[antigravity cursor].include?(client_key) %>
+            <div class="bg-surface-inset rounded-lg p-3 space-y-1.5"
+                 data-controller="clipboard"
+                 data-clipboard-copied-text-value="<%= t(".copied") %>">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-secondary"><%= t(".copy_config_label") %></span>
+                <%= render DS::Button.new(
+                      text: t(".copy_config"),
+                      variant: :ghost,
+                      icon: "copy",
+                      size: :sm,
+                      data: { action: "clipboard#copy" }
+                    ) %>
+              </div>
+              <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= bridge_json %></pre>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
   </div>
 
   <% if @connected_tokens.any? %>

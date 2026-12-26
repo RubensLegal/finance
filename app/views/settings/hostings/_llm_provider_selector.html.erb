@@ -1,22 +1,24 @@
 <%
+  settings_url = local_assigns.fetch(:settings_url, settings_hosting_path)
   active = Setting.llm_provider.to_s.downcase == "anthropic" ? "anthropic" : "openai"
-  locked = ENV["LLM_PROVIDER"].present?
-  providers = [ [ "openai", t(".provider_openai") ], [ "anthropic", t(".provider_anthropic") ] ]
+  locked = Setting.env_present?("LLM_PROVIDER")
+  max_items_locked = Setting.env_present?("LLM_MAX_ITEMS_PER_CALL")
+  providers = [ [ "openai", t("settings.hostings.llm_provider_selector.provider_openai") ], [ "anthropic", t("settings.hostings.llm_provider_selector.provider_anthropic") ] ]
   active_configured = active == "anthropic" ? Provider::Anthropic.configured? : Provider::Openai.configured?
 %>
 
 <div class="space-y-3">
   <div>
-    <h2 class="font-medium mb-1"><%= t(".title") %></h2>
+    <h2 class="font-medium mb-1"><%= t("settings.hostings.llm_provider_selector.title") %></h2>
     <% if locked %>
-      <p class="text-sm text-secondary"><%= t(".env_configured_message") %></p>
+      <p class="text-sm text-secondary"><%= t("settings.hostings.llm_provider_selector.env_configured_message") %></p>
     <% else %>
-      <p class="text-secondary text-sm"><%= t(".description") %></p>
+      <p class="text-secondary text-sm"><%= t("settings.hostings.llm_provider_selector.description") %></p>
     <% end %>
   </div>
 
   <%= styled_form_with model: Setting.new,
-                       url: settings_hosting_path,
+                       url: settings_url,
                        method: :patch,
                        data: { "provider-settings-target": "form" } do |form| %>
     <%# Mobile: native picker. The segmented tabs overflow < sm once there are
@@ -25,7 +27,7 @@
     <div class="sm:hidden">
       <%= form.select :llm_provider,
                       options_for_select(providers.map { |key, label| [ label, key ] }, active),
-                      { label: t(".provider_label") },
+                      { label: t("settings.hostings.llm_provider_selector.provider_label") },
                       { disabled: locked,
                         data: { "provider-settings-target": "field",
                                 action: (locked ? nil : "change->provider-settings#select") } } %>
@@ -33,7 +35,7 @@
 
     <%# Desktop / tablet: segmented tabs (room to spare up to ~5 providers). %>
     <div class="hidden sm:block">
-      <%= render DS::SegmentedControl.new(full_width: true, aria_label: t(".provider_label")) do |sc| %>
+      <%= render DS::SegmentedControl.new(full_width: true, aria_label: t("settings.hostings.llm_provider_selector.provider_label")) do |sc| %>
         <% providers.each do |key, label| %>
           <% sc.with_segment(label,
                active: active == key,
@@ -48,30 +50,30 @@
     </div>
   <% end %>
 
-  <p class="text-xs text-secondary"><%= t(".provider_help") %></p>
+  <p class="text-xs text-secondary"><%= t("settings.hostings.llm_provider_selector.provider_help") %></p>
 
   <% if !locked && !active_configured %>
-    <p class="text-xs text-warning"><%= t(".not_configured_hint", provider: t(".provider_#{active}")) %></p>
+    <p class="text-xs text-warning"><%= t("settings.hostings.llm_provider_selector.not_configured_hint", provider: t("settings.hostings.llm_provider_selector.provider_#{active}")) %></p>
   <% end %>
 
   <%= styled_form_with model: Setting.new,
-                       url: settings_hosting_path,
+                       url: settings_url,
                        method: :patch,
                        data: {
                          controller: "auto-submit-form",
                          "auto-submit-form-trigger-event-value": "blur"
                        } do |form| %>
     <%= form.number_field :llm_max_items_per_call,
-                          label: t(".max_items_per_call_label"),
+                          label: t("settings.hostings.llm_provider_selector.max_items_per_call_label"),
                           placeholder: "25",
-                          value: ENV["LLM_MAX_ITEMS_PER_CALL"].present? ? Ai::LegacyEnvConfig.batch_size : Setting.llm_max_items_per_call,
+                          value: max_items_locked ? Ai::LegacyEnvConfig.batch_size : Setting.llm_max_items_per_call,
                           min: 1,
-                          disabled: ENV["LLM_MAX_ITEMS_PER_CALL"].present?,
+                          disabled: max_items_locked,
                           data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1"><%= t(".max_items_per_call_help") %></p>
+    <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.llm_provider_selector.max_items_per_call_help") %></p>
   <% end %>
 
-  <%= render DS::Note.new(title: t(".data_retention_heading")) do %>
-    <p><%= t(".data_retention") %></p>
+  <%= render DS::Note.new(title: t("settings.hostings.llm_provider_selector.data_retention_heading")) do %>
+    <p><%= t("settings.hostings.llm_provider_selector.data_retention") %></p>
   <% end %>
 </div>

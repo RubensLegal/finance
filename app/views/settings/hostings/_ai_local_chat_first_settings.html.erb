@@ -1,15 +1,16 @@
-<% env_value = ENV["AI_LOCAL_CHAT_FIRST"] %>
-<div class="flex items-center justify-between">
+<% settings_url = local_assigns.fetch(:settings_url, settings_hosting_path) %>
+<% env_value = Setting.env_value("AI_LOCAL_CHAT_FIRST") %>
+<div class="flex items-center justify-between gap-3">
   <div class="space-y-1">
-    <h2 class="font-medium"><%= t(".title") %></h2>
-    <p class="text-secondary text-sm"><%= t(".description") %></p>
+    <h2 class="font-medium"><%= t("settings.hostings.ai_local_chat_first_settings.title") %></h2>
+    <p class="text-secondary text-sm"><%= t("settings.hostings.ai_local_chat_first_settings.description") %></p>
     <% if env_value.present? %>
-      <p class="text-secondary text-sm"><%= t(".env_configured_message") %></p>
+      <p class="text-secondary text-sm"><%= t("settings.hostings.ai_local_chat_first_settings.env_configured_message") %></p>
     <% end %>
   </div>
 
   <%= styled_form_with model: Setting.new,
-                       url: settings_hosting_path,
+                       url: settings_url,
                        method: :patch,
                        data: { controller: "auto-submit-form", auto_submit_form_trigger_event_value: "change" } do |form| %>
     <%= form.toggle :ai_local_chat_first,

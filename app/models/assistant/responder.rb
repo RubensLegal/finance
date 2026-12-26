@@ -114,10 +114,9 @@ class Assistant::Responder
     end
 
     def max_tool_call_iterations
-      configured = Integer(ENV.fetch("ASSISTANT_MAX_TOOL_CALL_ITERATIONS", DEFAULT_MAX_TOOL_CALL_ITERATIONS).to_s, 10)
-      configured.positive? ? configured : DEFAULT_MAX_TOOL_CALL_ITERATIONS
-    rescue ArgumentError
-      DEFAULT_MAX_TOOL_CALL_ITERATIONS
+      raw = ENV["ASSISTANT_MAX_TOOL_CALL_ITERATIONS"].presence || Setting.assistant_max_tool_call_iterations
+      configured = Integer(raw.to_s, 10, exception: false)
+      configured&.positive? ? configured : DEFAULT_MAX_TOOL_CALL_ITERATIONS
     end
 
     def get_llm_response(streamer:, function_results: [], previous_response_id: nil, tool_choice: nil)

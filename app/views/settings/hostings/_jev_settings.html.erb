@@ -1,13 +1,11 @@
-<%# Credential fields only. The heading, Preview pill and data-sharing notice
-    belong to _categorization_provider_selector, which renders this once Jev is
-    the selected provider. %>
+<% settings_url = local_assigns.fetch(:settings_url, settings_hosting_path) %>
 <div class="space-y-4">
-  <% if ENV["JEV_API_KEY"].present? %>
-    <p class="text-sm text-secondary"><%= t(".env_configured_message") %></p>
+  <% if Setting.env_present?("JEV_API_KEY") %>
+    <p class="text-sm text-secondary"><%= t("settings.hostings.jev_settings.env_configured_message") %></p>
   <% end %>
 
   <%= styled_form_with model: Setting.new,
-                       url: settings_hosting_path,
+                       url: settings_url,
                        method: :patch,
                        class: "space-y-4",
                        data: {
@@ -15,37 +13,37 @@
                          "auto-submit-form-trigger-event-value": "blur"
                        } do |form| %>
     <%= form.password_field :jev_api_key,
-                            label: t(".api_key_label"),
-                            placeholder: t(".api_key_placeholder"),
+                            label: t("settings.hostings.jev_settings.api_key_label"),
+                            placeholder: t("settings.hostings.jev_settings.api_key_placeholder"),
                             value: (Setting.jev_api_key.present? ? "********" : nil),
                             autocomplete: "off",
                             autocapitalize: "none",
                             spellcheck: "false",
                             inputmode: "text",
-                            disabled: ENV["JEV_API_KEY"].present?,
+                            disabled: Setting.env_present?("JEV_API_KEY"),
                             data: { "auto-submit-form-target": "auto" } %>
 
     <%= form.text_field :jev_endpoint,
-                        label: t(".endpoint_label"),
-                        placeholder: t(".endpoint_placeholder"),
+                        label: t("settings.hostings.jev_settings.endpoint_label"),
+                        placeholder: t("settings.hostings.jev_settings.endpoint_placeholder"),
                         value: @jev_endpoint_input || jev_endpoint,
                         autocomplete: "off",
                         autocapitalize: "none",
                         spellcheck: "false",
                         inputmode: "url",
-                        disabled: ENV["JEV_ENDPOINT"].present?,
+                        disabled: Setting.env_present?("JEV_ENDPOINT"),
                         data: { "auto-submit-form-target": "auto" } %>
 
     <%= form.text_field :jev_model,
-                        label: t(".model_label"),
-                        placeholder: t(".model_placeholder"),
+                        label: t("settings.hostings.jev_settings.model_label"),
+                        placeholder: t("settings.hostings.jev_settings.model_placeholder"),
                         value: @jev_model_input || jev_model,
                         autocomplete: "off",
                         autocapitalize: "none",
                         spellcheck: "false",
                         inputmode: "text",
-                        disabled: ENV["JEV_MODEL"].present?,
+                        disabled: Setting.env_present?("JEV_MODEL"),
                         data: { "auto-submit-form-target": "auto" } %>
-    <p class="text-xs text-secondary mt-1"><%= t(".model_help") %></p>
+    <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.jev_settings.model_help") %></p>
   <% end %>
 </div>

@@ -1075,6 +1075,9 @@ Rails.application.routes.draw do
       post :run_ai_checks
       post :send_test_push
     end
+    resource :ai_settings, only: %i[show update], controller: "ai_settings" do
+      delete :disconnect_external_assistant, on: :collection
+    end
   end
 
   # Defines the root path route ("/")

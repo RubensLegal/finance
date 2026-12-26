@@ -40,7 +40,6 @@ Finance/NoAiEnv:
     - "app/models/ai/legacy_env_config/jev.rb"
     - "db/migrate/**/*"
     # allowlist
-    - "app/controllers/settings/hostings_controller.rb"        # settings pages
     - "app/models/ai_health.rb"                                 # health page
     - "app/models/ai_health/probe.rb"                           # health probes
     - "app/models/assistant/external.rb"                        # chat

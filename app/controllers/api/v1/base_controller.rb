@@ -47,6 +47,7 @@ class Api::V1::BaseController < ApplicationController
 
   # Force JSON format for all API requests
   before_action :force_json_format
+  before_action :ensure_api_enabled!
   # Use our custom authentication that supports both OAuth and API keys
   before_action :authenticate_request!
   localize_after_authentication
@@ -70,6 +71,12 @@ class Api::V1::BaseController < ApplicationController
     # Force JSON format for all API requests
     def force_json_format
       request.format = :json
+    end
+
+    def ensure_api_enabled!
+      return if Setting.api_enabled?
+
+      render_json({ error: "api_disabled", message: "API access is disabled by the instance administrator" }, status: :forbidden)
     end
 
     # Authenticate using either OAuth or API key
