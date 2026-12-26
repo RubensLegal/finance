@@ -115,12 +115,7 @@ module Authentication
       return unless defined?(Sentry) && ENV["SENTRY_DSN"].present?
 
       if Current.user
-        Sentry.set_user(
-          id: Current.user.id,
-          email: Current.user.email,
-          username: Current.user.display_name,
-          ip_address: Current.ip_address
-        )
+        Sentry.set_user(id: Current.user.id)
       end
     end
 end

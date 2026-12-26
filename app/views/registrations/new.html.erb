@@ -91,5 +91,11 @@
     </div>
   </div>
 
+  <p class="text-xs text-secondary text-center">
+    <%= t(".legal_notice_html",
+          privacy_link: link_to(t("layouts.shared.footer.privacy_policy"), privacy_path, class: "underline hover:text-primary", target: "_blank", rel: "noopener noreferrer"),
+          terms_link: link_to(t("layouts.shared.footer.terms_of_service"), terms_path, class: "underline hover:text-primary", target: "_blank", rel: "noopener noreferrer")) %>
+  </p>
+
   <%= form.submit t(".submit") %>
 <% end %>

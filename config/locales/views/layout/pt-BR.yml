@@ -34,6 +34,7 @@ pt-BR:
       footer:
         privacy_policy: Política de Privacidade
         terms_of_service: Termos de Serviço
+        source_code: Código-fonte (AGPLv3)
       confirm_dialog:
         are_you_sure: Tem certeza?
         cannot_be_undone: Esta ação não pode ser desfeita.

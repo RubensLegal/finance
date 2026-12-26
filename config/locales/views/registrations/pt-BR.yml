@@ -19,6 +19,7 @@ pt-BR:
       role_admin: administrador
       role_guest: convidado
       role_member: membro
+      legal_notice_html: "Ao criar uma conta, você declara ciência da nossa %{privacy_link} e dos %{terms_link}."
       submit: Criar conta
       title: Criar sua conta
       welcome_body: Para começar, você deve se inscrever para uma nova conta. Então você poderá ajustar configurações adicionais dentro do aplicativo.

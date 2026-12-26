@@ -20,44 +20,26 @@
   <a href="https://readme-i18n.com/zh/we-promise/sure">中文</a>
 </p>
 
-# Sure: The personal finance app for everyone
+# Finance: The personal finance app for everyone
 
-<b>Get
-involved: [Discord](https://discord.gg/36ZGBsxYEK) • [Website](https://sure.am) • [Issues](https://github.com/we-promise/sure/issues)</b>
+<b>Repository: [GitHub](https://github.com/RubensLegal/finance) • [Issues](https://github.com/RubensLegal/finance/issues) • [Roadmap](docs/roadmap.md)</b>
 
 > [!IMPORTANT]
-> This repository is a community fork of the now-abandoned Maybe Finance project. <br />
-> Learn more in their [final release](https://github.com/maybe-finance/maybe/releases/tag/v0.6.0) doc.
+> This repository is an AGPLv3 fork (`RubensLegal/finance`) based on [Sure](https://github.com/we-promise/sure) and the archived Maybe Finance project. It is **not affiliated with or endorsed by** Maybe Finance Inc.
 
-## Backstory
+## Hosting Finance
 
-The [Maybe Finance](https://github.com/maybe-finance/maybe) (archived/abandoned repo) team spent most of 2021–2022 building a full-featured personal finance and wealth management app. It even included an “Ask an Advisor” feature that connected users with a real CFP/CFA — all included with your subscription.
-
-The business end of things didn't work out, and so they stopped developing the app in mid-2023.
-
-After spending nearly $1 million on development (employees, contractors, data providers, infra, etc.), the team open-sourced the app. Their goal was to let users self-host it for free — and eventually launch a hosted version for a small fee.
-
-They actually did launch that hosted version … briefly.
-
-That also didn’t work out — at least not as a sustainable B2C business — so now here we are: hosting a community-maintained fork to keep the codebase alive and see where this can go next.
-
-Join us!
-
-## Hosting Sure
-
-Sure is a fully working personal finance app that can be [self hosted with Docker](docs/hosting/docker.md).
-Sure can be accessed from a browser, the macOS desktop app, the mobile app, API
-clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
+Finance is a personal finance app that can be [self hosted with Docker](docs/hosting/docker.md) or operated as a controlled SaaS instance.
+Finance can be accessed from a mobile-first browser/PWA, desktop, API clients, and MCP agents. See [Clients](docs/clients.md) for an overview.
 
 ## Forking and Attribution
 
-This repo is a community fork of the archived Maybe Finance repo.
-You’re free to fork it under the AGPLv3 license — but we’d love it if you stuck around and contributed here instead.
+This repository is distributed under the [GNU AGPLv3 license](LICENSE).
 
 To stay compliant and avoid trademark issues:
 
-- Be sure to include the original [AGPLv3 license](https://github.com/maybe-finance/maybe/blob/main/LICENSE) and clearly state in your README that your fork is based on Maybe Finance but is **not affiliated with or endorsed by** Maybe Finance Inc.
-- "Maybe" is a trademark of Maybe Finance Inc. and therefore, use of it is NOT allowed in forked repositories (or the logo)
+- Keep the [AGPLv3 license](LICENSE), state clearly that your fork is based on Sure / Maybe Finance and is **not affiliated with or endorsed by** Maybe Finance Inc., and prominently offer the Corresponding Source to network users under Section 13.
+- "Maybe" is a trademark of Maybe Finance Inc. and therefore use of it is NOT allowed in forked repositories (or the logo).
 
 ## Performance Issues
 

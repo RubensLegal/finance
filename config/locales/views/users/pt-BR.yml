@@ -22,6 +22,7 @@ pt-BR:
     user_menu:
       aria_label: Abrir menu da conta
       version: Versão
+      source_code: Código-fonte (AGPLv3)
       settings: Configurações
       changelog: Novidades da versão
       feedback: Feedback

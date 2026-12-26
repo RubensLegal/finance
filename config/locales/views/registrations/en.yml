@@ -19,6 +19,7 @@ en:
       role_admin: administrator
       role_guest: guest
       role_member: member
+      legal_notice_html: "By creating an account, you acknowledge our %{privacy_link} and %{terms_link}."
       submit: Create account
       title: Create your account
       welcome_body: To get started, you must sign up for a new account.  You will

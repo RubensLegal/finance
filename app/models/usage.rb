@@ -50,11 +50,11 @@ class Usage
     properties = {
       sure_version: Finance.version.to_s,
       "$process_person_profile" => false,
-      "$geoip_disable" => !web
+      "$geoip_disable" => true
     }
     properties[:client] = client if event == "api_served_daily"
     if web
-      properties.merge!(preview_features_enabled: user.preview_features_enabled?, "$ip" => ip)
+      properties.merge!(preview_features_enabled: user.preview_features_enabled?)
     end
 
     $posthog_feedback.capture(distinct_id: distinct_id, event: event, properties: properties)

@@ -4,6 +4,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "new" do
     get new_registration_url
     assert_response :success
+    assert_select "a[href=?]", privacy_path
+    assert_select "a[href=?]", terms_path
   end
 
   test "create redirects to correct URL" do

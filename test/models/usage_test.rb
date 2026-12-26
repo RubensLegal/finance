@@ -66,8 +66,8 @@ class UsageTest < ActiveSupport::TestCase
     assert_equal assistant[:distinct_id], mcp[:distinct_id]
     assert_not_equal web[:distinct_id], assistant[:distinct_id]
     assert_equal({ sure_version: Finance.version.to_s, preview_features_enabled: user.preview_features_enabled?,
-                   "$process_person_profile" => false, "$geoip_disable" => false,
-                   "$ip" => "203.0.113.42" }, web[:properties])
+                   "$process_person_profile" => false, "$geoip_disable" => true }, web[:properties])
+    assert_not web[:properties].key?("$ip")
     [ assistant, job, mcp ].each do |event|
       assert_equal({ sure_version: Finance.version.to_s, "$process_person_profile" => false,
                      "$geoip_disable" => true }, event[:properties])

@@ -30,18 +30,19 @@
         </div>
       </div>
 
-      <% if self_hosted? %>
-        <div class="px-4 py-3 border-t border-tertiary">
-          <p class="text-sm">
-            <span class="font-medium text-primary"><%= t(".version") %>:</span>
-            <%= link_to Finance.version.to_release_tag, "https://github.com/RubensLegal/finance/releases/tag/#{Finance.version.to_release_tag}", target: "_blank", class: "hover:underline" %>
+      <div class="px-4 py-3 border-t border-tertiary">
+        <p class="text-sm">
+          <span class="font-medium text-primary"><%= t(".version") %>:</span>
+          <%= link_to Finance.version.to_release_tag, "https://github.com/RubensLegal/finance/releases/tag/#{Finance.version.to_release_tag}", target: "_blank", rel: "noopener noreferrer", class: "hover:underline" %>
 
-            <% if Finance.commit_sha.present? %>
-              (<%= link_to Finance.commit_sha.first(7), "https://github.com/RubensLegal/finance/commit/#{Finance.commit_sha}", target: "_blank", class: "hover:underline" %>)
-            <% end %>
-          </p>
-        </div>
-      <% end %>
+          <% if Finance.commit_sha.present? %>
+            (<%= link_to Finance.commit_sha.first(7), "https://github.com/RubensLegal/finance/commit/#{Finance.commit_sha}", target: "_blank", rel: "noopener noreferrer", class: "hover:underline" %>)
+          <% end %>
+        </p>
+        <p class="text-xs text-secondary mt-1">
+          <%= link_to t(".source_code"), source_code_url, target: "_blank", rel: "noopener noreferrer", class: "hover:underline" %>
+        </p>
+      </div>
     <% end %>
 
     <% popover.with_custom_content do %>

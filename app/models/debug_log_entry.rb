@@ -2,6 +2,8 @@
 
 class DebugLogEntry < ApplicationRecord
   LEVELS = %w[debug info warn error].freeze
+  SENSITIVE_METADATA_KEY_PATTERN = /\A(?:.*_)?(?:password|passw|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|oauth[_-]?token|id_token|bearer_token|token|authorization|cookie|email|ssn|cpf|cnpj|iban|account_number|access_url|credential)\z/i
+  REDACTED_VALUE = "[REDACTED]".freeze
 
   belongs_to :family, optional: true
   belongs_to :account, optional: true
@@ -45,9 +47,23 @@ class DebugLogEntry < ApplicationRecord
     private
       def normalize_metadata(metadata)
         return {} if metadata.blank?
-        return metadata.deep_stringify_keys if metadata.respond_to?(:deep_stringify_keys)
+        return scrub_metadata_value(metadata.deep_stringify_keys) if metadata.respond_to?(:deep_stringify_keys)
 
-        { value: metadata.to_s }
+        { "value" => metadata.to_s }
+      end
+
+      def scrub_metadata_value(value)
+        case value
+        when Hash
+          value.each_with_object({}) do |(key, item), result|
+            key_str = key.to_s
+            result[key_str] = key_str.match?(SENSITIVE_METADATA_KEY_PATTERN) ? REDACTED_VALUE : scrub_metadata_value(item)
+          end
+        when Array
+          value.map { |item| scrub_metadata_value(item) }
+        else
+          value
+        end
       end
 
       def normalize_provider_key(provider_key, provider)

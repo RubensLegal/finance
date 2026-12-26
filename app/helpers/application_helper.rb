@@ -35,6 +35,11 @@ module ApplicationHelper
     ENV[{ privacy: "LEGAL_PRIVACY_URL", terms: "LEGAL_TERMS_URL" }.fetch(page)].presence
   end
 
+  def source_code_url
+    base = "https://github.com/RubensLegal/finance"
+    Finance.commit_sha.present? ? "#{base}/tree/#{Finance.commit_sha}" : base
+  end
+
   def styled_form_with(**options, &block)
     options[:builder] = StyledFormBuilder
     form_with(**options, &block)

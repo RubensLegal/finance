@@ -23,6 +23,7 @@ en:
     user_menu:
       aria_label: Open account menu
       version: Version
+      source_code: Source code (AGPLv3)
       settings: Settings
       changelog: Changelog
       feedback: Feedback

@@ -79,4 +79,17 @@ class FooterTest < ActionDispatch::IntegrationTest
   ensure
     Rails.application.reload_routes!
   end
+
+  test "footer and user menu prominently link to AGPLv3 source code in managed SaaS mode" do
+    Rails.configuration.stubs(:app_mode).returns("managed".inquiry)
+
+    get new_session_path
+    assert_response :ok
+    assert_select "footer a[href^='https://github.com/RubensLegal/finance']", text: I18n.t("layouts.shared.footer.source_code")
+
+    sign_in users(:family_admin)
+    get root_path
+    assert_response :ok
+    assert_select "[data-testid='user-menu'] a[href^='https://github.com/RubensLegal/finance']", text: I18n.t("users.user_menu.source_code")
+  end
 end

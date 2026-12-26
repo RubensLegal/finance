@@ -38,24 +38,24 @@ class DailyWebUsageTest < ActionDispatch::IntegrationTest
     event = @events.first
     assert_equal "web_ui_served_daily", event[:event]
     assert_equal({ preview_features_enabled: false, sure_version: Finance.version.to_s,
-                   "$process_person_profile" => false, "$geoip_disable" => false,
-                   "$ip" => "203.0.113.42" }, event[:properties])
+                   "$process_person_profile" => false, "$geoip_disable" => true }, event[:properties])
+    assert_not event[:properties].key?("$ip")
     assert_match(/\A[0-9a-f]{64}\z/, event[:distinct_id])
     assert_not_includes event.to_json, @user.id
     assert_not_includes event.to_json, @user.email
   end
 
-  test "GeoIP uses the client address Rails resolves through trusted proxies" do
+  test "GeoIP and client IP addresses are suppressed for privacy" do
     [
-      { forwarded: "198.51.100.9, 203.0.113.42, 10.0.0.1", remote: "10.0.0.2", expected: "203.0.113.42" },
-      { forwarded: "2001:db8::123, fd00::1", remote: "::1", expected: "2001:db8::123" }
+      { forwarded: "198.51.100.9, 203.0.113.42, 10.0.0.1", remote: "10.0.0.2" },
+      { forwarded: "2001:db8::123, fd00::1", remote: "::1" }
     ].each do |example|
       @cache.clear
       get settings_preferences_url, headers: { "X-Forwarded-For" => example[:forwarded], "REMOTE_ADDR" => example[:remote] }
 
       assert_response :success
-      assert_equal example[:expected], @events.last[:properties]["$ip"]
-      assert_equal false, @events.last[:properties]["$geoip_disable"]
+      assert_nil @events.last[:properties]["$ip"]
+      assert_equal true, @events.last[:properties]["$geoip_disable"]
     end
   end
 

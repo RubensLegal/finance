@@ -33,8 +33,8 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
 
-  # Set Active Storage URL expiration time to 7 days
-  config.active_storage.urls_expire_in = 7.days
+  # Set short-lived Active Storage signed URL expiration to limit link exposure
+  config.active_storage.urls_expire_in = ENV.fetch("ACTIVE_STORAGE_URL_EXPIRY_MINUTES", 15).to_i.clamp(1, 1440).minutes
 
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
