@@ -1,11 +1,11 @@
 
 <!-- roadmap:v1
 
-# Sure roadmap
+# Finance roadmap
 
-This file is the curation and triage source for the public roadmap page in the
-Sure website repository. Keep phases and items in the order they should appear
-publicly. Changes to this file are reviewed through pull requests.
+This file is the curation and triage source for the public roadmap page. Keep
+phases and items in the order they should appear publicly. Changes to this file
+are reviewed through pull requests.
 
 The website reads this deliberately small format:
 
@@ -19,80 +19,76 @@ The website reads this deliberately small format:
 
 ## Phase: Short term
 
-Description: Stabilize and polish the core.
+Description: Harden security, privacy compliance, brand consistency, and mobile-first core reliability before opening a closed pilot.
 
-### Item: Reliability, performance, and technical debt
+### Item: Tenant isolation and credential security
 Status: In progress
-Description: Make the everyday experience dependable, fast, and easier to maintain.
+Description: Remove API keys from report export URLs, isolate private accounts from family-wide exports and shared surfaces, block guest write escalation, unify member offboarding with account reassignment and token revocation, and tighten OAuth token lifetimes.
 
-### Item: Web UX/UI polish
+### Item: LGPD and ANPD readiness
+Status: In progress
+Description: Publish definitive privacy policy and terms, add signup privacy transparency, enable individual user data portability and self-service admin departure, enforce short-lived storage URLs and debug log redaction/TTL, eliminate unauthenticated post-deletion retention, anonymize Sentry/PostHog telemetry, restrict Langfuse tracing to metadata in production, and maintain a 3-business-day incident response playbook.
+
+### Item: AGPLv3 and Finance brand consistency
+Status: In progress
+Description: Expose a prominent AGPLv3 license and exact source-code repository/commit link in SaaS mode and replace residual Sure references across UI copy, MCP server metadata, TOTP issuer, iCal feeds, Docker configs, and tests.
+
+### Item: SaaS infrastructure and streaming reliability
 Status: Planned
-Description: Refine the web experience around the details that make Sure feel clear and cohesive.
+Description: Enforce external object storage (S3/R2), mandatory ALLOWED_HOSTS, streaming ZIP/NDJSON generation for large exports, background worker health alerts, and tested automated backups on managed hosting.
+
+### Item: Mobile-first web UX/UI polish
+Status: Planned
+Description: Refine 360px-390px layouts across transactions (classic and compact), reports, and settings, add thumb-friendly bottom sheets and 1-tap expense/receipt capture, eliminate hardcoded English notices, and keep Turbo transitions fluid.
 
 ### Item: AI controls and transparency
 Status: Planned
-Description: Give people understandable controls and visibility into how AI works with their data.
+Description: Record auditable user and family consent before sending financial context or PDFs to external AI providers and give people clear controls and visibility over AI behavior.
 
-### Item: Documentation and onboarding
+### Item: Documentation, onboarding, and release cadence
 Status: Planned
-Description: Help new people get value from Sure quickly, whether they use the hosted app or self-host it.
-
-### Item: Mobile app planning and delivery
-Status: Planned
-Description: Establish and ship a thoughtful mobile experience for managing money on the go.
-
-### Item: Quality-focused release cadence
-Status: Planned
-Description: Build a sustainable rhythm for shipping improvements with confidence.
+Description: Align documentation with the Finance repository, streamline self-hosted and SaaS onboarding, and maintain a predictable test-gated release cadence.
 
 ## Phase: Medium term
 
-Description: Expand personal-finance capability.
+Description: Scale personal-finance capabilities for Brazil and multi-user households.
 
-### Item: First-class AI
-Status: Exploring
-Description: Make AI a useful, transparent part of the core financial workflow.
-
-### Item: Transaction intelligence
+### Item: Brazil localization and financial formats
 Status: Planned
-Description: Turn transaction data into better organization, context, and decisions.
+Description: Deliver seamless mobile OFX/CSV/PDF statement import, complete pt-BR copy coverage, Brazilian currency/date defaults, and evaluate regulated Open Finance Brasil aggregation.
+
+### Item: Transaction intelligence and automation
+Status: Planned
+Description: Turn transaction data into smarter categorization, recurring bill detection, and account-scoped automation rules without leaking private household activity.
 
 ### Item: Savings, retirement, and investments
 Status: Planned
-Description: Support more of the financial picture beyond day-to-day budgeting.
+Description: Support more of the financial picture beyond day-to-day budgeting, including goal funding and investment analytics.
 
 ### Item: Scenario simulation
 Status: Exploring
 Description: Help people understand the possible outcomes of financial choices before they make them.
 
-### Item: Localization and country support
-Status: Planned
-Description: Make Sure useful and natural for people across more countries, currencies, and financial systems.
-
 ### Item: Themes and customization
 Status: Planned
-Description: Let people shape their financial workspace to fit the way they think and work.
+Description: Let people shape their financial workspace to fit the way they think and work across desktop and mobile.
 
 ## Phase: Long term
 
-Description: Open the platform carefully.
+Description: Expand the mobile ecosystem and open the platform carefully.
+
+### Item: Polished mobile and PWA ecosystem
+Status: Planned
+Description: Grow mobile into a complete, reliable part of the Finance experience across installable PWA and native clients with short-lived OAuth PKCE sessions.
 
 ### Item: External-agent integration and execution
 Status: Exploring
-Description: Create safe, permissioned ways for outside agents to work with Sure.
+Description: Create safe, permissioned, and auditable ways for outside agents to work with Finance via MCP and APIs.
 
 ### Item: Agent-assisted cleanup and memory
 Status: Exploring
 Description: Use agents to reduce financial-data maintenance while keeping people in control.
 
-### Item: Polished mobile ecosystem
-Status: Planned
-Description: Grow mobile into a complete, reliable part of the Sure experience.
-
-### Item: Improved macOS and desktop experience
-Status: Planned
-Description: Make Sure feel at home across desktop platforms and workflows.
-
-### Item: Business finance support
+### Item: Improved desktop and business finance workflows
 Status: Exploring
-Description: Carefully extend Sure to the needs of people managing business finances.
+Description: Refine desktop ergonomics and carefully evaluate controlled support for independent professional and small-business finances.
