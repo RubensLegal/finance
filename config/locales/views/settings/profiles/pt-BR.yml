@@ -8,7 +8,17 @@ pt-BR:
         member_removal_failed: Houve um problema ao remover o membro.
         member_removed: Membro foi removido com sucesso.
         not_authorized: Você não está autorizado a remover membros.
+      promote_admin:
+        promoted: "%{name} agora é administrador(a)."
+        promote_failed: Não foi possível promover o membro a administrador.
       show:
+        data_portability_title: Portabilidade de Dados (LGPD)
+        data_portability_subtitle: Exporte a qualquer momento um arquivo portátil com seu perfil e todos os dados financeiros acessíveis a você.
+        export_personal_data: Baixar meus dados pessoais
+        export_personal_data_description: Gera um arquivo ZIP com o JSON do seu perfil e arquivos CSV/NDJSON das contas, transações, orçamentos e regras aos quais você tem acesso.
+        export_personal_data_button: Exportar meus dados
+        promote_admin: Tornar admin
+        confirm_promote_admin: "Promover %{name} a administrador(a) da família?"
         confirm_delete:
           body: Tem certeza de que deseja excluir permanentemente sua conta? Esta ação
             é irreversível.

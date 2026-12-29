@@ -8,7 +8,17 @@ en:
         member_removal_failed: There was a problem removing the member.
         member_removed: Member was successfully removed.
         not_authorized: You are not authorized to remove members.
+      promote_admin:
+        promoted: "%{name} is now an administrator."
+        promote_failed: Could not promote member to administrator.
       show:
+        data_portability_title: Data Portability (LGPD)
+        data_portability_subtitle: Export a portable archive of your profile and accessible financial data at any time.
+        export_personal_data: Download my personal data
+        export_personal_data_description: Generates a ZIP containing your profile JSON plus CSV/NDJSON files of all accounts, transactions, budgets, and rules accessible to you.
+        export_personal_data_button: Export my data
+        promote_admin: Make admin
+        confirm_promote_admin: "Promote %{name} to household administrator?"
         confirm_delete:
           body: Are you sure you want to permanently delete your account? This action
             is irreversible.

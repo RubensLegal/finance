@@ -12,6 +12,9 @@ pt-BR:
         member: "%{feature} não está disponível: a IA não está configurada para isso nesta instância."
       user_disabled:
         member: "%{feature} precisa que a IA esteja ativada. Você pode ativá-la no assistente de IA."
+      monthly_quota_exceeded:
+        admin: "%{feature} pausado: esta família atingiu a cota mensal de IA configurada no Hub Admin de IA e API."
+        member: "%{feature} está temporariamente pausado porque sua família atingiu o limite mensal de uso de IA."
     consent_rows:
       bill_setup: Contas a pagar
       categorize: Categorias

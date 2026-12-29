@@ -17,6 +17,9 @@ en:
         step_2: "Add a custom connector or MCP server in your AI app and paste the URL."
         step_3: "Sign in to %{product_name} and approve access when the OAuth browser prompt opens."
         step_4: "Once authorized, your AI can read accounts, transactions, balances, and budgets."
+        read_only_label: Read-only MCP mode
+        read_only_hint: Expose only read/search tools to connected MCP clients and block creating, editing, or deleting records.
+        read_only_enforced_by_admin: Enforced across the entire instance by your administrator.
         client_guides_title: Step-by-step client guides
         copy_config_label: Copyable mcpServers JSON snippet
         copy_config: Copy JSON
@@ -57,3 +60,5 @@ en:
         revoke_confirm: Revoke access for this client?
       revoke:
         revoked: Connection revoked.
+      update:
+        updated: MCP permissions updated.

@@ -69,7 +69,10 @@ class Setting < RailsSettings::Base
   field :embedding_access_token, type: :string, default: ENV["EMBEDDING_ACCESS_TOKEN"]
   field :embedding_model, type: :string, default: ENV["EMBEDDING_MODEL"]
   field :embedding_dimensions, type: :integer, default: integer_from_env("EMBEDDING_DIMENSIONS")
+  field :ai_monthly_token_limit, type: :integer, default: integer_from_env("AI_MONTHLY_TOKEN_LIMIT")
+  field :ai_monthly_cost_limit_usd, type: :string, default: ENV["AI_MONTHLY_COST_LIMIT_USD"]
   field :mcp_enabled, type: :boolean, default: true
+  field :mcp_read_only, type: :boolean, default: false
   field :mcp_oauth_registration_enabled, type: :boolean, default: true
   field :mcp_api_token, type: :string, default: ENV["MCP_API_TOKEN"]
   field :mcp_user_email, type: :string, default: ENV["MCP_USER_EMAIL"]
@@ -570,6 +573,14 @@ class Setting < RailsSettings::Base
     end
   end
 
+  def self.mcp_read_only?
+    if ENV["MCP_READ_ONLY"].present?
+      ActiveModel::Type::Boolean.new.cast(ENV["MCP_READ_ONLY"]) == true
+    else
+      mcp_read_only == true
+    end
+  end
+
   def self.mcp_oauth_registration_enabled?
     if ENV["MCP_OAUTH_REGISTRATION_ENABLED"].present?
       ActiveModel::Type::Boolean.new.cast(ENV["MCP_OAUTH_REGISTRATION_ENABLED"]) == true
@@ -592,5 +603,24 @@ class Setting < RailsSettings::Base
 
   def self.effective_mcp_user_email
     ENV["MCP_USER_EMAIL"].presence || mcp_user_email.presence
+  end
+
+  def self.effective_ai_monthly_token_limit
+    raw = ENV["AI_MONTHLY_TOKEN_LIMIT"].to_s.strip.presence
+    from_env = raw && Integer(raw, 10, exception: false)
+    return from_env if from_env&.positive?
+
+    stored = ai_monthly_token_limit.to_i
+    stored.positive? ? stored : nil
+  end
+
+  def self.effective_ai_monthly_cost_limit_usd
+    raw = ENV["AI_MONTHLY_COST_LIMIT_USD"].to_s.strip.presence || ai_monthly_cost_limit_usd.to_s.strip.presence
+    return nil if raw.blank?
+
+    parsed = BigDecimal(raw)
+    parsed.positive? ? parsed : nil
+  rescue ArgumentError
+    nil
   end
 end

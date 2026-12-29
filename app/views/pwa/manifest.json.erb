@@ -45,7 +45,24 @@
   "display": "standalone",
   "scope": "/",
   "orientation": "any",
-  "description": "<%= j product_name %> is your personal finance assistant.",
+  "description": "<%= j t('pwa.manifest.description', product_name: product_name, default: "#{product_name} is your personal finance assistant.") %>",
   "theme_color": "#F9F9F9",
-  "background_color": "#F9F9F9"
+  "background_color": "#F9F9F9",
+  "shortcuts": [
+    {
+      "name": "<%= j t('pwa.manifest.shortcuts.transactions', default: 'Transactions') %>",
+      "url": "/transactions",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "<%= j t('pwa.manifest.shortcuts.imports', default: 'Import Statement / OFX') %>",
+      "url": "/imports/new",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "<%= j t('pwa.manifest.shortcuts.reports', default: 'Reports') %>",
+      "url": "/reports",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

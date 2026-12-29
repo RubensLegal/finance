@@ -53,7 +53,17 @@
             <p class="text-primary font-medium text-sm"><%= user.display_name %></p>
             <%= render DS::Pill.new(label: t("users.roles.#{user.role}", default: user.role.humanize), tone: :gray, marker: false, size: :sm) %>
             <% if Current.user.admin? && user != Current.user %>
-              <div class="ml-auto">
+              <div class="ml-auto flex items-center gap-2">
+                <% if user.role == "member" %>
+                  <%= render DS::Button.new(
+                    text: t(".promote_admin"),
+                    variant: "outline",
+                    size: "sm",
+                    href: promote_admin_settings_profile_path(user_id: user),
+                    method: :patch,
+                    data: { turbo_confirm: t(".confirm_promote_admin", name: user.display_name) }
+                  ) %>
+                <% end %>
                 <%= render DS::Button.new(
                   variant: "icon",
                   icon: "x",
@@ -130,6 +140,24 @@
       </div>
     </div>
   <% end %>
+<% end %>
+
+<%= settings_section title: t(".data_portability_title"), subtitle: t(".data_portability_subtitle") do %>
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="w-full md:w-2/3">
+      <h3 class="font-medium text-primary"><%= t(".export_personal_data") %></h3>
+      <p class="text-secondary text-sm"><%= t(".export_personal_data_description") %></p>
+    </div>
+
+    <%= render DS::Button.new(
+      text: t(".export_personal_data_button"),
+      variant: "outline",
+      icon: "download",
+      href: export_personal_data_settings_profile_path,
+      method: :post,
+      data: { turbo: false }
+    ) %>
+  </div>
 <% end %>
 
 <%= settings_section title: t(".danger_zone_title") do %>

@@ -10,52 +10,93 @@ class Family::DataExporter
     @user = user
   end
 
-  def generate_export
-    # Create a StringIO to hold the zip data in memory
+  def generate_export(extra_entries: {}, &block)
+    return generate_export_file(extra_entries:, &block) if block_given?
+
     zip_data = Zip::OutputStream.write_buffer do |zipfile|
-      # Add export version marker for downstream tooling
-      zipfile.put_next_entry("version.txt")
-      zipfile.write generate_version_txt
-
-      # Add accounts.csv
-      zipfile.put_next_entry("accounts.csv")
-      zipfile.write generate_accounts_csv
-
-      # Add transactions.csv
-      zipfile.put_next_entry("transactions.csv")
-      zipfile.write generate_transactions_csv
-
-      # Add trades.csv
-      zipfile.put_next_entry("trades.csv")
-      zipfile.write generate_trades_csv
-
-      # Add categories.csv
-      zipfile.put_next_entry("categories.csv")
-      zipfile.write generate_categories_csv
-
-      # Add merchants.csv
-      zipfile.put_next_entry("merchants.csv")
-      zipfile.write generate_merchants_csv
-
-      # Add rules.csv
-      zipfile.put_next_entry("rules.csv")
-      zipfile.write generate_rules_csv
-
-      # Add attachment manifest metadata. Binary file payloads are not included.
-      zipfile.put_next_entry("attachments.json")
-      zipfile.write generate_attachments_manifest
-
-      # Add all.ndjson
-      zipfile.put_next_entry("all.ndjson")
-      zipfile.write generate_ndjson
+      write_entries_to(zipfile, extra_entries:)
     end
 
-    # Rewind and return the StringIO
     zip_data.rewind
     zip_data
   end
 
+  # Streams the full export directly to a temporary file on disk to keep peak
+  # memory bounded for large households, yielding the rewinded Tempfile and
+  # unlinking it afterwards.
+  def generate_export_file(extra_entries: {})
+    tempfile = Tempfile.new([ "finance_export_", ".zip" ], binmode: true)
+    Zip::OutputStream.open(tempfile.path) do |zipfile|
+      write_entries_to(zipfile, extra_entries:)
+    end
+    tempfile.open
+    tempfile.binmode
+    tempfile.rewind
+    yield tempfile
+  ensure
+    tempfile&.close!
+  end
+
   private
+    class NdjsonStreamWriter
+      def initialize(io)
+        @io = io
+        @first = true
+      end
+
+      def <<(line)
+        if @first
+          @io.write(line)
+          @first = false
+        else
+          @io.write("\n")
+          @io.write(line)
+        end
+      end
+    end
+
+    private_constant :NdjsonStreamWriter
+
+    def generate_ndjson
+      buffer = StringIO.new
+      write_ndjson(buffer)
+      buffer.string
+    end
+
+    def write_entries_to(zipfile, extra_entries: {})
+      zipfile.put_next_entry("version.txt")
+      zipfile.write generate_version_txt
+
+      zipfile.put_next_entry("accounts.csv")
+      write_accounts_csv(zipfile)
+
+      zipfile.put_next_entry("transactions.csv")
+      write_transactions_csv(zipfile)
+
+      zipfile.put_next_entry("trades.csv")
+      write_trades_csv(zipfile)
+
+      zipfile.put_next_entry("categories.csv")
+      write_categories_csv(zipfile)
+
+      zipfile.put_next_entry("merchants.csv")
+      write_merchants_csv(zipfile)
+
+      zipfile.put_next_entry("rules.csv")
+      write_rules_csv(zipfile)
+
+      zipfile.put_next_entry("attachments.json")
+      zipfile.write generate_attachments_manifest
+
+      extra_entries.each do |entry_name, content|
+        zipfile.put_next_entry(entry_name.to_s)
+        zipfile.write(content.to_s)
+      end
+
+      zipfile.put_next_entry("all.ndjson")
+      write_ndjson(zipfile)
+    end
+
     def trade_export_batch_size
       1000
     end
@@ -82,16 +123,13 @@ class Family::DataExporter
 
     private_constant :SanitizedCsv
 
-    def generate_sanitized_csv
-      # Every cell is quoted so a locale separator inside a value can never split
-      # it into a second, unescaped cell.
-      CSV.generate(force_quotes: true) do |csv|
-        yield SanitizedCsv.new(csv)
-      end
+    def stream_sanitized_csv(io)
+      csv = CSV.new(io, force_quotes: true)
+      yield SanitizedCsv.new(csv)
     end
 
-    def generate_accounts_csv
-      generate_sanitized_csv do |csv|
+    def write_accounts_csv(io)
+      stream_sanitized_csv(io) do |csv|
         csv << [ "id", "name", "type", "subtype", "balance", "currency", "created_at" ]
 
         scoped_accounts.includes(:accountable).find_each do |account|
@@ -108,8 +146,8 @@ class Family::DataExporter
       end
     end
 
-    def generate_transactions_csv
-      generate_sanitized_csv do |csv|
+    def write_transactions_csv(io)
+      stream_sanitized_csv(io) do |csv|
         csv << TRANSACTIONS_CSV_HEADERS
 
         # Only export transactions from accounts belonging to this family
@@ -135,8 +173,8 @@ class Family::DataExporter
       name.to_s.gsub(/[\\,|]/) { |char| "\\#{char}" }
     end
 
-    def generate_trades_csv
-      generate_sanitized_csv do |csv|
+    def write_trades_csv(io)
+      stream_sanitized_csv(io) do |csv|
         csv << [ "date", "account_name", "ticker", "quantity", "price", "amount", "currency" ]
 
         scoped_trades
@@ -155,8 +193,8 @@ class Family::DataExporter
       end
     end
 
-    def generate_categories_csv
-      generate_sanitized_csv do |csv|
+    def write_categories_csv(io)
+      stream_sanitized_csv(io) do |csv|
         csv << [ "name", "color", "parent_category", "lucide_icon" ]
 
         # Only export categories belonging to this family
@@ -171,8 +209,8 @@ class Family::DataExporter
       end
     end
 
-    def generate_merchants_csv
-      generate_sanitized_csv do |csv|
+    def write_merchants_csv(io)
+      stream_sanitized_csv(io) do |csv|
         # Headers match MerchantImport's expected columns so the export round-trips
         csv << [ "name", "color", "website_url" ]
 
@@ -187,8 +225,8 @@ class Family::DataExporter
       end
     end
 
-    def generate_rules_csv
-      generate_sanitized_csv do |csv|
+    def write_rules_csv(io)
+      stream_sanitized_csv(io) do |csv|
         csv << [ "name", "resource_type", "active", "effective_date", "conditions", "actions", "group" ]
 
         scoped_rules.includes(:rule_group, conditions: :sub_conditions, actions: []).ordered.each do |rule|
@@ -272,18 +310,16 @@ class Family::DataExporter
     # built is not half in it: the trades' order, their rows and their lot
     # costs come from separate queries. The CSV entries are read before it,
     # outside the snapshot.
-    def generate_ndjson
+    def write_ndjson(io)
       ActiveRecord::Base.with_connection do |connection|
         connection.transaction(isolation: :repeatable_read) do
           connection.execute("SET TRANSACTION READ ONLY")
-          ndjson_lines
+          stream_ndjson_lines(NdjsonStreamWriter.new(io))
         end
       end
     end
 
-    def ndjson_lines
-      lines = []
-
+    def stream_ndjson_lines(lines)
       # Export accounts with full accountable data
       scoped_accounts.includes(:accountable).find_each do |account|
         data = account.as_json(
@@ -629,8 +665,6 @@ class Family::DataExporter
           data: serialize_rule_for_export(rule)
         }.to_json
       end
-
-      lines.join("\n")
     end
 
     def scoped_accounts

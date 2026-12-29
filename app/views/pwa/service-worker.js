@@ -57,14 +57,22 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Only notification links into the insight feed are accepted. Provider payloads
-// never grant an arbitrary URL permission to open or navigate a browser window.
+// Only notification links into allowlisted same-origin pages are accepted.
+// Provider payloads never grant an arbitrary URL permission to open or navigate.
+const ALLOWED_NOTIFICATION_PATHS = new Set([
+  "/insights",
+  "/bills",
+  "/budgets",
+  "/imports",
+  "/family_exports",
+]);
+
 function insightNotificationPath(value) {
   try {
     const url = new URL(value, self.location.origin);
-    if (url.origin === self.location.origin && url.pathname === "/insights") {
-      const anchor = /^#insight_[0-9a-f-]{36}$/i.test(url.hash) ? url.hash : "";
-      return `/insights${anchor}`;
+    if (url.origin === self.location.origin && ALLOWED_NOTIFICATION_PATHS.has(url.pathname)) {
+      const anchor = url.pathname === "/insights" && /^#insight_[0-9a-f-]{36}$/i.test(url.hash) ? url.hash : "";
+      return `${url.pathname}${anchor}`;
     }
   } catch {
     // A malformed or absent destination returns to the feed.
@@ -82,10 +90,10 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(typeof payload.title === "string" && payload.title ? payload.title : "Sure", {
-      body: typeof payload.body === "string" ? payload.body : "",
+    self.registration.showNotification(typeof payload.title === "string" && payload.title ? payload.title : "Finance", {
+      body: typeof payload.body === "string" && payload.body ? payload.body : "",
       icon: "/android-chrome-192x192.png",
-      tag: typeof payload.tag === "string" ? payload.tag : "sure-financial-alert",
+      tag: typeof payload.tag === "string" && payload.tag ? payload.tag : "finance-financial-alert",
       data: { path: insightNotificationPath(payload.data?.path) },
     }),
   );

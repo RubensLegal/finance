@@ -20,6 +20,10 @@ class Assistant::Builtin < Assistant::Base
   def respond_to(message, assistant_message: nil)
     assistant_message ||= AssistantMessage.new(chat: chat, content: "", ai_model: message.ai_model)
 
+    if LlmUsage.monthly_quota_exceeded?(chat.user&.family)
+      raise Assistant::Error, I18n.t("ai.availability.monthly_quota_exceeded.member", feature: I18n.t("ai.consent_rows.chat"))
+    end
+
     llm_provider = get_model_provider(message.ai_model)
     unless llm_provider
       raise StandardError, build_no_provider_error_message(message.ai_model)

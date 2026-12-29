@@ -61,6 +61,27 @@
           </li>
         </ol>
       </div>
+      <div class="pt-4 border-t border-secondary">
+        <%= styled_form_with url: settings_mcp_path,
+                             method: :patch,
+                             scope: :user,
+                             data: {
+                               controller: "auto-submit-form",
+                               "auto-submit-form-trigger-event-value": "change"
+                             } do |form| %>
+          <%= render DS::SettingRow.new(
+                label: t(".read_only_label"),
+                hint: Setting.mcp_read_only? ? t(".read_only_enforced_by_admin") : t(".read_only_hint")
+              ) do |row| %>
+            <%= form.toggle :mcp_read_only,
+                            checked: Setting.mcp_read_only? || Current.user.mcp_read_only?,
+                            disabled: Setting.mcp_read_only?,
+                            "aria-labelledby": row.label_id,
+                            "aria-describedby": row.hint_id,
+                            data: { "auto-submit-form-target": "auto" } %>
+          <% end %>
+        <% end %>
+      </div>
     </div>
   </div>
 

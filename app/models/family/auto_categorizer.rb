@@ -193,7 +193,7 @@ class Family::AutoCategorizer
     # outer joins, and Postgres refuses the apply step's FOR UPDATE on those.
     def scope_for(ids)
       family.transactions.with_entry
-                         .where(id: ids, category_id: nil, entries: { excluded: false })
+                         .where(id: ids, category_id: nil, entries: { excluded: false, account_id: family.accounts.included_in_ai.select(:id) })
                          .where.not(kind: Transaction::UNCATEGORIZED_EXCLUDED_KINDS)
                          .enrichable(:category_id)
     end

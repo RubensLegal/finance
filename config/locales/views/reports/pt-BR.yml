@@ -323,3 +323,47 @@ pt-BR:
         account: Conta
         amount: Valor
         one_time: Pontual
+    irpf:
+      nav_button: Resumo IRPF e BCB
+      title: Relatório Auxiliar Anual de IRPF e Indicadores
+      subtitle: Saldos em 31/12 (Bens e Direitos), custo médio de aquisição em custódia, proventos/PGBL e indicadores oficiais do Banco Central (SGS).
+      calendar_year: Ano-calendário
+      export_csv: Exportar CSV
+      back_to_reports: Voltar aos Relatórios
+      bcb_section:
+        title: Indicadores Oficiais — Banco Central do Brasil (SGS)
+        subtitle: Séries públicas oficiais consultadas em api.bcb.gov.br (cache de 6 horas).
+        refresh: Carregar / Atualizar Taxas BCB
+        empty: Clique em "Carregar / Atualizar Taxas BCB" para buscar Selic, CDI, IPCA e PTAX oficiais no Banco Central.
+        series:
+          selic_meta: Meta Selic
+          cdi_annual: CDI Anualizado
+          ipca_monthly: IPCA Mensal
+          ptax_usd: Dólar PTAX
+      summary_cards:
+        income_total: Entradas no Ano
+        dividends_total: Dividendos e Juros
+        pgbl_contributions_total: Aportes PGBL Dedutíveis
+        expenses_total: Saídas no Ano
+      accounts_table:
+        title: "Bens e Direitos — Posição de Contas (%{year})"
+        description: Saldos comparativos em 31/12 do ano anterior e do ano-calendário selecionado.
+        account: Conta
+        institution: Instituição
+        subtype: Tipo / Subtipo
+        tax_treatment: Regime Fiscal
+        prev_balance: "Situação %{date}"
+        end_balance: "Situação %{date}"
+        empty: Nenhuma conta acessível encontrada para este relatório.
+      holdings_table:
+        title: Custódia e Custo de Aquisição (Renda Variável / Cripto)
+        description: Para a ficha de Bens e Direitos da Receita Federal, utilize sempre o Custo Total de Aquisição (e não o valor de mercado).
+        ticker: Ativo
+        account: Corretora / Conta
+        qty: Quantidade
+        avg_cost: Preço Médio
+        total_cost: Custo Total (IRPF)
+        market_value: Valor Atual
+        empty: Nenhuma posição ativa em custódia encontrada.
+      disclaimer_title: Relatório auxiliar informativo
+      disclaimer_body: Confira sempre os Informes de Rendimentos oficiais emitidos pelas suas instituições financeiras/corretoras e, em caso de dúvida, consulte um contador habilitado antes de transmitir a declaração.

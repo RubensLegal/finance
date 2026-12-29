@@ -101,6 +101,7 @@ pt-BR:
       notes_label: Observações
       notes_placeholder: Guarde informações adicionais, como número da conta, agência, IBAN, chave Pix etc.
       exclude_from_reports: Desconsiderar em todos os relatórios
+      exclude_from_ai: Ocultar de IA externa e MCP
       enable_category_matcher_label: Ativar sugestão automática de categoria
       enable_category_matcher_hint: Quando ativada, a categoria sugerida pelo provedor é aplicada às transações importadas. Desative para deixar as novas transações sem categoria.
       cost_basis_method_label: Método de custo de aquisição
@@ -264,6 +265,7 @@ pt-BR:
       au: Austrália
       eu: Europa
       in: Índia
+      br: Brasil
       generic: Geral
     confirm_unlink:
       title: Desvincular conta do provedor?

@@ -103,7 +103,7 @@ class McpController < ApplicationController
     end
 
     def handle_tools_list
-      tools = Assistant.function_classes(mcp_user).map do |fn_class|
+      tools = mcp_function_classes.map do |fn_class|
         fn_instance = fn_class.new(mcp_user)
         {
           name: fn_instance.name,
@@ -119,10 +119,9 @@ class McpController < ApplicationController
       name = params&.dig("name")
       arguments = params&.dig("arguments") || {}
 
-      # Scoped to the authenticated user so a tool hidden from tools/list is not
-      # callable by guessing its name — a non-preview caller gets the same
-      # "Unknown tool" response as for a name that does not exist.
-      fn_class = Assistant.function_classes(mcp_user).find { |fc| fc.name == name }
+      # Scoped to the authenticated user (and MCP read-only mode) so a tool
+      # hidden from tools/list is not callable by guessing its name.
+      fn_class = mcp_function_classes.find { |fc| fc.name == name }
 
       unless fn_class
         render_jsonrpc_error(request_id, -32602, "Unknown tool: #{name}")
@@ -218,6 +217,10 @@ class McpController < ApplicationController
 
     def mcp_user
       @mcp_user
+    end
+
+    def mcp_function_classes
+      Assistant.function_classes(mcp_user, read_only: Setting.mcp_read_only? || mcp_user.mcp_read_only?)
     end
 
     def prepare_mcp_request_context(request_id, method, params)

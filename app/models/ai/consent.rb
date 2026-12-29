@@ -10,10 +10,13 @@ module Ai::Consent
 
   # @return [Symbol, nil] the reason the feature is denied, or nil when it's allowed
   def self.denial(feature, family:, user:)
-    case Ai::Routes.fetch(feature)[:consent]
-    when :user then :user_disabled unless switch_on?(feature, user)
-    when :family then :no_family_consent unless family.nil? || family.ai_consented?
+    consent_denial = case Ai::Routes.fetch(feature)[:consent]
+    when :user then (:user_disabled unless switch_on?(feature, user))
+    when :family then (:no_family_consent unless family.nil? || family.ai_consented?)
     end
+    return consent_denial if consent_denial
+
+    :monthly_quota_exceeded if family && LlmUsage.monthly_quota_exceeded?(family)
   end
 
   def self.switch_on?(feature, user)

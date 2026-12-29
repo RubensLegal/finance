@@ -151,7 +151,7 @@ class Assistant::Function::GetUncategorizedTransactions < Assistant::Function
     end
 
     def accessible_account_ids(requested)
-      accessible = user.accessible_accounts.visible.pluck(:id)
+      accessible = user.accessible_accounts.visible.included_in_ai.pluck(:id)
       return accessible if requested.blank?
 
       accessible & Array(requested).map(&:to_s)

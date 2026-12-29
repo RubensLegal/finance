@@ -101,6 +101,7 @@ en:
       notes_label: Notes
       notes_placeholder: Store additional information like account numbers, sort codes, IBAN, routing numbers, etc.
       exclude_from_reports: Exclude from all reports
+      exclude_from_ai: Exclude from external AI & MCP
       enable_category_matcher_label: Enable category matcher
       enable_category_matcher_hint: When enabled, the provider's suggested category is applied to imported transactions. Disable to leave new transactions uncategorized.
       cost_basis_method_label: Cost basis method
@@ -264,6 +265,7 @@ en:
       au: Australia
       eu: Europe
       in: India
+      br: Brazil
       generic: General
     confirm_unlink:
       title: Unlink account from provider?

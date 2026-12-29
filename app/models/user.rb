@@ -317,6 +317,7 @@ class User < ApplicationRecord
   validate :ensure_not_last_super_admin, if: :losing_super_admin_privileges?
   before_destroy :ensure_not_last_super_admin_on_destroy
   before_destroy :revoke_oauth_tokens!
+  before_save :record_ai_consent_audit_timestamp, if: :will_save_change_to_ai_enabled?
 
   after_update_commit :purge_later, if: -> { saved_change_to_active?(from: true, to: false) }
   after_update_commit :revoke_all_access_tokens, if: -> { saved_change_to_active?(from: true, to: false) }
@@ -592,6 +593,7 @@ class User < ApplicationRecord
     if last_user_in_family?
       family.destroy
     else
+      ensure_family_has_admin!
       reassign_owned_accounts!
       destroy
     end
@@ -600,6 +602,7 @@ class User < ApplicationRecord
   def remove_from_family!
     transaction do
       lock!
+      ensure_family_has_admin!
       reassign_owned_accounts!
       revoke_all_credentials!
       destroy!
@@ -1116,6 +1119,17 @@ class User < ApplicationRecord
     preferences&.dig("preview_features_enabled") == true
   end
 
+  def mcp_read_only?
+    preferences&.dig("mcp_read_only") == true
+  end
+
+  def ai_consent_accepted_at
+    raw = preferences&.dig("ai_consent_accepted_at")
+    Time.zone.parse(raw.to_s) if raw.present?
+  rescue ArgumentError
+    nil
+  end
+
   # The experimental Sankey comparison chart (and its feedback prompt) is
   # opt-in on top of preview features, so a user can keep preview features
   # enabled without a second chart rendering underneath the cash flow widget.
@@ -1229,6 +1243,14 @@ class User < ApplicationRecord
       family.users.count == 1
     end
 
+    def ensure_family_has_admin!
+      return unless admin?
+      return if family.users.where.not(id: id).where(active: true, role: %w[admin super_admin]).exists?
+
+      successor = family.users.where.not(id: id).where(active: true, role: "member").order(:created_at).first
+      successor&.update_columns(role: "admin", updated_at: Time.current)
+    end
+
     def reassign_owned_accounts!
       account_ids = owned_accounts.pluck(:id)
       return if account_ids.empty?
@@ -1247,6 +1269,18 @@ class User < ApplicationRecord
 
     def deactivated_email
       email.gsub(/@/, "-deactivated-#{SecureRandom.uuid}@")
+    end
+
+    def record_ai_consent_audit_timestamp
+      timestamp = Time.current.iso8601
+      next_prefs = (preferences || {}).dup
+      if ai_enabled?
+        next_prefs["ai_consent_accepted_at"] = timestamp
+        next_prefs["ai_consent_version"] = "lgpd-v1"
+      else
+        next_prefs["ai_consent_revoked_at"] = timestamp
+      end
+      self.preferences = next_prefs
     end
 
     def profile_image_size

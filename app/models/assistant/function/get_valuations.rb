@@ -50,7 +50,7 @@ class Assistant::Function::GetValuations < Assistant::Function
   end
 
   def call(params = {})
-    accessible_ids = user.accessible_accounts.visible.select(:id)
+    accessible_ids = user.accessible_accounts.visible.included_in_ai.select(:id)
     scope = family.entries
       .where(entryable_type: "Valuation", account_id: accessible_ids)
       .includes(:account, :entryable)

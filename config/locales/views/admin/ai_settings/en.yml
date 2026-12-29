@@ -75,10 +75,21 @@ en:
           description: "Instance-wide switches controlling whether external AI agents and API clients may connect to %{product_name}."
           mcp_enabled_label: Enable MCP server (/mcp)
           mcp_enabled_help: Allows Claude, ChatGPT, Google Antigravity, Cursor, and custom MCP agents to connect via OAuth or token.
+          mcp_read_only_label: Enforce global read-only MCP mode
+          mcp_read_only_help: Restricts all MCP clients to read/query tools only, blocking write/delete tools for every user.
           oauth_reg_label: Allow Dynamic OAuth Client Registration (/register)
           oauth_reg_help: Required for one-click OAuth setup in Claude.ai, ChatGPT Connectors, and mcp-remote. Disable to restrict to pre-registered OAuth apps.
           api_enabled_label: Enable REST API v1 (/api/v1/*)
           api_enabled_help: Allows authenticated programmatic access with user X-Api-Key headers across accounts, transactions, sync, and exports.
+        quotas:
+          title: Monthly SaaS AI Usage Quotas (Per Family)
+          description: Optional monthly token and estimated USD cost caps per household to prevent runaway LLM bills in multi-tenant SaaS deployments. Leave blank for unlimited.
+          token_limit_label: Monthly Token Cap Per Family (Optional)
+          token_limit_help: "Pauses AI requests for a household once its monthly total_tokens reaches this limit (min: 1000)."
+          cost_limit_label: Monthly Estimated Cost Cap in USD (Optional)
+          cost_limit_help: Pauses AI requests for a household once its monthly estimated_cost reaches this USD threshold.
+          unlimited_placeholder: Unlimited
+          save: Save Monthly AI Quotas
         static_mcp:
           title: Static MCP Bearer Token (Optional Single-Household Fallback)
           description: "For headless scripts or MCP clients without OAuth support. Leave blank in multi-user SaaS deployments so every user authenticates via per-user OAuth on %{product_name}."
@@ -205,3 +216,4 @@ en:
         https_required_in_managed_mode: Custom AI and agent URLs must use HTTPS in managed mode.
         disallowed_endpoint_address: Endpoint URL points to a disallowed internal or metadata network address.
         invalid_mcp_user_email: Mapped MCP user email must be a valid email address.
+        invalid_monthly_cost_limit: Monthly cost limit must be a positive USD amount.

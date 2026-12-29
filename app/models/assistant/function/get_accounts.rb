@@ -115,7 +115,7 @@ class Assistant::Function::GetAccounts < Assistant::Function
     # No balances preload: the series goes through Balance::ChartSeriesBuilder,
     # which runs its own query keyed by account ids.
     def accounts_scope(_include_series)
-      user.accessible_accounts.visible.includes(:account_providers, :accountable)
+      user.accessible_accounts.visible.included_in_ai.includes(:account_providers, :accountable)
     end
 
     # The accountable record holds the only borrowing terms Sure stores, and

@@ -61,7 +61,17 @@ test("an empty or malformed push still displays a visible notification", async (
     const state = worker();
     await dispatch(state, "push", { data });
     assert.equal(state.shown.length, 1);
-    assert.equal(state.shown[0].title, "Sure");
+    assert.equal(state.shown[0].title, "Finance");
+  }
+});
+
+test("notification clicks open allowlisted same-origin notification destinations", async () => {
+  for (const path of ["/bills", "/budgets", "/imports", "/family_exports"]) {
+    const state = worker();
+    await dispatch(state, "notificationclick", {
+      notification: { data: { path }, close: () => {} },
+    });
+    assert.equal(new URL(state.opened[0], "https://sure.example").pathname, path);
   }
 });
 

@@ -17,6 +17,9 @@ pt-BR:
         step_2: "Adicione um conector personalizado ou servidor MCP no seu aplicativo de IA e cole a URL."
         step_3: "Entre no %{product_name} e aprove o acesso quando a tela OAuth abrir no navegador."
         step_4: "Após autorizado, sua IA poderá consultar contas, transações, saldos e orçamentos."
+        read_only_label: Modo MCP somente leitura
+        read_only_hint: Expõe apenas ferramentas de consulta/busca aos clientes MCP conectados e bloqueia criações, edições ou exclusões.
+        read_only_enforced_by_admin: Ativado globalmente para toda a instância pelo administrador.
         client_guides_title: Guias passo a passo por cliente
         copy_config_label: Trecho JSON copiável para mcpServers
         copy_config: Copiar JSON
@@ -57,3 +60,5 @@ pt-BR:
         revoke_confirm: Revogar o acesso deste cliente?
       revoke:
         revoked: Conexão revogada.
+      update:
+        updated: Permissões de MCP atualizadas.

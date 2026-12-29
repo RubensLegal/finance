@@ -13,6 +13,7 @@ class Account < ApplicationRecord
   validate :cost_tag_in_family, if: -> { new_record? && property? && accountable&.cost_tag_id.present? }
   validates :name, :balance, :currency, presence: true
   validates :exclude_from_reports, inclusion: { in: [ true, false ] }
+  validates :exclude_from_ai, inclusion: { in: [ true, false ] }
   validate :owner_belongs_to_family, if: -> { owner_id.present? && family_id.present? }
 
   belongs_to :family
@@ -96,6 +97,7 @@ class Account < ApplicationRecord
   # Accounts whose data should be included in financial reports, dashboards,
   # and exports. Excludes accounts where the user has opted to suppress them.
   scope :included_in_reports, -> { where(exclude_from_reports: false) }
+  scope :included_in_ai, -> { where(exclude_from_ai: false) }
   scope :assets, -> { where(classification: "asset") }
   scope :liabilities, -> { where(classification: "liability") }
   scope :alphabetically, -> { order(:name) }

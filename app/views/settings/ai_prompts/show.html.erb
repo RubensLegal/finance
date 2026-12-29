@@ -1,7 +1,14 @@
 <%= content_for :page_title, t(".page_title") %>
 
 <% if Current.user.ai_enabled? %>
-  <div class="mb-4 flex justify-end">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <% if Current.user.ai_consent_accepted_at %>
+      <p class="text-xs text-secondary">
+        <%= t(".consent_recorded_at", time: l(Current.user.ai_consent_accepted_at, format: :short), default: "LGPD AI consent recorded on %{time}") %>
+      </p>
+    <% else %>
+      <div></div>
+    <% end %>
     <%= render DS::Button.new(
       text: t(".disable_ai"),
       href: user_path(Current.user),

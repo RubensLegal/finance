@@ -33,11 +33,11 @@ class Subscription < ApplicationRecord
   def name
     case interval
     when "month"
-      "Monthly Contribution"
+      I18n.t("models.subscription.names.month", default: "Monthly Contribution")
     when "year"
-      "Annual Contribution"
+      I18n.t("models.subscription.names.year", default: "Annual Contribution")
     else
-      "Open demo"
+      I18n.t("models.subscription.names.demo", default: "Open demo")
     end
   end
 

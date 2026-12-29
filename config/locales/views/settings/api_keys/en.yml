@@ -17,6 +17,7 @@ en:
         created_ago: "Created %{time} ago"
         last_used_ago: "Last used %{time} ago"
         never_used: "Never used"
+        expires_in: "Expires in %{time}"
         scope_read_only: "Read Only"
         scope_read_write: "Read/Write"
       index:
@@ -75,6 +76,10 @@ en:
         scope_read_only_description: "View your accounts, transactions, and balances"
         scope_read_write: "Read/Write"
         scope_read_write_description: "View your data and create new transactions"
+        expiration_label: "Expiration (Optional)"
+        expiration_never: "Never expires"
+        expiration_days: "%{count} days"
+        expiration_help: "Automatically invalidates this API key after the selected period."
         scope_details:
           read_accounts: "View account information, balances, and account-level data"
           read_transactions: "View transaction data, categories, and transaction details"

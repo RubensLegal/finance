@@ -22,6 +22,7 @@ pt-BR:
         created_ago: Criada há %{time}
         last_used_ago: Último uso há %{time}
         never_used: Nunca usada
+        expires_in: Expira em %{time}
         scope_read_only: Somente leitura
         scope_read_write: Leitura/Gravação
       index:
@@ -102,6 +103,10 @@ pt-BR:
         scope_read_only_description: Ver suas contas, transações e saldos
         scope_read_write: Leitura/Gravação
         scope_read_write_description: Ver seus dados e criar novas transações
+        expiration_label: Expiração (Opcional)
+        expiration_never: Nunca expira
+        expiration_days: "%{count} dias"
+        expiration_help: Invalida automaticamente esta chave de API após o prazo selecionado.
         scope_details:
           read_accounts: "Ver informações da conta, saldos e dados a nível de conta"
           read_transactions: "Ver dados de transação, categorias e detalhes de transação"

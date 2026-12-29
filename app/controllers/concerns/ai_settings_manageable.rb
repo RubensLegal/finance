@@ -37,7 +37,10 @@ module AiSettingsManageable
     embedding_access_token
     embedding_model
     embedding_dimensions
+    ai_monthly_token_limit
+    ai_monthly_cost_limit_usd
     mcp_enabled
+    mcp_read_only
     mcp_oauth_registration_enabled
     mcp_api_token
     mcp_user_email
@@ -253,6 +256,10 @@ module AiSettingsManageable
         Setting.mcp_enabled = submitted_params[:mcp_enabled] == "1"
       end
 
+      if submitted_params.key?(:mcp_read_only) && !Setting.env_present?("MCP_READ_ONLY")
+        Setting.mcp_read_only = submitted_params[:mcp_read_only] == "1"
+      end
+
       if submitted_params.key?(:mcp_oauth_registration_enabled) && !Setting.env_present?("MCP_OAUTH_REGISTRATION_ENABLED")
         Setting.mcp_oauth_registration_enabled = submitted_params[:mcp_oauth_registration_enabled] == "1"
       end
@@ -270,6 +277,32 @@ module AiSettingsManageable
         end
 
         Setting.mcp_user_email = email
+      end
+
+      if submitted_params.key?(:ai_monthly_token_limit) && !Setting.env_present?("AI_MONTHLY_TOKEN_LIMIT")
+        raw_tokens = submitted_params[:ai_monthly_token_limit].to_s.strip
+        if raw_tokens.blank?
+          Setting.ai_monthly_token_limit = nil
+        else
+          parsed_tokens = Integer(raw_tokens, 10, exception: false)
+          if parsed_tokens.nil? || parsed_tokens < 1_000
+            raise Setting::ValidationError, t("settings.hostings.update.invalid_llm_budget", field: t("admin.ai_settings.mcp_api_settings.quotas.token_limit_label"), minimum: 1_000)
+          end
+          Setting.ai_monthly_token_limit = parsed_tokens
+        end
+      end
+
+      if submitted_params.key?(:ai_monthly_cost_limit_usd) && !Setting.env_present?("AI_MONTHLY_COST_LIMIT_USD")
+        raw_cost = submitted_params[:ai_monthly_cost_limit_usd].to_s.strip
+        if raw_cost.blank?
+          Setting.ai_monthly_cost_limit_usd = nil
+        else
+          parsed_cost = BigDecimal(raw_cost) rescue nil
+          if parsed_cost.nil? || parsed_cost <= 0
+            raise Setting::ValidationError, t("admin.ai_settings.update.invalid_monthly_cost_limit")
+          end
+          Setting.ai_monthly_cost_limit_usd = format("%.2f", parsed_cost)
+        end
       end
     end
 

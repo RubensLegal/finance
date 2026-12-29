@@ -1,0 +1,8 @@
+---
+en:
+  models:
+    subscription:
+      names:
+        month: Monthly Contribution
+        year: Annual Contribution
+        demo: Open demo

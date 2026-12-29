@@ -60,6 +60,35 @@ module Assistant
     Function::SuggestSecurityClassification
   ].freeze
 
+  # Pure read-only tools safe to expose when MCP read-only mode is active.
+  READ_ONLY_FUNCTION_CLASSES = [
+    Function::GetTransactions,
+    Function::GetRecurringTransactions,
+    Function::GetUncategorizedTransactions,
+    Function::GetAccounts,
+    Function::GetHoldings,
+    Function::GetBalanceSheet,
+    Function::GetIncomeStatement,
+    Function::GetBudget,
+    Function::SearchFamilyFiles,
+    Function::GetTags,
+    Function::GetCategories,
+    Function::GetMerchants,
+    Function::GetRules,
+    Function::GetRuleOptions,
+    Function::GetTransferMatchCandidates,
+    Function::ListAccountStatements,
+    Function::GetAccountStatement,
+    Function::GetStatementCoverage,
+    Function::GetDocumentText,
+    Function::GetValuations,
+    Function::GetInsights,
+    Function::GetBills,
+    Function::GetBillDetails,
+    Function::GetPaycheckPlan,
+    Function::GetBillAudit
+  ].freeze
+
   # These declare an AI feature but must stay visible so callers get the
   # function's own fallback or refusal instead of an unknown tool.
   ALWAYS_LISTED_FUNCTION_CLASSES = [
@@ -94,7 +123,7 @@ module Assistant
     # tools/list — a function class added here is immediately callable by an
     # external agent, so pass the user to keep preview tools out of the default
     # surface.
-    def function_classes(user = nil)
+    def function_classes(user = nil, read_only: false)
       classes = [
         Function::GetTransactions,
         Function::GetRecurringTransactions,
@@ -137,6 +166,7 @@ module Assistant
 
       classes += PREVIEW_FUNCTION_CLASSES if user&.preview_features_enabled?
       classes -= FAMILY_CONFIG_FUNCTION_CLASSES if user&.guest?
+      classes &= READ_ONLY_FUNCTION_CLASSES if read_only
       classes.select { |fn_class| ALWAYS_LISTED_FUNCTION_CLASSES.include?(fn_class) || ai_feature_available?(fn_class, user) }
     end
 

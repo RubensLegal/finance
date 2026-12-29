@@ -31,6 +31,8 @@ class Import::UploadsController < ApplicationController
       update_sure_import_upload
     elsif @import.is_a?(MonarchImport)
       update_monarch_import_upload
+    elsif @import.is_a?(TransactionImport) && OfxParser.valid?(csv_str)
+      handle_ofx_upload
     elsif csv_valid?(csv_str)
       @import.account = import_account_id.present? ? accessible_accounts.find(import_account_id) : nil
       @import.assign_attributes(raw_file_str: csv_str, col_sep: upload_params[:col_sep])
@@ -130,13 +132,42 @@ class Import::UploadsController < ApplicationController
       redirect_to import_qif_category_selection_path(@import), notice: t(".qif_uploaded")
     end
 
+    def handle_ofx_upload
+      target_account = import_account_id.present? ? accessible_accounts.find(import_account_id) : @import.account
+      converted_csv = OfxParser.to_csv(csv_str, fallback_currency: target_account&.currency || Current.family.currency)
+
+      unless csv_valid?(converted_csv, col_sep: ",")
+        flash.now[:alert] = t("import.uploads.show.ofx_invalid", default: "Must be a valid OFX/QFX file with at least one transaction")
+        render :show, status: :unprocessable_entity and return
+      end
+
+      @import.account = target_account
+      @import.assign_attributes(
+        raw_file_str: converted_csv,
+        col_sep: ",",
+        date_format: "%Y-%m-%d",
+        number_format: "1,234.56",
+        amount_type_strategy: "signed_amount",
+        signage_convention: "inflows_positive",
+        rows_to_skip: 0,
+        date_col_label: "date",
+        amount_col_label: "amount",
+        name_col_label: "name",
+        currency_col_label: "currency",
+        notes_col_label: "notes"
+      )
+      @import.save!(validate: false)
+
+      redirect_to import_configuration_path(@import, template_hint: true), notice: t("imports.create.csv_uploaded")
+    end
+
     def csv_str
       @csv_str ||= upload_params[:import_file]&.read || upload_params[:raw_file_str]
     end
 
-    def csv_valid?(str)
+    def csv_valid?(str, col_sep: upload_params[:col_sep])
       begin
-        csv = Import.parse_csv_str(str, col_sep: upload_params[:col_sep])
+        csv = Import.parse_csv_str(str, col_sep: col_sep)
         return false if csv.headers.empty?
         return false if csv.count == 0
         true

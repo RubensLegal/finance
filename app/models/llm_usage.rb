@@ -21,6 +21,23 @@ class LlmUsage < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
   scope :for_date_range, ->(start_date, end_date) { where(created_at: start_date..end_date) }
 
+  def self.monthly_quota_exceeded?(family)
+    return false if family.nil?
+
+    token_limit = Setting.effective_ai_monthly_token_limit
+    cost_limit = Setting.effective_ai_monthly_cost_limit_usd
+    return false if token_limit.nil? && cost_limit.nil?
+
+    range = Time.current.beginning_of_month..Time.current.end_of_month
+    tokens, cost = where(family_id: family.id, created_at: range).pick(
+      Arel.sql("COALESCE(SUM(total_tokens), 0)"),
+      Arel.sql("COALESCE(SUM(estimated_cost), 0)")
+    )
+
+    (token_limit.present? && tokens.to_i >= token_limit) ||
+      (cost_limit.present? && cost.to_d >= cost_limit)
+  end
+
   # Standard USD pricing per 1M tokens by provider and model, refreshed by
   # bin/update_llm_pricing. Sources and estimation limits: docs/hosting/ai.md#cost-considerations
   pricing_config = YAML.load_file(Rails.root.join("config/llm_pricing.yml"), permitted_classes: [ Date ], aliases: true)

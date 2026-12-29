@@ -1,0 +1,9 @@
+---
+pt-BR:
+  pwa:
+    manifest:
+      description: "O %{product_name} é seu assistente de finanças pessoais e familiares."
+      shortcuts:
+        transactions: Transações
+        imports: Importar Extrato / OFX
+        reports: Relatórios

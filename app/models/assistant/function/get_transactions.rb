@@ -198,7 +198,7 @@ class Assistant::Function::GetTransactions < Assistant::Function
       end
     end
 
-    accessible_account_ids = user.accessible_accounts.visible.pluck(:id)
+    accessible_account_ids = user.accessible_accounts.visible.included_in_ai.pluck(:id)
 
     search = Transaction::Search.new(
       family,

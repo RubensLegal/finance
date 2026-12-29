@@ -11,13 +11,13 @@ class FamilyDataExportJob < ApplicationJob
     family_export.update!(status: :processing)
 
     exporter = Family::DataExporter.new(family_export.family, user: family_export.user)
-    zip_file = exporter.generate_export
-
-    family_export.export_file.attach(
-      io: zip_file,
-      filename: family_export.filename,
-      content_type: "application/zip"
-    )
+    exporter.generate_export do |zip_file|
+      family_export.export_file.attach(
+        io: zip_file,
+        filename: family_export.filename,
+        content_type: "application/zip"
+      )
+    end
 
     family_export.update!(status: :completed)
   rescue => e

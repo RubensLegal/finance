@@ -138,12 +138,23 @@ class InvestmentTest < ActiveSupport::TestCase
   end
 
   test "all subtypes have valid region values" do
-    valid_regions = [ "us", "uk", "ca", "au", "eu", "in", nil ]
+    valid_regions = [ "us", "uk", "ca", "au", "eu", "in", "br", nil ]
 
     Investment::SUBTYPES.each do |key, metadata|
       assert_includes valid_regions, metadata[:region],
         "Subtype #{key} has invalid region: #{metadata[:region]}"
     end
+  end
+
+  test "Brazil subtypes map to expected tax treatments and prioritize BRL users" do
+    assert_equal :tax_deferred, Investment.new(subtype: "pgbl").tax_treatment
+    assert_equal :tax_advantaged, Investment.new(subtype: "vgbl").tax_treatment
+    assert_equal :tax_exempt, Investment.new(subtype: "lci_lca").tax_treatment
+    assert_equal :taxable, Investment.new(subtype: "tesouro_direto").tax_treatment
+
+    grouped = Investment.subtypes_grouped_for_select(currency: "BRL")
+    assert_equal I18n.t("accounts.subtype_regions.br"), grouped.first[0]
+    assert_includes grouped.first[1].map(&:last), "pgbl"
   end
 
   # India account types

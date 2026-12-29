@@ -1,0 +1,180 @@
+<% content_for :page_header do %>
+  <div class="space-y-4 mb-6">
+    <header class="flex flex-wrap justify-between items-center gap-4">
+      <div class="space-y-1">
+        <h1 class="text-xl lg:text-3xl font-medium text-primary"><%= t("reports.irpf.title") %></h1>
+        <p class="text-sm text-secondary"><%= t("reports.irpf.subtitle") %></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <%= form_with url: irpf_reports_path, method: :get, class: "inline-flex items-center gap-2", data: { controller: "auto-submit-form" } do |f| %>
+          <%= f.label :year, t("reports.irpf.calendar_year"), class: "text-sm text-secondary" %>
+          <%= f.select :year,
+                options_for_select(@available_years, @irpf_report.year),
+                {},
+                class: "rounded-lg border border-secondary bg-container px-3 py-1.5 text-sm text-primary",
+                data: { "auto-submit-form-target": "auto" } %>
+        <% end %>
+
+        <%= render DS::Link.new(
+              text: t("reports.irpf.export_csv"),
+              href: irpf_reports_path(year: @irpf_report.year, format: :csv),
+              variant: "primary",
+              size: "sm",
+              icon: "download",
+              data: { turbo: false }
+            ) %>
+
+        <%= render DS::Link.new(
+              text: t("reports.irpf.back_to_reports"),
+              href: reports_path,
+              variant: "outline",
+              size: "sm",
+              icon: "chevron-left"
+            ) %>
+      </div>
+    </header>
+  </div>
+<% end %>
+
+<div class="space-y-6 pb-12">
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-medium text-primary"><%= t("reports.irpf.bcb_section.title") %></h2>
+        <p class="text-xs text-secondary"><%= t("reports.irpf.bcb_section.subtitle") %></p>
+      </div>
+      <%= render DS::Link.new(
+            text: t("reports.irpf.bcb_section.refresh"),
+            href: irpf_reports_path(year: @irpf_report.year, refresh_bcb: "1"),
+            variant: "outline",
+            size: "sm",
+            icon: "refresh-cw"
+          ) %>
+    </div>
+
+    <% if @bcb_indicators.any? %>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <% @bcb_indicators.each do |ind| %>
+          <div class="bg-surface-inset rounded-lg p-3 space-y-1">
+            <span class="text-xs text-secondary uppercase font-medium"><%= t("reports.irpf.bcb_section.series.#{ind.key}") %></span>
+            <p class="text-lg font-semibold text-primary font-mono">
+              <%= number_with_precision(ind.value, precision: 2) %> <span class="text-xs font-normal text-secondary"><%= ind.unit %></span>
+            </p>
+            <% if ind.reference_date %>
+              <p class="text-xs text-secondary"><%= l(ind.reference_date, format: :short_with_year) %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t("reports.irpf.bcb_section.empty") %></p>
+    <% end %>
+  <% end %>
+
+  <% totals = @irpf_report.annual_totals %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <% [
+         { key: :income_total, value: totals.income_total },
+         { key: :dividends_total, value: totals.dividends_total },
+         { key: :pgbl_contributions_total, value: totals.pgbl_contributions_total },
+         { key: :expenses_total, value: totals.expenses_total }
+       ].each do |card| %>
+      <%= render DS::Card.new(class: "gap-1.5") do %>
+        <span class="text-xs text-secondary font-medium uppercase"><%= t("reports.irpf.summary_cards.#{card[:key]}") %></span>
+        <p class="text-xl font-semibold text-primary font-mono">
+          <%= format_money(Money.new(card[:value], totals.currency)) %>
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t("reports.irpf.accounts_table.title", year: @irpf_report.year) %></h2>
+      <p class="text-xs text-secondary"><%= t("reports.irpf.accounts_table.description") %></p>
+    </div>
+
+    <% if @irpf_report.account_positions.any? %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-secondary uppercase border-b border-secondary">
+            <tr>
+              <th scope="col" class="py-2 pr-4"><%= t("reports.irpf.accounts_table.account") %></th>
+              <th scope="col" class="py-2 px-3"><%= t("reports.irpf.accounts_table.institution") %></th>
+              <th scope="col" class="py-2 px-3"><%= t("reports.irpf.accounts_table.subtype") %></th>
+              <th scope="col" class="py-2 px-3"><%= t("reports.irpf.accounts_table.tax_treatment") %></th>
+              <th scope="col" class="py-2 px-3 text-right"><%= t("reports.irpf.accounts_table.prev_balance", date: "31/12/#{@irpf_report.year - 1}") %></th>
+              <th scope="col" class="py-2 pl-3 text-right"><%= t("reports.irpf.accounts_table.end_balance", date: "31/12/#{@irpf_report.year}") %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-secondary">
+            <% @irpf_report.account_positions.each do |pos| %>
+              <tr>
+                <td class="py-2.5 pr-4 font-medium text-primary"><%= pos.name %></td>
+                <td class="py-2.5 px-3 text-secondary"><%= pos.institution %></td>
+                <td class="py-2.5 px-3 text-secondary"><%= pos.subtype_label %></td>
+                <td class="py-2.5 px-3">
+                  <%= render DS::Pill.new(
+                        label: t("accounts.tax_treatments.#{pos.tax_treatment}"),
+                        tone: pos.tax_treatment == :tax_exempt ? :success : (pos.tax_treatment == :taxable ? :neutral : :info),
+                        marker: false
+                      ) %>
+                </td>
+                <td class="py-2.5 px-3 text-right font-mono text-primary"><%= format_money(Money.new(pos.balance_prev_year, pos.currency)) %></td>
+                <td class="py-2.5 pl-3 text-right font-mono text-primary"><%= format_money(Money.new(pos.balance_end_year, pos.currency)) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t("reports.irpf.accounts_table.empty") %></p>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="space-y-1">
+      <h2 class="text-base font-medium text-primary"><%= t("reports.irpf.holdings_table.title") %></h2>
+      <p class="text-xs text-secondary"><%= t("reports.irpf.holdings_table.description") %></p>
+    </div>
+
+    <% if @irpf_report.holding_positions.any? %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-secondary uppercase border-b border-secondary">
+            <tr>
+              <th scope="col" class="py-2 pr-4"><%= t("reports.irpf.holdings_table.ticker") %></th>
+              <th scope="col" class="py-2 px-3"><%= t("reports.irpf.holdings_table.account") %></th>
+              <th scope="col" class="py-2 px-3 text-right"><%= t("reports.irpf.holdings_table.qty") %></th>
+              <th scope="col" class="py-2 px-3 text-right"><%= t("reports.irpf.holdings_table.avg_cost") %></th>
+              <th scope="col" class="py-2 px-3 text-right"><%= t("reports.irpf.holdings_table.total_cost") %></th>
+              <th scope="col" class="py-2 pl-3 text-right"><%= t("reports.irpf.holdings_table.market_value") %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-secondary">
+            <% @irpf_report.holding_positions.each do |hold| %>
+              <tr>
+                <td class="py-2.5 pr-4">
+                  <span class="font-mono font-medium text-primary"><%= hold.ticker %></span>
+                  <span class="block text-xs text-secondary"><%= hold.security_name %></span>
+                </td>
+                <td class="py-2.5 px-3 text-secondary"><%= hold.account_name %></td>
+                <td class="py-2.5 px-3 text-right font-mono text-primary"><%= number_with_precision(hold.qty, strip_insignificant_zeros: true, precision: 6) %></td>
+                <td class="py-2.5 px-3 text-right font-mono text-secondary"><%= format_money(Money.new(hold.avg_cost, hold.currency)) %></td>
+                <td class="py-2.5 px-3 text-right font-mono font-medium text-primary"><%= format_money(Money.new(hold.total_cost, hold.currency)) %></td>
+                <td class="py-2.5 pl-3 text-right font-mono text-secondary"><%= format_money(Money.new(hold.market_value, hold.currency)) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t("reports.irpf.holdings_table.empty") %></p>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Note.new(title: t("reports.irpf.disclaimer_title")) do %>
+    <p><%= t("reports.irpf.disclaimer_body") %></p>
+  <% end %>
+</div>

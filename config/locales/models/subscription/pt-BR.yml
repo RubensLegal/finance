@@ -1,0 +1,8 @@
+---
+pt-BR:
+  models:
+    subscription:
+      names:
+        month: Contribuição Mensal
+        year: Contribuição Anual
+        demo: Demonstração aberta

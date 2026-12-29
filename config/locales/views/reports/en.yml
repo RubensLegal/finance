@@ -323,3 +323,47 @@ en:
         account: Account
         amount: Amount
         one_time: One-time
+    irpf:
+      nav_button: Tax & IRPF Summary
+      title: Annual Tax & IRPF Assistant Summary
+      subtitle: Year-end balances (Dec 31), historical acquisition costs, income/dividend totals, and Banco Central (BCB) reference rates.
+      calendar_year: Calendar year
+      export_csv: Export CSV
+      back_to_reports: Back to Reports
+      bcb_section:
+        title: Banco Central do Brasil (BCB SGS) Reference Indicators
+        subtitle: Official public reference series from api.bcb.gov.br (cached for 6 hours).
+        refresh: Load / Refresh BCB Rates
+        empty: Click "Load / Refresh BCB Rates" to fetch live Selic, CDI, IPCA, and PTAX indicators from Banco Central do Brasil.
+        series:
+          selic_meta: Selic Target
+          cdi_annual: CDI Annualized
+          ipca_monthly: Monthly IPCA
+          ptax_usd: USD / BRL PTAX
+      summary_cards:
+        income_total: Annual Inflows
+        dividends_total: Dividends & Interest
+        pgbl_contributions_total: PGBL Contributions
+        expenses_total: Annual Outflows
+      accounts_table:
+        title: "Assets & Liabilities Position (%{year})"
+        description: Year-end account balances for Dec 31 of the previous and selected calendar years.
+        account: Account
+        institution: Institution
+        subtype: Type / Subtype
+        tax_treatment: Tax Treatment
+        prev_balance: "Balance %{date}"
+        end_balance: "Balance %{date}"
+        empty: No accessible accounts found for this report.
+      holdings_table:
+        title: Custody & Acquisition Cost Basis
+        description: Total historical cost basis (not market value) is used for Brazilian IRPF Bens e Direitos declarations.
+        ticker: Asset
+        account: Account
+        qty: Quantity
+        avg_cost: Avg Unit Cost
+        total_cost: Total Cost Basis
+        market_value: Current Value
+        empty: No active investment or crypto holdings found.
+      disclaimer_title: Informational tax helper
+      disclaimer_body: Verify official annual income statements (Informes de Rendimentos) issued by your financial institutions and consult a qualified accountant before filing your tax return.

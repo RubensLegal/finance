@@ -2,8 +2,8 @@ class Provider::Github
   attr_reader :name, :owner, :branch, :client
 
   def initialize
-    @name = "sure"
-    @owner = "we-promise"
+    @name = ENV.fetch("GITHUB_REPO_NAME", "finance")
+    @owner = ENV.fetch("GITHUB_REPO_OWNER", "RubensLegal")
     @branch = "main"
     @client = Octokit::Client.new(
       connection_options: {

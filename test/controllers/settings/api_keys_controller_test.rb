@@ -345,4 +345,19 @@ class Settings::ApiKeysControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to settings_api_keys_path
     assert_equal I18n.t("shared.require_non_guest"), flash[:alert]
   end
+
+  test "create supports optional expiration window in days" do
+    freeze_time do
+      post settings_api_keys_path, params: {
+        api_key: {
+          name: "90 Day Key",
+          scopes: "read",
+          expires_in_days: "90"
+        }
+      }
+
+      created = @user.api_keys.active.visible.find_by!(name: "90 Day Key")
+      assert_in_delta 90.days.from_now.to_i, created.expires_at.to_i, 2
+    end
+  end
 end

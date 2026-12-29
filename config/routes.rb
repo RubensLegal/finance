@@ -414,7 +414,10 @@ Rails.application.routes.draw do
   end
 
   namespace :settings do
-    resource :profile, only: [ :show, :destroy ]
+    resource :profile, only: [ :show, :destroy ] do
+      post :export_personal_data
+      patch :promote_admin
+    end
     resource :preferences, only: %i[show update]
     resource :budget_shares, only: :update
     resource :appearance, only: %i[show update]
@@ -435,7 +438,7 @@ Rails.application.routes.draw do
     end
     resources :sso_identities, only: :destroy
     resources :api_keys, only: [ :index, :show, :new, :create, :destroy ]
-    resource :mcp, controller: "mcp", only: :show do
+    resource :mcp, controller: "mcp", only: %i[show update] do
       delete "tokens/:token_id", to: "mcp#revoke", as: :revoke_token
     end
     resource :ai_prompts, only: %i[show update]
@@ -497,6 +500,7 @@ Rails.application.routes.draw do
     get :google_sheets_instructions, on: :collection
     get :print, on: :collection
     get :picker, on: :collection
+    get :irpf, on: :collection
   end
 
   # Hub page fronting budgets + goals under a single "Plan" nav entry.

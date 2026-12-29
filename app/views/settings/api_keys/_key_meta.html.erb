@@ -6,4 +6,7 @@
   <% else %>
     • <%= t("settings.api_keys.shared.never_used") %>
   <% end %>
+  <% if api_key.expires_at.present? %>
+    • <%= t("settings.api_keys.shared.expires_in", time: distance_of_time_in_words_to_now(api_key.expires_at)) %>
+  <% end %>
 </p>

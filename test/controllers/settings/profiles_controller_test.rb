@@ -13,6 +13,22 @@ class Settings::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "non-admin member can download LGPD personal data zip and admin can promote member" do
+    sign_in @member
+    post export_personal_data_settings_profile_path
+    assert_response :success
+    assert_equal "application/zip", response.media_type
+
+    patch promote_admin_settings_profile_path(user_id: @member.id)
+    assert_redirected_to settings_profile_path
+    assert_equal "member", @member.reload.role
+
+    sign_in @admin
+    patch promote_admin_settings_profile_path(user_id: @member.id)
+    assert_redirected_to settings_profile_path
+    assert_equal "admin", @member.reload.role
+  end
+
   test "self-hosted members see pending invitations without their tokens" do
     with_self_hosting do
       sign_in @member

@@ -23,4 +23,10 @@ class Settings::McpController < ApplicationController
     token&.revoke
     redirect_to settings_mcp_path, notice: t(".revoked")
   end
+
+  def update
+    read_only = ActiveModel::Type::Boolean.new.cast(params.dig(:user, :mcp_read_only)) == true
+    Current.user.update!(preferences: (Current.user.preferences || {}).merge("mcp_read_only" => read_only))
+    redirect_to settings_mcp_path, notice: t(".updated")
+  end
 end

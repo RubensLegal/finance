@@ -12,6 +12,9 @@ en:
         member: "%{feature} is unavailable: AI isn't set up for it on this instance."
       user_disabled:
         member: "%{feature} needs AI turned on. You can turn it on from the AI assistant."
+      monthly_quota_exceeded:
+        admin: "%{feature} paused: this household reached its monthly AI quota configured in Admin AI & API Settings."
+        member: "%{feature} is temporarily paused because your household reached its monthly AI usage limit."
     consent_rows:
       bill_setup: Bills
       categorize: Categories

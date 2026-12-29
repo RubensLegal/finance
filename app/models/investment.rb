@@ -88,6 +88,15 @@ class Investment < ApplicationRecord
     "gold_mf" => { short: "Gold MF", long: "Gold Mutual Fund", region: "in", tax_treatment: :taxable },
     "sgb" => { short: "SGB", long: "Sovereign Gold Bond", region: "in", tax_treatment: :tax_advantaged },
 
+    # === Brazil ===
+    "corretora_br" => { short: "B3 / Brokerage", long: "Brazilian Brokerage (B3)", region: "br", tax_treatment: :taxable },
+    "tesouro_direto" => { short: "Tesouro Direto", long: "Tesouro Direto (Government Bonds)", region: "br", tax_treatment: :taxable },
+    "cdb_rdb" => { short: "CDB / RDB", long: "CDB / RDB Fixed Income", region: "br", tax_treatment: :taxable },
+    "lci_lca" => { short: "LCI / LCA", long: "LCI / LCA / CRI / CRA (Tax-Exempt)", region: "br", tax_treatment: :tax_exempt },
+    "fii" => { short: "FII / Fiagro", long: "Real Estate & Agro Funds (FII / Fiagro)", region: "br", tax_treatment: :tax_advantaged },
+    "pgbl" => { short: "PGBL", long: "PGBL Private Pension (Tax-Deferred)", region: "br", tax_treatment: :tax_deferred },
+    "vgbl" => { short: "VGBL", long: "VGBL Private Pension", region: "br", tax_treatment: :tax_advantaged },
+
     # === Generic (available everywhere) ===
     "pension" => { short: "Pension", long: "Pension", region: nil, tax_treatment: :tax_deferred },
     "retirement" => { short: "Retirement", long: "Retirement Account", region: nil, tax_treatment: :tax_deferred },
@@ -127,7 +136,8 @@ class Investment < ApplicationRecord
       "AUD" => "au",
       "EUR" => "eu",
       "CHF" => "eu",
-      "INR" => "in"
+      "INR" => "in",
+      "BRL" => "br"
     }.freeze
 
     # Returns subtypes grouped by region for use with grouped_options_for_select
@@ -137,7 +147,7 @@ class Investment < ApplicationRecord
       grouped = SUBTYPES.group_by { |_, v| v[:region] }
 
       # Build region order: user's region first (if known), then Generic, then others
-      other_regions = %w[us uk ca au eu in] - [ user_region ].compact
+      other_regions = %w[us uk ca au eu in br] - [ user_region ].compact
       region_order = if user_region
         [ user_region, nil, *other_regions ].uniq
       else

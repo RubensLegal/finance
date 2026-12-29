@@ -75,10 +75,21 @@ pt-BR:
           description: "Chaves globais da instância que controlam se agentes externos e clientes de API podem se conectar ao %{product_name}."
           mcp_enabled_label: Ativar servidor MCP (/mcp)
           mcp_enabled_help: Permite que Claude, ChatGPT, Google Antigravity, Cursor e agentes MCP personalizados se conectem via OAuth ou token.
+          mcp_read_only_label: Forçar modo MCP somente leitura globalmente
+          mcp_read_only_help: Restringe todos os clientes MCP apenas às ferramentas de leitura/consulta, bloqueando criações e exclusões para todos os usuários.
           oauth_reg_label: Permitir Registro Dinâmico OAuth (/register)
           oauth_reg_help: Necessário para conexão OAuth em um clique no Claude.ai, Conectores do ChatGPT e mcp-remote. Desative para aceitar apenas apps pré-registrados.
           api_enabled_label: Ativar REST API v1 (/api/v1/*)
           api_enabled_help: Permite acesso programático autenticado via cabeçalho X-Api-Key por usuário em contas, transações, sincronização e exportações.
+        quotas:
+          title: Cotas Mensais de Uso de IA no SaaS (Por Família)
+          description: Tetos mensais opcionais de tokens e custo estimado (USD) por família para evitar gastos inesperados de LLM em ambientes SaaS multi-tenant. Deixe em branco para ilimitado.
+          token_limit_label: Limite Mensal de Tokens por Família (Opcional)
+          token_limit_help: "Pausa novas chamadas de IA da família ao atingir este total mensal de tokens (mín.: 1000)."
+          cost_limit_label: Limite Mensal de Custo Estimado em USD (Opcional)
+          cost_limit_help: Pausa novas chamadas de IA da família quando o custo estimado mensal atingir este valor em USD.
+          unlimited_placeholder: Ilimitado
+          save: Salvar Cotas Mensais de IA
         static_mcp:
           title: Token MCP Estático (Opcional para Automação / Uso Único)
           description: "Para scripts headless ou clientes MCP sem suporte a OAuth. Deixe em branco em SaaS multiusuário para exigir OAuth individual no %{product_name}."
@@ -205,3 +216,4 @@ pt-BR:
         https_required_in_managed_mode: URLs personalizadas de IA e agentes precisam usar HTTPS no modo gerenciado.
         disallowed_endpoint_address: A URL do endpoint aponta para um endereço de rede interno ou de metadados não permitido.
         invalid_mcp_user_email: O e-mail mapeado do MCP deve ser um endereço de e-mail válido.
+        invalid_monthly_cost_limit: O limite mensal de custo deve ser um valor positivo em USD.

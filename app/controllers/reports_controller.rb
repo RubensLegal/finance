@@ -58,6 +58,29 @@ class ReportsController < ApplicationController
     render layout: "print"
   end
 
+  def irpf
+    default_year = Date.current.month <= 5 ? Date.current.year - 1 : Date.current.year
+    selected_year = params[:year].present? ? params[:year].to_i : default_year
+    @irpf_report = Family::IrpfReport.new(Current.family, user: Current.user, year: selected_year)
+    @available_years = ((Date.current.year - 5)..Date.current.year).to_a.reverse
+    @bcb_indicators = Provider::BcbSgs.summary(fetch_live: params[:refresh_bcb] == "1")
+    @breadcrumbs = [
+      [ t("breadcrumbs.home"), root_path ],
+      [ t("breadcrumbs.reports"), reports_path ],
+      [ t("reports.irpf.title"), nil ]
+    ]
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data @irpf_report.to_csv,
+          filename: "finance_irpf_#{@irpf_report.year}.csv",
+          type: "text/csv",
+          disposition: "attachment"
+      end
+    end
+  end
+
   # Builds and caches the report body for `user` outside a request, so a
   # background job can have it ready before anyone opens Reports. `query` is
   # what the page's URL would carry (period_type, start_date, end_date,

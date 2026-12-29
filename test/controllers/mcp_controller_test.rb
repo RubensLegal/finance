@@ -1286,6 +1286,27 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     Setting.clear_cache
   end
 
+  test "read-only MCP mode exposes only read tools and rejects write tool calls" do
+    @user.update!(preferences: (@user.preferences || {}).merge("mcp_read_only" => true))
+
+    with_mcp_env do
+      post "/mcp", params: jsonrpc_request("tools/list").to_json, headers: mcp_headers(@token)
+      assert_response :ok
+      tool_names = JSON.parse(response.body).dig("result", "tools").map { |t| t["name"] }
+      assert_includes tool_names, "get_accounts"
+      assert_includes tool_names, "get_transactions"
+      assert_not_includes tool_names, "create_transaction"
+      assert_not_includes tool_names, "delete_transaction"
+
+      assert_no_difference "Tag.count" do
+        post "/mcp", params: jsonrpc_request("tools/call", { name: "create_tag", arguments: { name: "BlockedWrite" } }, id: 77).to_json,
+             headers: mcp_headers(@token)
+      end
+      assert_response :ok
+      assert_equal(-32602, JSON.parse(response.body).dig("error", "code"))
+    end
+  end
+
   private
 
     def issue_mobile_token(user)

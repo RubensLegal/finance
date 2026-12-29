@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Settings::ApiKeysController < ApplicationController
+  EXPIRATION_OPTIONS_DAYS = [ 30, 90, 365 ].freeze
+
   layout "settings"
 
   before_action :set_api_key, only: [ :show, :destroy ]
@@ -38,6 +40,7 @@ class Settings::ApiKeysController < ApplicationController
 
     @plain_key = ApiKey.generate_secure_key
     @api_key = Current.user.api_keys.build(api_key_params)
+    @api_key.expires_at = resolved_expiration_time
     @api_key.key = @plain_key
 
     # audit_log_failed distinguishes "the key itself is invalid" (@api_key
@@ -103,5 +106,13 @@ class Settings::ApiKeysController < ApplicationController
         permitted_params[:scopes] = [ permitted_params[:scopes] ]
       end
       permitted_params
+    end
+
+    def resolved_expiration_time
+      raw_days = params.dig(:api_key, :expires_in_days).to_s.strip
+      return nil if raw_days.blank?
+
+      days = Integer(raw_days, 10, exception: false)
+      days.days.from_now if days && EXPIRATION_OPTIONS_DAYS.include?(days)
     end
 end

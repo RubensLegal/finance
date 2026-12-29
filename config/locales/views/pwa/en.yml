@@ -1,0 +1,9 @@
+---
+en:
+  pwa:
+    manifest:
+      description: "%{product_name} is your personal and household finance assistant."
+      shortcuts:
+        transactions: Transactions
+        imports: Import Statement / OFX
+        reports: Reports

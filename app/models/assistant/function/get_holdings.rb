@@ -181,7 +181,7 @@ class Assistant::Function::GetHoldings < Assistant::Function
     end
 
     def investment_accounts
-      user.accessible_accounts.visible.where(accountable_type: SUPPORTED_ACCOUNT_TYPES)
+      user.accessible_accounts.visible.included_in_ai.where(accountable_type: SUPPORTED_ACCOUNT_TYPES)
     end
 
     def investment_account_names
