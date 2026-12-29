@@ -5,7 +5,8 @@ class RulesController < ApplicationController
   before_action :set_rule, only: [  :edit, :update, :destroy, :apply, :confirm ]
 
   def index
-    @rules = Current.family.rules.includes(:actions, conditions: :sub_conditions).ordered.to_a
+    visible_rules = Current.family.rules.visible_to(Current.user)
+    @rules = visible_rules.includes(:actions, conditions: :sub_conditions).ordered.to_a
     Rule.share_option_lists(@rules)
     @layout = Rule::Layout.new(Current.family, rules: @rules)
     @list_filter = Rule::ListFilter.new(@rules)
@@ -14,6 +15,7 @@ class RulesController < ApplicationController
     recent_runs_scope = RuleRun
                           .joins(:rule)
                           .where(rules: { family_id: Current.family.id })
+                          .where(rule_id: visible_rules.select(:id))
                           .recent
                           .includes(:rule)
 
@@ -122,17 +124,17 @@ class RulesController < ApplicationController
     head :unprocessable_entity
   end
 
-  # Groups go too: without their rules they would be empty folders.
+  # Groups go too when no rules remain inside them.
   def destroy_all
     Rule.transaction do
-      Current.family.rules.destroy_all
-      Current.family.rule_groups.destroy_all
+      Current.family.rules.visible_to(Current.user).destroy_all
+      Current.family.rule_groups.where.missing(:rules).destroy_all
     end
     redirect_to rules_path, notice: t(".success")
   end
 
   def confirm_all
-    @rules = Current.family.rules
+    @rules = Current.family.rules.visible_to(Current.user)
     @total_affected_count = Rule.total_affected_resource_count(@rules)
     rule_ids = @rules.ids
     @unavailable_ai = unavailable_ai_actions(rule_ids)
@@ -266,7 +268,7 @@ class RulesController < ApplicationController
     end
 
     def set_rule
-      @rule = Current.family.rules.find(params[:id])
+      @rule = Current.family.rules.visible_to(Current.user).find(params[:id])
     end
 
     def rule_params

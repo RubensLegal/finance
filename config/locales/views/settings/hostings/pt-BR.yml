@@ -281,7 +281,7 @@ pt-BR:
         access_token_help: "Token separado opcional para o serviço de embeddings (ex.: uma chave Gemini ou OpenAI ao usar Grok ou Claude no chat)."
         model_label: Modelo de Embedding (Opcional)
         dimensions_label: Dimensões do Embedding (Opcional)
-        model_help: "Deve coincidir com a coluna vector da tabela vector_store_chunks no PostgreSQL (padrão: 1024 para mxbai-embed-large, ou 1024/1536 via MRL para gemini-embedding-001 e text-embedding-3-small)."
+        model_help: "Deve coincidir com a dimensão nativa do modelo e com a coluna vector da tabela vector_store_chunks no PostgreSQL (1024 para mxbai-embed-large, 1536 para text-embedding-3-small, 3072 para gemini-embedding-001)."
         save: Salvar configurações do Vector Store
       yahoo_finance_settings:
         title: Yahoo Finance

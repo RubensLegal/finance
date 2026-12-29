@@ -22,6 +22,7 @@ module Admin
                     notice: t("settings.hostings.update.success")
       end
     rescue Setting::ValidationError => error
+      Setting.clear_cache
       assign_preserved_ai_inputs(ai_settings_params)
       flash.now[:alert] = error.message
       load_page_state

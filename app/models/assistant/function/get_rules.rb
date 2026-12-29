@@ -76,7 +76,7 @@ class Assistant::Function::GetRules < Assistant::Function
       return { success: true, rule: serialize_rule(rule, include_last_run: true).merge(match_count: rule.affected_resource_count) }
     end
 
-    rules = family.rules
+    rules = family.rules.visible_to(user)
     rules = rules.where(active: ActiveModel::Type::Boolean.new.cast(params["active"])) unless params["active"].nil?
     rules = matching_search(rules, params["search"]) if params["search"].present?
 

@@ -29,8 +29,9 @@ class RuleGroup < ApplicationRecord
   # its own callbacks (switching a rule on takes its email baseline). Returns
   # the rules left as they were: invalid ones, and those kept off because that
   # baseline timed out.
-  def switch_rules(active)
-    rules.ordered.to_a.reject do |rule|
+  def switch_rules(active, user: nil)
+    scope = user ? rules.visible_to(user) : rules
+    scope.ordered.to_a.reject do |rule|
       rule.update(active: active) && !rule.notification_baseline_timed_out?
     end
   end

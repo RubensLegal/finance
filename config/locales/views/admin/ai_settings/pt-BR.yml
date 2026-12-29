@@ -118,7 +118,7 @@ pt-BR:
               - "Gere uma chave da API Gemini em https://aistudio.google.com/apikey (ou vincule o faturamento do Google Cloud para cotas maiores)."
               - "Clique em 'Carregar Google Gemini' abaixo (ou selecione OpenAI na aba Provedores) para preencher URL Base https://generativelanguage.googleapis.com/v1beta/openai e Modelo gemini-2.5-flash."
               - "Defina Janela de contexto para 100000+ e mantenha o Envio nativo de PDF ativado."
-              - "Em Busca em Documentos e Embeddings, selecione PostgreSQL pgvector, URL Base https://generativelanguage.googleapis.com/v1beta/openai, Modelo gemini-embedding-001 e Dimensões compatíveis (ex.: 1024)."
+              - "Em Busca em Documentos e Embeddings, selecione PostgreSQL pgvector, URL Base https://generativelanguage.googleapis.com/v1beta/openai, Modelo gemini-embedding-001 e Dimensões 3072 (tamanho nativo retornado pelo modelo)."
               - "Cole sua chave Gemini em Token de Acesso, salve e valide em Verificação de Saúde da IA."
             tip: "Você pode deixar a Chave de API de Embeddings em branco ao usar Gemini para chat e embeddings — o %{product_name} reutiliza automaticamente seu Token de Acesso Gemini."
           antigravity:
@@ -199,5 +199,9 @@ pt-BR:
       update:
         invalid_range: "%{field} deve ser um número inteiro entre %{minimum} e %{maximum}."
         invalid_vector_store_provider: O provedor de Vector Store deve ser automático, openai, pgvector ou qdrant.
+        invalid_openai_uri_base: A URL Base da API deve ser uma URL http(s) válida.
         invalid_embedding_uri_base: A URL base de Embeddings deve ser uma URL http(s) válida.
+        invalid_external_assistant_url: A URL do assistente externo deve ser uma URL http(s) válida.
+        https_required_in_managed_mode: URLs personalizadas de IA e agentes precisam usar HTTPS no modo gerenciado.
+        disallowed_endpoint_address: A URL do endpoint aponta para um endereço de rede interno ou de metadados não permitido.
         invalid_mcp_user_email: O e-mail mapeado do MCP deve ser um endereço de e-mail válido.

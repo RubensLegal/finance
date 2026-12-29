@@ -278,7 +278,7 @@ en:
         access_token_help: Optional separate token for the embeddings service (e.g. a Gemini or OpenAI key when using Grok or Claude for chat).
         model_label: Embedding Model (Optional)
         dimensions_label: Embedding Dimensions (Optional)
-        model_help: "Match the vector column dimensions of your PostgreSQL vector_store_chunks table (default: 1024 for mxbai-embed-large, or 1024/1536 via MRL for gemini-embedding-001 and text-embedding-3-small)."
+        model_help: "Must match both the model's default output dimensions and your PostgreSQL vector_store_chunks column (1024 for mxbai-embed-large, 1536 for text-embedding-3-small, 3072 for gemini-embedding-001)."
         save: Save Vector Store settings
       yahoo_finance_settings:
         title: Yahoo Finance

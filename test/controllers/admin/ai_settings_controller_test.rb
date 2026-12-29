@@ -54,12 +54,15 @@ class Admin::AiSettingsControllerTest < ActionDispatch::IntegrationTest
       %w[providers mcp_api guides].each do |tab|
         get admin_ai_settings_url(tab: tab)
         assert_response :success, "Expected success for #{mode} tab=#{tab}"
+        assert_no_match(/%\{[^}]+\}/, response.body, "Uninterpolated i18n placeholder leaked on #{tab}")
       end
     end
 
     get admin_ai_settings_url(tab: "providers")
     assert_select "[data-id='providers'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 5
     assert_select "[data-id='providers'] button[data-action='ai-provider-preset#apply'][data-provider='anthropic']", count: 1
+    assert_select "[data-id='providers'] button[data-embedding-model='gemini-embedding-001'][data-embedding-dimensions='3072']", count: 1
+    assert_select "[data-id='providers'] button[data-provider='anthropic'][data-embedding-base-url]", count: 0
 
     get admin_ai_settings_url(tab: "guides")
     assert_select "[data-id='guides'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 5
@@ -72,6 +75,7 @@ class Admin::AiSettingsControllerTest < ActionDispatch::IntegrationTest
     @super_admin.update!(locale: "pt-BR")
     get admin_ai_settings_url(tab: "guides")
     assert_response :success
+    assert_no_match(/%\{[^}]+\}/, response.body)
     assert_includes response.body, "Hub de IA, MCP e API"
     assert_includes response.body, "Créditos Pré-Pagos do Google Antigravity"
   end
@@ -170,6 +174,30 @@ class Admin::AiSettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "input[name='setting[mcp_user_email]'][value='not-an-email']"
+  end
+
+  test "blocks SSRF metadata and private URLs in managed mode and rolls back partial writes on 422" do
+    sign_in @super_admin
+    Rails.configuration.stubs(:app_mode).returns("managed".inquiry)
+
+    [
+      "https://169.254.169.254/latest/meta-data",
+      "https://metadata.google.internal/v1",
+      "https://127.0.0.1:11434/v1",
+      "http://ollama:11434/v1"
+    ].each do |disallowed_url|
+      patch admin_ai_settings_url(tab: "providers"), params: {
+        setting: {
+          openai_access_token: "should-not-persist",
+          openai_uri_base: disallowed_url,
+          openai_model: "qwen3:8b"
+        }
+      }
+
+      assert_response :unprocessable_entity, "Expected #{disallowed_url} to be rejected"
+      Setting.clear_cache
+      assert_nil Setting.openai_access_token, "Partial write leaked when #{disallowed_url} failed validation"
+    end
   end
 
   test "disconnect_external_assistant clears external credentials and resets assistant_type" do

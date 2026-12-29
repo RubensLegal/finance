@@ -74,9 +74,22 @@ class Api::V1::BaseController < ApplicationController
     end
 
     def ensure_api_enabled!
-      return if Setting.api_enabled?
+      return if Setting.api_enabled? || mobile_device_oauth_request?
 
       render_json({ error: "api_disabled", message: "API access is disabled by the instance administrator" }, status: :forbidden)
+    end
+
+    def mobile_device_oauth_request?
+      return false if request.headers["X-Api-Key"].present?
+      return false unless request.headers["Authorization"].present?
+
+      token_string = request.authorization&.split(" ")&.last
+      return false if token_string.blank?
+
+      access_token = Doorkeeper::AccessToken.by_token(token_string)
+      return false unless access_token&.accessible?
+
+      MobileDevice.oauth_access_tokens.exists?(access_token.id)
     end
 
     # Authenticate using either OAuth or API key

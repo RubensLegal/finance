@@ -81,19 +81,20 @@ class Oauth::ClientMetadataValidatorTest < ActiveSupport::TestCase
     assert_not Oauth::ClientMetadataValidator.bidi_control?(nil)
   end
 
-  test "reserved_client_name? rejects Sure and confusable look-alikes" do
+  test "reserved_client_name? rejects Sure, Finance, and confusable look-alikes" do
     [
       "Sure Mobile", "sure mobile", "SURE-Mobile", "Sure", "Official Sure App", "SureMobile", "SureMobileApp",
       "Su\u200Bre Mobile", "Su\u034Fre Mobile", "Su\uFE0Fre Mobile", "Su\u3164re Mobile", "S\u0332ure Mobile",
       "\uFF33\uFF55\uFF52\uFF45 Mobile", "\u0405ur\u0435 Mobile", "S\u057Dre", "\u0405URE \u041C\u041EBILE",
-      "Su\u0433e Mobile", "S\u0443re Mobile", "S u r e Mobile", "S.u.r.e", "S-u-r-e Mobile", "SureMo bile App"
+      "Su\u0433e Mobile", "S\u0443re Mobile", "S u r e Mobile", "S.u.r.e", "S-u-r-e Mobile", "SureMo bile App",
+      "Finance", "Finance Mobile", "Official Finance App", "FinanceMobile", "F i n a n c e", "Fin\u0430n\u0441\u0435 Mobile"
     ].each do |name|
       assert Oauth::ClientMetadataValidator.reserved_client_name?(name), "expected #{name.inspect} to be reserved"
     end
   end
 
-  test "reserved_client_name? allows names containing sure inside another word" do
-    [ "Measure MCP", "Measure Mobile", "Surefire Agent", "Su Pre Agent", "Sur Ely", "S\u00FCre Notes", "\u041C\u043E\u0439 \u043A\u043B\u0438\u0435\u043D\u0442" ].each do |name|
+  test "reserved_client_name? allows names containing sure or finance inside another word" do
+    [ "Measure MCP", "Measure Mobile", "Surefire Agent", "Refinance Helper", "Su Pre Agent", "Sur Ely", "S\u00FCre Notes", "\u041C\u043E\u0439 \u043A\u043B\u0438\u0435\u043D\u0442" ].each do |name|
       assert_not Oauth::ClientMetadataValidator.reserved_client_name?(name), "expected #{name.inspect} to be allowed"
     end
   end

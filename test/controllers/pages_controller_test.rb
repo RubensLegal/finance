@@ -15,6 +15,17 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "privacy and terms pages render publicly without uninterpolated placeholders" do
+    reset!
+
+    [ privacy_path, terms_path ].each do |path|
+      get path
+      assert_response :ok
+      assert_no_match(/%\{[^}]+\}/, response.body)
+      assert_includes response.body, "AGPLv3" if path == terms_path
+    end
+  end
+
   test "balance sheet net cash saves the accounts the user picks, including none" do
     patch dashboard_preferences_path, params: {
       preferences: { net_cash_account_ids: [ "", accounts(:depository).id, accounts(:credit_card).id ] }
@@ -851,7 +862,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get changelog_path
     assert_response :ok
     assert_select "h2", text: "Release notes unavailable"
-    assert_select "a[href='https://github.com/we-promise/sure/releases']"
+    assert_select "a[href='https://github.com/RubensLegal/finance/releases']"
   end
 
   test "changelog with incomplete release notes" do

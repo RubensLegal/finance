@@ -28,15 +28,29 @@ pt-BR:
       title: Novidades
     release_notes_unavailable:
       name: Notas de versão indisponíveis
-      body_html: <p>Não foi possível carregar as notas de versão mais recentes no momento. Volte mais tarde ou acesse diretamente nossa <a href='https://github.com/we-promise/sure/releases' target='_blank' rel='noopener noreferrer'>página de versões no GitHub</a>.</p>
+      body_html: <p>Não foi possível carregar as notas de versão mais recentes no momento. Volte mais tarde ou acesse diretamente nossa <a href='https://github.com/RubensLegal/finance/releases' target='_blank' rel='noopener noreferrer'>página de versões no GitHub</a>.</p>
     privacy:
       title: Política de Privacidade
       heading: Política de Privacidade
-      placeholder: O conteúdo da política de privacidade será exibido aqui.
+      intro: "Resumo transparente sobre como o %{product_name} trata e protege dados pessoais e financeiros em conformidade com a LGPD (Lei nº 13.709/2018)."
+      section_1_title: Minimização de Dados e Isolamento
+      section_1_body: "Suas contas, transações, orçamentos e documentos permanecem isolados por família (Family) e respeitam as permissões individuais de compartilhamento configuradas entre membros."
+      section_2_title: Integrações Opcionais e Inteligência Artificial
+      section_2_body: "Provedores bancários, cotações de mercado e serviços de IA/MCP externos só são acionados quando habilitados e autorizados. Chaves e tokens são armazenados criptografados em repouso."
+      section_3_title: Direitos do Titular (Portabilidade, Correção e Eliminação)
+      section_3_body: "Você pode revisar, corrigir, exportar seus dados acessíveis (Configurações → Exportações), revogar tokens OAuth/API ou excluir sua conta e dados pessoais a qualquer momento."
+      placeholder: O operador desta instância pode definir LEGAL_PRIVACY_URL para redirecionar a uma política própria completa.
     terms:
       title: Termos de Serviço
       heading: Termos de Serviço
-      placeholder: O conteúdo dos termos de serviço será exibido aqui.
+      intro: "Condições gerais de uso desta instância do %{product_name}."
+      section_1_title: Finalidade Informativa e de Gestão Financeira
+      section_1_body: "O %{product_name} é uma ferramenta de organização financeira pessoal e familiar e não constitui consultoria financeira, tributária, jurídica ou contábil regulamentada."
+      section_2_title: Segurança da Conta e Uso Responsável
+      section_2_body: "Mantenha suas senhas, fatores de autenticação (MFA), autorizações OAuth e chaves de API sob sigilo e não realize acessos não autorizados a outros usuários ou à infraestrutura."
+      section_3_title: Licença de Código Aberto (GNU AGPLv3)
+      section_3_body: "O %{product_name} é disponibilizado sob a licença GNU Affero General Public License v3.0 (AGPLv3), com código-fonte completo acessível pelo link abaixo."
+      placeholder: O operador desta instância pode definir LEGAL_TERMS_URL para redirecionar a termos de uso personalizados.
     dashboard:
       cashflow_preview:
         opt_in_title: Mostrar o novo gráfico

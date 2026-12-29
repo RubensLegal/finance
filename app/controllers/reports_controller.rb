@@ -1540,6 +1540,11 @@ class ReportsController < ApplicationController
     end
 
     def authenticate_with_api_key
+      unless Setting.api_enabled?
+        render plain: "API access is disabled by the instance administrator", status: :forbidden
+        return false
+      end
+
       api_key_value = request.headers["X-Api-Key"]
 
       unless api_key_value
@@ -1567,6 +1572,18 @@ class ReportsController < ApplicationController
       # Set up Current context for API requests (similar to Api::V1::BaseController)
       # Return false if setup fails to halt the filter chain
       return false unless setup_current_context_for_api_key
+
+      rate_limiter = ApiRateLimiter.limit(@api_key)
+      if rate_limiter.rate_limit_exceeded?
+        usage_info = rate_limiter.usage_info
+        response.headers["X-RateLimit-Limit"] = usage_info[:rate_limit].to_s
+        response.headers["X-RateLimit-Remaining"] = "0"
+        response.headers["X-RateLimit-Reset"] = usage_info[:reset_time].to_s
+        response.headers["Retry-After"] = usage_info[:reset_time].to_s
+        render plain: "Rate limit exceeded. Try again later.", status: :too_many_requests
+        return false
+      end
+      rate_limiter.increment_request_count!
 
       true
     end

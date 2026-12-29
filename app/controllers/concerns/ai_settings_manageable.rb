@@ -62,85 +62,110 @@ module AiSettingsManageable
 
   private
     def apply_ai_settings!(submitted_params)
-      if submitted_params.key?(:ai_local_chat_first)
-        Setting.ai_local_chat_first = submitted_params[:ai_local_chat_first] == "1"
-      end
+      reselect_external_agent = false
 
-      if submitted_params.key?(:openai_supports_pdf_processing) && !Setting.env_defined?("OPENAI_SUPPORTS_PDF_PROCESSING")
-        Setting.openai_supports_pdf_processing = submitted_params[:openai_supports_pdf_processing] == "1"
-      end
-
-      update_encrypted_ai_setting(submitted_params, :openai_access_token)
-
-      if submitted_params.key?(:openai_uri_base) || submitted_params.key?(:openai_model)
-        Setting.validate_openai_config!(
-          uri_base: submitted_params[:openai_uri_base],
-          model: submitted_params[:openai_model]
-        )
-      end
-
-      Setting.openai_uri_base = submitted_params[:openai_uri_base] if submitted_params.key?(:openai_uri_base)
-      Setting.openai_model = submitted_params[:openai_model] if submitted_params.key?(:openai_model)
-      if submitted_params.key?(:openai_json_mode)
-        Setting.openai_json_mode = submitted_params[:openai_json_mode].presence
-      end
-
-      update_encrypted_ai_setting(submitted_params, :anthropic_access_token)
-      update_anthropic_endpoint_settings!(submitted_params)
-
-      if submitted_params.key?(:llm_provider)
-        provider = submitted_params[:llm_provider].to_s
-        Setting.llm_provider = provider if %w[openai anthropic].include?(provider)
-      end
-
-      update_encrypted_ai_setting(submitted_params, :jev_api_key)
-      update_jev_endpoint_settings!(submitted_params)
-
-      AI_NUMERIC_MINIMUMS.each do |key, minimum|
-        next unless submitted_params.key?(key)
-
-        raw = submitted_params[key].to_s.strip
-        if raw.blank?
-          Setting.public_send(:"#{key}=", nil)
-          next
+      Setting.transaction do
+        if submitted_params.key?(:ai_local_chat_first)
+          Setting.ai_local_chat_first = submitted_params[:ai_local_chat_first] == "1"
         end
-        parsed = Integer(raw, 10) rescue nil
-        if parsed.nil? || parsed < minimum
-          scope = key == :llm_max_items_per_call ? "llm_provider_selector" : "openai_settings"
-          label = t("settings.hostings.#{scope}.#{key.to_s.delete_prefix("llm_")}_label")
-          raise Setting::ValidationError, t("settings.hostings.update.invalid_llm_budget", field: label, minimum: minimum)
+
+        if submitted_params.key?(:openai_supports_pdf_processing) && !Setting.env_defined?("OPENAI_SUPPORTS_PDF_PROCESSING")
+          Setting.openai_supports_pdf_processing = submitted_params[:openai_supports_pdf_processing] == "1"
         end
-        Setting.public_send(:"#{key}=", parsed)
-      end
 
-      AI_NUMERIC_RANGES.each do |key, range|
-        next unless submitted_params.key?(key)
+        update_encrypted_ai_setting(submitted_params, :openai_access_token)
 
-        raw = submitted_params[key].to_s.strip
-        if raw.blank?
-          Setting.public_send(:"#{key}=", nil)
-          next
+        if submitted_params.key?(:openai_uri_base) && submitted_params[:openai_uri_base].present? && !Setting.env_present?("OPENAI_URI_BASE")
+          validate_ai_endpoint_url!(
+            submitted_params[:openai_uri_base],
+            invalid_message: t("admin.ai_settings.update.invalid_openai_uri_base")
+          )
         end
-        parsed = Integer(raw, 10) rescue nil
-        if parsed.nil? || !range.cover?(parsed)
-          raise Setting::ValidationError, t("admin.ai_settings.update.invalid_range", field: key.to_s.humanize, minimum: range.min, maximum: range.max)
+
+        if submitted_params.key?(:openai_uri_base) || submitted_params.key?(:openai_model)
+          Setting.validate_openai_config!(
+            uri_base: submitted_params[:openai_uri_base],
+            model: submitted_params[:openai_model]
+          )
         end
-        Setting.public_send(:"#{key}=", parsed)
+
+        Setting.openai_uri_base = submitted_params[:openai_uri_base] if submitted_params.key?(:openai_uri_base)
+        Setting.openai_model = submitted_params[:openai_model] if submitted_params.key?(:openai_model)
+        if submitted_params.key?(:openai_json_mode)
+          Setting.openai_json_mode = submitted_params[:openai_json_mode].presence
+        end
+
+        update_encrypted_ai_setting(submitted_params, :anthropic_access_token)
+        update_anthropic_endpoint_settings!(submitted_params)
+
+        if submitted_params.key?(:llm_provider)
+          provider = submitted_params[:llm_provider].to_s
+          Setting.llm_provider = provider if %w[openai anthropic].include?(provider)
+        end
+
+        update_encrypted_ai_setting(submitted_params, :jev_api_key)
+        update_jev_endpoint_settings!(submitted_params)
+
+        AI_NUMERIC_MINIMUMS.each do |key, minimum|
+          next unless submitted_params.key?(key)
+
+          raw = submitted_params[key].to_s.strip
+          if raw.blank?
+            Setting.public_send(:"#{key}=", nil)
+            next
+          end
+          parsed = Integer(raw, 10) rescue nil
+          if parsed.nil? || parsed < minimum
+            scope = key == :llm_max_items_per_call ? "llm_provider_selector" : "openai_settings"
+            label = t("settings.hostings.#{scope}.#{key.to_s.delete_prefix("llm_")}_label")
+            raise Setting::ValidationError, t("settings.hostings.update.invalid_llm_budget", field: label, minimum: minimum)
+          end
+          Setting.public_send(:"#{key}=", parsed)
+        end
+
+        AI_NUMERIC_RANGES.each do |key, range|
+          next unless submitted_params.key?(key)
+
+          raw = submitted_params[key].to_s.strip
+          if raw.blank?
+            Setting.public_send(:"#{key}=", nil)
+            next
+          end
+          parsed = Integer(raw, 10) rescue nil
+          if parsed.nil? || !range.cover?(parsed)
+            raise Setting::ValidationError, t("admin.ai_settings.update.invalid_range", field: key.to_s.humanize, minimum: range.min, maximum: range.max)
+          end
+          Setting.public_send(:"#{key}=", parsed)
+        end
+
+        update_vector_store_and_embedding_settings!(submitted_params)
+        update_mcp_and_api_governance_settings!(submitted_params)
+
+        reselect_external_agent = update_external_assistant_settings!(submitted_params)
+        if submitted_params.key?(:external_assistant_allowed_emails) && !Setting.env_present?("EXTERNAL_ASSISTANT_ALLOWED_EMAILS")
+          Setting.external_assistant_allowed_emails = submitted_params[:external_assistant_allowed_emails].to_s.strip.presence
+        end
+
+        update_assistant_type
+        update_categorization_provider(submitted_params)
+        update_categorization_tuning
       end
-
-      update_vector_store_and_embedding_settings!(submitted_params)
-      update_mcp_and_api_governance_settings!(submitted_params)
-
-      reselect_external_agent = update_external_assistant_settings!(submitted_params)
-      if submitted_params.key?(:external_assistant_allowed_emails) && !Setting.env_present?("EXTERNAL_ASSISTANT_ALLOWED_EMAILS")
-        Setting.external_assistant_allowed_emails = submitted_params[:external_assistant_allowed_emails].to_s.strip.presence
-      end
-
-      update_assistant_type
-      update_categorization_provider(submitted_params)
-      update_categorization_tuning
 
       reselect_external_agent
+    end
+
+    def validate_ai_endpoint_url!(raw_url, invalid_message:)
+      reason = Ai::EndpointUrlValidator.reason(raw_url)
+      return if reason.nil?
+
+      case reason
+      when :https_required
+        raise Setting::ValidationError, t("admin.ai_settings.update.https_required_in_managed_mode")
+      when :disallowed_address
+        raise Setting::ValidationError, t("admin.ai_settings.update.disallowed_endpoint_address")
+      else
+        raise Setting::ValidationError, invalid_message
+      end
     end
 
     def update_anthropic_endpoint_settings!(submitted_params)
@@ -149,10 +174,7 @@ module AiSettingsManageable
         if raw_base_url.blank?
           Setting.anthropic_base_url = nil
         else
-          parsed = URI.parse(raw_base_url) rescue nil
-          unless parsed.is_a?(URI::HTTP)
-            raise Setting::ValidationError, t("settings.hostings.update.invalid_anthropic_base_url")
-          end
+          validate_ai_endpoint_url!(raw_base_url, invalid_message: t("settings.hostings.update.invalid_anthropic_base_url"))
 
           effective_model =
             if submitted_params.key?(:anthropic_model)
@@ -213,10 +235,7 @@ module AiSettingsManageable
         if raw_url.blank?
           Setting.embedding_uri_base = nil
         else
-          parsed = URI.parse(raw_url) rescue nil
-          unless parsed.is_a?(URI::HTTP) && parsed.host.present?
-            raise Setting::ValidationError, t("admin.ai_settings.update.invalid_embedding_uri_base")
-          end
+          validate_ai_endpoint_url!(raw_url, invalid_message: t("admin.ai_settings.update.invalid_embedding_uri_base"))
 
           Setting.embedding_uri_base = raw_url
         end
@@ -275,6 +294,13 @@ module AiSettingsManageable
     def update_external_assistant_settings!(submitted_params)
       keys = %i[external_assistant_url external_assistant_token external_assistant_model]
       return false unless keys.any? { |key| submitted_params.key?(key) }
+
+      if submitted_params.key?(:external_assistant_url) && submitted_params[:external_assistant_url].present? && !Setting.env_present?("EXTERNAL_ASSISTANT_URL")
+        validate_ai_endpoint_url!(
+          submitted_params[:external_assistant_url],
+          invalid_message: t("admin.ai_settings.update.invalid_external_assistant_url")
+        )
+      end
 
       current = Assistant::External.config
       url = Setting.env_value("EXTERNAL_ASSISTANT_URL") || submitted_external_assistant_url(submitted_params, current.url)

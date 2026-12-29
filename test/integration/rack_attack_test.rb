@@ -303,6 +303,28 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     assert_equal({ "email" => "user@example.com" }, JSON.parse(request.body.read))
   end
 
+  test "mcp and api report export endpoints have rate limiting configured" do
+    throttles = Rack::Attack.throttles.keys
+    %w[mcp/ip mcp/token reports_export_api/ip].each do |name|
+      assert_includes throttles, name, "#{name} should have rate limiting configured"
+    end
+
+    mcp_ip = Rack::Attack.throttles["mcp/ip"].block
+    mcp_token = Rack::Attack.throttles["mcp/token"].block
+    export_ip = Rack::Attack.throttles["reports_export_api/ip"].block
+
+    mcp_req = throttle_request("/mcp", method: "POST")
+    mcp_req.env["HTTP_AUTHORIZATION"] = "Bearer secret-mcp-token"
+    assert_equal "203.0.113.5", mcp_ip.call(mcp_req)
+    assert_equal "mcp_token:#{Digest::SHA256.hexdigest("secret-mcp-token")}", mcp_token.call(mcp_req)
+    assert_nil mcp_ip.call(throttle_request("/mcp", method: "GET"))
+
+    export_req = throttle_request("/reports/export_transactions.csv", method: "GET")
+    assert_nil export_ip.call(export_req), "session-authenticated exports without X-Api-Key should not match API export throttle"
+    export_req.env["HTTP_X_API_KEY"] = "key-123"
+    assert_equal "203.0.113.5", export_ip.call(export_req)
+  end
+
   private
 
     # Rack::Attack is disabled in the test environment and its counters live

@@ -92,7 +92,30 @@ Rails.application.config.to_prepare do
         record = attachment.record
         return false if record.nil? || record.family_id != Current.family&.id
         return record.account.shared_with?(Current.user) if record.respond_to?(:account) && record.account.present?
-        return record.uploader_id.nil? || record.uploader_id == Current.user&.id || Current.user&.admin? if record.is_a?(FamilyDocument) && record.metadata.to_h["account_statement_id"].present?
+
+        if record.is_a?(FamilyDocument)
+          return false if Current.user.nil?
+
+          metadata = record.metadata.to_h
+          if (statement_id = metadata["account_statement_id"].presence)
+            statement = record.family.account_statements.find_by(id: statement_id)
+            return statement&.viewable_by?(Current.user) == true
+          end
+
+          return false if metadata.key?("type") && !metadata.key?("pdf_import_id")
+          if (pdf_import_id = metadata["pdf_import_id"].presence)
+            pdf_import = record.family.imports.find_by(id: pdf_import_id)
+            return false if pdf_import&.account_statement && !pdf_import.account_statement.viewable_by?(Current.user)
+          end
+
+          if record.status != "ready"
+            return false if Current.user.guest?
+
+            return Current.user.admin? || record.uploader_id.nil? || record.uploader_id == Current.user.id
+          end
+
+          return !Current.user.guest? || record.uploader_id.nil? || record.uploader_id == Current.user.id
+        end
 
         true
       rescue ActiveRecord::RecordNotFound, NoMethodError

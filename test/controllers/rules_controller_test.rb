@@ -1201,6 +1201,37 @@ class RulesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ coffee_bar.id ], emailed, "a match that arrived since the last run is still emailed"
   end
 
+  test "member cannot view, edit, or bulk-destroy rules targeting another member's private account" do
+    private_account = accounts(:other_asset)
+    private_rule = @user.family.rules.create!(
+      name: "Admin Private Account Rule",
+      resource_type: "transaction",
+      active: true,
+      conditions_attributes: [ { condition_type: "transaction_account", operator: "=", value: private_account.id } ],
+      actions_attributes: [ { action_type: "exclude_transaction" } ]
+    )
+    shared_rule = create_category_rule("Shared Member Visible Rule")
+
+    sign_in users(:family_member)
+
+    get rules_url
+    assert_response :success
+    assert_includes response.body, "Shared Member Visible Rule"
+    assert_not_includes response.body, "Admin Private Account Rule"
+
+    get edit_rule_url(private_rule)
+    assert_response :not_found
+
+    patch rule_url(private_rule), params: { rule: { active: "0" } }
+    assert_response :not_found
+    assert private_rule.reload.active?
+
+    delete destroy_all_rules_url
+    assert_redirected_to rules_path
+    assert Rule.exists?(private_rule.id), "Private account rule must survive destroy_all by another member"
+    assert_not Rule.exists?(shared_rule.id)
+  end
+
   private
     def create_category_rule(name)
       @user.family.rules.create!(

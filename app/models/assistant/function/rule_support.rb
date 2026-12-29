@@ -96,11 +96,11 @@ module Assistant::Function::RuleSupport
   end
 
   private
-    # Finds a rule in the user's family. Returns nil for unknown or foreign ids.
+    # Finds a rule visible to the user in their family. Returns nil for unknown, foreign, or inaccessible-account ids.
     def find_rule(id)
       return nil unless valid_uuid?(id)
 
-      family.rules.includes(conditions: :sub_conditions).find_by(id: id)
+      family.rules.visible_to(user).includes(conditions: :sub_conditions).find_by(id: id)
     end
 
     # Replaces the rule's conditions and actions with the given definition and

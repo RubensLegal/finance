@@ -8,6 +8,8 @@ class Api::V1::RuleRuns::ProgressesController < Api::V1::BaseController
   def show
     raise ActiveRecord::RecordNotFound, "Rule run not found" unless valid_uuid?(params[:rule_run_id])
 
-    @rule_run = RuleRun.for_family(current_resource_owner.family).find(params[:rule_run_id])
+    @rule_run = RuleRun.for_family(current_resource_owner.family)
+      .where(rule_id: current_resource_owner.family.rules.visible_to(current_resource_owner).select(:id))
+      .find(params[:rule_run_id])
   end
 end

@@ -21,6 +21,14 @@ export default class extends Controller {
     "statusBanner",
   ];
 
+  connect() {
+    this.#bindVectorSyncListeners(true);
+  }
+
+  disconnect() {
+    this.#bindVectorSyncListeners(false);
+  }
+
   apply(event) {
     const button = event.currentTarget;
     const {
@@ -145,6 +153,39 @@ export default class extends Controller {
         form.appendChild(hidden);
       }
       hidden.value = value;
+    });
+  }
+
+  #bindVectorSyncListeners(attach) {
+    const pairs = [
+      ["vector_store_provider", this.vectorStoreProviderTargets],
+      ["embedding_uri_base", this.embeddingBaseUrlTargets],
+      ["embedding_model", this.embeddingModelTargets],
+      ["embedding_dimensions", this.embeddingDimensionsTargets],
+    ];
+
+    this.boundSyncHandlers ||= [];
+    if (!attach) {
+      this.boundSyncHandlers.forEach(({ input, eventName, handler }) => {
+        input.removeEventListener(eventName, handler);
+      });
+      this.boundSyncHandlers = [];
+      return;
+    }
+
+    pairs.forEach(([field, targets]) => {
+      targets.forEach((input) => {
+        const eventName = input.tagName === "SELECT" ? "change" : "input";
+        const handler = () => {
+          this.element
+            .querySelectorAll(`input[type='hidden'][data-preset-sync='${field}']`)
+            .forEach((hidden) => {
+              hidden.value = input.value;
+            });
+        };
+        input.addEventListener(eventName, handler);
+        this.boundSyncHandlers.push({ input, eventName, handler });
+      });
     });
   }
 

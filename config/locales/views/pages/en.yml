@@ -28,15 +28,29 @@ en:
       title: What's new
     release_notes_unavailable:
       name: Release notes unavailable
-      body_html: "<p>Unable to fetch the latest release notes at this time. Please check back later or visit our <a href='https://github.com/we-promise/sure/releases' target='_blank' rel='noopener noreferrer'>GitHub releases page</a> directly.</p>"
+      body_html: "<p>Unable to fetch the latest release notes at this time. Please check back later or visit our <a href='https://github.com/RubensLegal/finance/releases' target='_blank' rel='noopener noreferrer'>GitHub releases page</a> directly.</p>"
     privacy:
       title: Privacy Policy
       heading: Privacy Policy
-      placeholder: Privacy policy content will be displayed here.
+      intro: "Summary of how %{product_name} processes and protects personal and financial data (including LGPD principles)."
+      section_1_title: Data Minimization & Isolation
+      section_1_body: "Your accounts, transactions, budgets, and documents are isolated per household (Family) and follow account- and budget-sharing permissions configured by members."
+      section_2_title: Optional Third-Party Integrations & AI
+      section_2_body: "External bank providers, market-data services, and AI/MCP providers are contacted only when explicitly enabled and authorized. Credentials and API tokens are stored encrypted at rest."
+      section_3_title: Data Subject Rights (Export, Correction & Deletion)
+      section_3_body: "You can review, correct, export your accessible records (Settings → Exports), revoke OAuth/API tokens, or permanently delete your account and associated data at any time."
+      placeholder: Operators may set LEGAL_PRIVACY_URL to point to a custom hosted privacy policy.
     terms:
       title: Terms of Service
       heading: Terms of Service
-      placeholder: Terms of service content will be displayed here.
+      intro: "Baseline terms governing access to this %{product_name} instance."
+      section_1_title: Informational Financial Tool
+      section_1_body: "%{product_name} is a personal and household financial management tool and does not provide regulated investment, tax, legal, or accounting advice."
+      section_2_title: Account Security & Acceptable Use
+      section_2_body: "Keep your credentials, MFA factors, OAuth authorizations, and API keys confidential, and do not attempt unauthorized access to other users or infrastructure."
+      section_3_title: Open Source License (GNU AGPLv3)
+      section_3_body: "%{product_name} is distributed under the GNU Affero General Public License v3.0 (AGPLv3). The complete corresponding source code is available via the link below."
+      placeholder: Operators may set LEGAL_TERMS_URL to point to custom hosted terms of service.
     dashboard:
       welcome: "Welcome back, %{name}"
       subtitle: "Here's what's happening with your finances"

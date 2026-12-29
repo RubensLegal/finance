@@ -681,7 +681,23 @@ class Family::DataExporter
       return @family.family_documents unless @user
 
       unlinked = @family.family_documents.where(account_id: nil).where.not(FamilyDocument::UNKNOWN_STATEMENT)
-      unlinked = unlinked.where("uploader_id IS NULL OR uploader_id = ?", @user.id) unless @user.admin?
+      if AccountStatement.statement_manager?(@user)
+        unless @user.admin?
+          unlinked = unlinked.where(
+            "(metadata->>'account_statement_id' IS NULL AND (uploader_id IS NULL OR uploader_id = :user_id)) OR EXISTS (" \
+            "SELECT 1 FROM account_statements " \
+            "WHERE account_statements.id::text = family_documents.metadata->>'account_statement_id' " \
+            "AND account_statements.family_id = :family_id " \
+            "AND account_statements.account_id IS NULL " \
+            "AND (account_statements.uploader_id IS NULL OR account_statements.uploader_id = :user_id))",
+            family_id: @user.family_id,
+            user_id: @user.id
+          )
+        end
+      else
+        unlinked = unlinked.where("metadata->>'account_statement_id' IS NULL").where(uploader_id: [ nil, @user.id ])
+      end
+
       @family.family_documents.where(account_id: scoped_account_ids).or(unlinked)
     end
 

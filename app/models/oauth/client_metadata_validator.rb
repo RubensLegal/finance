@@ -7,16 +7,17 @@ module Oauth::ClientMetadataValidator
   # or are not OAuth redirects.
   FORBIDDEN_SCHEMES = %w[javascript data file about blob ws wss ftp mailto tel sms intent].freeze
   SCHEME_PATTERN = /\A[a-z][a-z0-9+\-.]*\z/.freeze
-  # Client names containing the word "Sure" are reserved for first-party apps
-  # (e.g. "Sure Mobile"), so a registered client cannot pose as one on the
-  # consent screen or share the mobile app's name.
+  # Client names containing reserved first-party words ("Sure", "Finance", or
+  # configured PRODUCT_NAME) are blocked so a dynamically registered client
+  # cannot pose as an official app on the OAuth consent screen.
   RESERVED_CLIENT_NAME_WORD = "sure"
+  RESERVED_CLIENT_NAME_WORDS = %w[sure finance].freeze
   # Lowercase Cyrillic, Greek and Armenian letters that look like the Latin
-  # letters of "sure mobile" (NFKC keeps them apart), e.g. "Ѕurе" with a
-  # Cyrillic Ѕ and е. Uppercase look-alikes such as М and В arrive here
-  # already downcased.
-  CONFUSABLE_LETTERS = "ѕսυуеοоіιӏмвг"
-  CONFUSABLE_LATIN = "suuueooiilmbr"
+  # letters of "sure mobile" / "finance mobile" (NFKC keeps them apart), e.g.
+  # "Ѕurе" with a Cyrillic Ѕ and е. Uppercase look-alikes such as М and В
+  # arrive here already downcased.
+  CONFUSABLE_LETTERS = "ѕսυуеοоіιӏмвгса"
+  CONFUSABLE_LATIN = "suuueooiilmbrca"
 
   module_function
 
@@ -57,18 +58,26 @@ module Oauth::ClientMetadataValidator
     normalized = name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[\p{Cf}\p{Mn}\p{Me}\p{Default_Ignorable_Code_Point}]/, "")
       .tr(CONFUSABLE_LETTERS, CONFUSABLE_LATIN)
     words = normalized.scan(/[[:alnum:]]+/)
-    reserved_prefix = "#{RESERVED_CLIENT_NAME_WORD}mobile"
+    configured_brand = Rails.configuration.x.product_name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[^[:alnum:]]/, "").presence
+    reserved_words = (RESERVED_CLIENT_NAME_WORDS + [ configured_brand ]).compact.uniq
 
-    words.each_index do |start|
-      joined = +""
-      words.drop(start).each do |word|
-        joined << word
-        return true if joined == RESERVED_CLIENT_NAME_WORD || joined.start_with?(reserved_prefix)
-        break unless reserved_prefix.start_with?(joined)
+    reserved_words.any? do |reserved_word|
+      reserved_prefix = "#{reserved_word}mobile"
+
+      words.each_index.any? do |start|
+        joined = +""
+        matched = false
+        words.drop(start).each do |word|
+          joined << word
+          if joined == reserved_word || joined.start_with?(reserved_prefix)
+            matched = true
+            break
+          end
+          break unless reserved_prefix.start_with?(joined)
+        end
+        matched
       end
     end
-
-    false
   end
 
   # Returns true for https, loopback http, and RFC 8252 private-use schemes

@@ -21,13 +21,21 @@ class Assistant::External::ModelCatalog
 
   def models
     uri = models_uri
+    unless Ai::EndpointUrlValidator.allowed?(uri.to_s, managed: false, resolve: true)
+      raise Error, "Agent discovery endpoint points to a disallowed network address."
+    end
+
     request = Net::HTTP::Get.new(uri.request_uri)
     request["Authorization"] = "Bearer #{@token}"
     request["Accept"] = "application/json"
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: @open_timeout, read_timeout: @read_timeout) do |http|
-      http.request(request)
-    end
+    proxy_uri = Ai::Transport::Http.net_http_proxy(uri.to_s)
+    http = Net::HTTP.new(uri.host, uri.port, proxy_uri&.host, proxy_uri&.port, proxy_uri&.user, proxy_uri&.password)
+    http.use_ssl = (uri.scheme == "https")
+    http.open_timeout = @open_timeout
+    http.read_timeout = @read_timeout
+
+    response = http.start { |conn| conn.request(request) }
 
     raise Error, "Agent discovery returned HTTP #{response.code}." unless response.is_a?(Net::HTTPSuccess)
 

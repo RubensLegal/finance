@@ -50,20 +50,7 @@
                 text: t("admin.ai_settings.provider_presets.apply"),
                 variant: "outline",
                 size: "sm",
-                data: {
-                  action: "ai-provider-preset#apply",
-                  provider: preset[:provider],
-                  base_url: preset[:base_url],
-                  model: preset[:model],
-                  context_window: preset[:context_window],
-                  json_mode: preset[:json_mode],
-                  vector_store: preset[:vector_store],
-                  embedding_base_url: preset[:embedding_base_url],
-                  embedding_model: preset[:embedding_model],
-                  embedding_dimensions: preset[:embedding_dimensions],
-                  label: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title"),
-                  applied_message: t("admin.ai_settings.provider_presets.applied_notice", name: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title"))
-                }
+                data: preset_button_data(preset)
               ) %>
         </div>
       </div>

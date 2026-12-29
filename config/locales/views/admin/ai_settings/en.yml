@@ -118,7 +118,7 @@ en:
               - "Generate a Gemini API key at https://aistudio.google.com/apikey (or attach Google Cloud Billing for higher production quotas)."
               - "Click 'Load Google Gemini preset' below (or select OpenAI provider in the Providers tab) so Base URL is set to https://generativelanguage.googleapis.com/v1beta/openai and Model to gemini-2.5-flash."
               - "Set Context Window to 100000+ and keep Native PDF upload enabled."
-              - "Under Document Search & Embeddings, select PostgreSQL pgvector, Embeddings Base URL https://generativelanguage.googleapis.com/v1beta/openai, Model gemini-embedding-001, and matching Dimensions (e.g. 1024)."
+              - "Under Document Search & Embeddings, select PostgreSQL pgvector, Embeddings Base URL https://generativelanguage.googleapis.com/v1beta/openai, Model gemini-embedding-001, and Dimensions 3072 (its native output size)."
               - "Paste your Gemini API key into Access Token, save, and verify all probes under AI Health Checks."
             tip: "You can leave Embeddings API Key blank when using Gemini for both chat and embeddings — %{product_name} reuses your Gemini Access Token automatically."
           antigravity:
@@ -199,5 +199,9 @@ en:
       update:
         invalid_range: "%{field} must be a whole number from %{minimum} to %{maximum}."
         invalid_vector_store_provider: Vector store provider must be automatic, openai, pgvector, or qdrant.
+        invalid_openai_uri_base: API Base URL must be a valid http(s) URL.
         invalid_embedding_uri_base: Embeddings Base URL must be a valid http(s) URL.
+        invalid_external_assistant_url: External assistant URL must be a valid http(s) URL.
+        https_required_in_managed_mode: Custom AI and agent URLs must use HTTPS in managed mode.
+        disallowed_endpoint_address: Endpoint URL points to a disallowed internal or metadata network address.
         invalid_mcp_user_email: Mapped MCP user email must be a valid email address.

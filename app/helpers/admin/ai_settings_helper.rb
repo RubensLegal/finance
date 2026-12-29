@@ -29,7 +29,7 @@ module Admin
           vector_store: "pgvector",
           embedding_base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
           embedding_model: "gemini-embedding-001",
-          embedding_dimensions: 1024,
+          embedding_dimensions: 3072,
           badge_tone: :info,
           icon: "zap",
           docs_url: "https://aistudio.google.com/apikey"
@@ -42,9 +42,9 @@ module Admin
           context_window: 128_000,
           json_mode: "",
           vector_store: "pgvector",
-          embedding_base_url: "",
-          embedding_model: "",
-          embedding_dimensions: 1024,
+          embedding_base_url: nil,
+          embedding_model: nil,
+          embedding_dimensions: nil,
           badge_tone: :violet,
           icon: "cpu",
           docs_url: "https://console.x.ai"
@@ -57,9 +57,9 @@ module Admin
           context_window: 200_000,
           json_mode: "",
           vector_store: "pgvector",
-          embedding_base_url: "",
-          embedding_model: "",
-          embedding_dimensions: 1024,
+          embedding_base_url: nil,
+          embedding_model: nil,
+          embedding_dimensions: nil,
           badge_tone: :amber,
           icon: "bot",
           docs_url: "https://console.anthropic.com/settings/keys"
@@ -95,6 +95,24 @@ module Admin
           docs_url: "https://ollama.com/library"
         }
       ]
+    end
+
+    def preset_button_data(preset)
+      title = t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title")
+      {
+        action: "ai-provider-preset#apply",
+        provider: preset[:provider],
+        base_url: preset[:base_url],
+        model: preset[:model],
+        context_window: preset[:context_window],
+        json_mode: preset[:json_mode],
+        vector_store: preset[:vector_store],
+        embedding_base_url: preset[:embedding_base_url],
+        embedding_model: preset[:embedding_model],
+        embedding_dimensions: preset[:embedding_dimensions],
+        label: title,
+        applied_message: t("admin.ai_settings.provider_presets.applied_notice", name: title)
+      }.compact
     end
 
     def active_llm_summary_label

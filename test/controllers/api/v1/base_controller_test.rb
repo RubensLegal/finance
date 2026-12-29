@@ -616,13 +616,33 @@ class Api::V1::BaseControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "returns 403 when REST API v1 is disabled via Setting" do
+  test "returns 403 for API keys and third-party OAuth when REST API v1 is disabled while preserving mobile device OAuth" do
     Setting.api_enabled = false
 
     get "/api/v1/test", headers: { "X-Api-Key" => @plain_api_key }
-
     assert_response :forbidden
     assert_equal "api_disabled", response.parsed_body["error"]
+
+    third_party_token = Doorkeeper::AccessToken.create!(
+      application: @oauth_app,
+      resource_owner_id: @user.id,
+      scopes: "read",
+      expires_in: 1.hour
+    )
+    get "/api/v1/test", headers: { "Authorization" => "Bearer #{third_party_token.token}" }
+    assert_response :forbidden
+    assert_equal "api_disabled", response.parsed_body["error"]
+
+    device = MobileDevice.upsert_device!(@user, {
+      device_id: "mob-#{SecureRandom.hex(4)}",
+      device_name: "iPhone",
+      device_type: "ios",
+      os_version: "18.0",
+      app_version: "1.0.0"
+    })
+    mobile_tokens = device.issue_token!
+    get "/api/v1/test", headers: { "Authorization" => "Bearer #{mobile_tokens[:access_token]}" }
+    assert_response :success
   ensure
     Setting.where(var: "api_enabled").delete_all
     Setting.clear_cache

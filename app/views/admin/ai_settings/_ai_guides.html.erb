@@ -64,7 +64,7 @@
         <% if I18n.exists?("admin.ai_settings.ai_guides.items.#{key}.callout_body") %>
           <%= render DS::Alert.new(
                 title: t("admin.ai_settings.ai_guides.items.#{key}.callout_title"),
-                message: t("admin.ai_settings.ai_guides.items.#{key}.callout_body"),
+                message: t("admin.ai_settings.ai_guides.items.#{key}.callout_body", product_name: product_name),
                 variant: key == :gemini ? :warning : :info
               ) %>
         <% end %>
@@ -147,20 +147,7 @@
                     variant: "outline",
                     size: "sm",
                     icon: "sparkles",
-                    data: {
-                      action: "ai-provider-preset#apply",
-                      provider: preset[:provider],
-                      base_url: preset[:base_url],
-                      model: preset[:model],
-                      context_window: preset[:context_window],
-                      json_mode: preset[:json_mode],
-                      vector_store: preset[:vector_store],
-                      embedding_base_url: preset[:embedding_base_url],
-                      embedding_model: preset[:embedding_model],
-                      embedding_dimensions: preset[:embedding_dimensions],
-                      label: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title"),
-                      applied_message: t("admin.ai_settings.provider_presets.applied_notice", name: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title"))
-                    }
+                    data: preset_button_data(preset)
                   ) %>
             <% end %>
             <% if guide[:secondary_preset_key].present? && (secondary = presets_by_key[guide[:secondary_preset_key]]) %>
@@ -169,20 +156,7 @@
                     variant: "outline",
                     size: "sm",
                     icon: "server",
-                    data: {
-                      action: "ai-provider-preset#apply",
-                      provider: secondary[:provider],
-                      base_url: secondary[:base_url],
-                      model: secondary[:model],
-                      context_window: secondary[:context_window],
-                      json_mode: secondary[:json_mode],
-                      vector_store: secondary[:vector_store],
-                      embedding_base_url: secondary[:embedding_base_url],
-                      embedding_model: secondary[:embedding_model],
-                      embedding_dimensions: secondary[:embedding_dimensions],
-                      label: t("admin.ai_settings.provider_presets.items.#{secondary[:key]}.title"),
-                      applied_message: t("admin.ai_settings.provider_presets.applied_notice", name: t("admin.ai_settings.provider_presets.items.#{secondary[:key]}.title"))
-                    }
+                    data: preset_button_data(secondary)
                   ) %>
             <% end %>
           </div>

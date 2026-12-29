@@ -35,6 +35,10 @@ class Assistant::External::Client
   # Returns the model identifier string from the response.
   def chat(messages:, user: nil, &block)
     uri = URI(@url)
+    unless Ai::EndpointUrlValidator.allowed?(uri.to_s, managed: false, resolve: true)
+      raise Assistant::Error, "External assistant endpoint points to a disallowed network address."
+    end
+
     request = build_request(uri, messages, user)
     retries = 0
     streaming_started = false

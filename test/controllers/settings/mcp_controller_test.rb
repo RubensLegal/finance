@@ -28,6 +28,7 @@ class Settings::McpControllerTest < ActionDispatch::IntegrationTest
     get settings_mcp_path
     assert_response :success
     assert_select "li", text: /Claude/
+    assert_no_match(/%\{[^}]+\}/, response.body)
   end
 
   test "revokes a token" do

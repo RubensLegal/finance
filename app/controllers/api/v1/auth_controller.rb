@@ -3,6 +3,7 @@ module Api
     class AuthController < BaseController
       include Invitable
 
+      skip_before_action :ensure_api_enabled!, except: :enable_ai
       skip_before_action :authenticate_request!
       skip_before_action :check_api_key_rate_limit
       skip_before_action :log_api_access

@@ -238,6 +238,29 @@ class Rack::Attack
     request.ip if request.path.start_with?("/api/")
   end
 
+  # Throttle MCP endpoint by IP and bearer token (protects static MCP token and tool calls)
+  throttle("mcp/ip", limit: self_hosted ? 600 : 60, period: 1.minute) do |request|
+    request.ip if request.post? && credential_guess_path.call(request, "/mcp")
+  end
+
+  throttle("mcp/token", limit: self_hosted ? 10_000 : 300, period: 1.hour) do |request|
+    if request.post? && credential_guess_path.call(request, "/mcp")
+      auth_header = request.get_header("HTTP_AUTHORIZATION")
+      if auth_header&.start_with?("Bearer ")
+        token = auth_header.delete_prefix("Bearer ").strip # pipelock:ignore
+        "mcp_token:#{Digest::SHA256.hexdigest(token)}" if token.present?
+      end
+    end
+  end
+
+  # Throttle API-key-authenticated CSV report exports outside /api/
+  throttle("reports_export_api/ip", limit: self_hosted ? 600 : 60, period: 1.hour) do |request|
+    if credential_guess_path.call(request, "/reports/export_transactions") &&
+       request.get_header("HTTP_X_API_KEY").present?
+      request.ip
+    end
+  end
+
   # Block requests that appear to be malicious
   blocklist("block malicious requests") do |request|
     # Block requests with suspicious user agents

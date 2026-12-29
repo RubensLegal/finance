@@ -471,6 +471,60 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "statement-backed family document delegates authorization to the underlying statement" do
+    unmatched_statement = AccountStatement.create_from_upload!(
+      family: @user_a.family,
+      account: nil,
+      uploader: @user_a,
+      file: uploaded_file(
+        filename: "admin_unmatched.pdf",
+        content_type: "application/pdf",
+        content: "%PDF-1.4 Admin Unmatched Statement"
+      )
+    )
+    doc = FamilyDocument.create!(
+      family: @user_a.family,
+      filename: "admin_unmatched.pdf",
+      status: "ready",
+      metadata: { "type" => "account_statement", "account_statement_id" => unmatched_statement.id }
+    )
+    doc.file.attach(io: StringIO.new("Search Copy"), filename: "admin_unmatched.pdf", content_type: "application/pdf")
+
+    sign_in family_guest
+    get rails_blob_path(doc.file)
+    assert_response :not_found
+
+    sign_in users(:family_member)
+    get rails_blob_path(doc.file)
+    assert_response :not_found
+
+    sign_in @user_a
+    get rails_blob_path(doc.file)
+    assert_response :redirect
+  end
+
+  test "pending unlinked family document is restricted to its uploader and admins" do
+    pending_doc = FamilyDocument.create!(
+      family: @user_a.family,
+      uploader: @user_a,
+      filename: "pending_upload.pdf",
+      status: "pending"
+    )
+    pending_doc.file.attach(io: StringIO.new("Pending Upload"), filename: "pending_upload.pdf", content_type: "application/pdf")
+
+    sign_in family_guest
+    get rails_blob_path(pending_doc.file)
+    assert_response :not_found
+
+    sign_in users(:family_member)
+    get rails_blob_path(pending_doc.file)
+    assert_response :not_found
+
+    sign_in @user_a
+    get rails_blob_path(pending_doc.file)
+    assert_response :redirect
+  end
+
   test "every attachment is either access-checked or intentionally public" do
     assert_empty unchecked_attachment_owners, "Add new attachment owners to PROTECTED_RECORD_TYPES or mark them public here"
   end

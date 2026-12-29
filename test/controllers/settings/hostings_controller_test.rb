@@ -2494,6 +2494,25 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "validation failure rolls back partial setting writes and preserves hosting page provider sections" do
+    with_self_hosting do
+      Setting.exchange_rate_provider = "twelve_data"
+      Setting.openai_access_token = nil
+
+      patch settings_hosting_url, params: {
+        setting: {
+          openai_access_token: "partial-write-token",
+          embedding_dimensions: "0"
+        }
+      }
+
+      assert_response :unprocessable_entity
+      Setting.clear_cache
+      assert_nil Setting.openai_access_token
+      assert_includes response.body, I18n.t("settings.hostings.twelve_data_settings.title")
+    end
+  end
+
   private
     def enable_preview_features!
       @user = users(:family_admin)

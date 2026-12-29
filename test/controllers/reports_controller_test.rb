@@ -2455,8 +2455,9 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes @response.body, "api_key="
   end
 
-  test "export transactions accepts X-Api-Key header without session and rejects api_key query param" do
+  test "export transactions accepts X-Api-Key header without session, enforces api_enabled and rate limits, and rejects api_key query param" do
     key = ApiKey.create!(user: @user, name: "CSV Export Key", key: ApiKey.generate_secure_key, scopes: [ "read" ])
+    Redis.new.del("api_rate_limit:#{key.id}")
 
     reset!
     get export_transactions_reports_path(format: :csv, period_type: :monthly, api_key: key.plain_key)
@@ -2465,6 +2466,25 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     get export_transactions_reports_path(format: :csv, period_type: :monthly), headers: { "X-Api-Key" => key.plain_key }
     assert_response :ok
     assert_equal "text/csv", response.media_type
+
+    Setting.api_enabled = false
+    Setting.clear_cache
+    get export_transactions_reports_path(format: :csv, period_type: :monthly), headers: { "X-Api-Key" => key.plain_key }
+    assert_response :forbidden
+
+    Setting.api_enabled = true
+    Setting.clear_cache
+    limiter = mock("rate_limiter")
+    limiter.stubs(:rate_limit_exceeded?).returns(true)
+    limiter.stubs(:usage_info).returns({ rate_limit: 100, reset_time: 60 })
+    ApiRateLimiter.stubs(:limit).with(key).returns(limiter)
+
+    get export_transactions_reports_path(format: :csv, period_type: :monthly), headers: { "X-Api-Key" => key.plain_key }
+    assert_response :too_many_requests
+  ensure
+    Setting.where(var: "api_enabled").delete_all
+    Setting.clear_cache
+    Redis.new.del("api_rate_limit:#{key.id}") if key
   end
 
   test "the tag filter limits the summary, trends and breakdown to transactions with any of the tags" do

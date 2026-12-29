@@ -101,4 +101,22 @@ class Assistant::Function::GetRulesTest < ActiveSupport::TestCase
     assert_includes @fn.call("search" => @category.name)[:rules].map { |r| r[:id] }, @rule.id
     assert_equal 0, @fn.call("search" => "100%")[:total_results]
   end
+
+  test "hides and refuses mutations on rules targeting another member's private account" do
+    private_rule = @family.rules.create!(
+      name: "Secret Account Rule",
+      resource_type: "transaction",
+      active: true,
+      conditions_attributes: [ { condition_type: "transaction_account", operator: "=", value: accounts(:other_asset).id } ],
+      actions_attributes: [ { action_type: "exclude_transaction" } ]
+    )
+    member = users(:family_member)
+    member_get = Assistant::Function::GetRules.new(member)
+    member_update = Assistant::Function::UpdateRule.new(member)
+
+    assert_not_includes member_get.call[:rules].map { |r| r[:id] }, private_rule.id
+    assert_equal "not_found", member_get.call("rule_id" => private_rule.id)[:error]
+    assert_equal "not_found", member_update.call("rule_id" => private_rule.id, "active" => false)[:error]
+    assert private_rule.reload.active?
+  end
 end

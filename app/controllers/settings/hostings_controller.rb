@@ -17,151 +17,13 @@ class Settings::HostingsController < ApplicationController
   before_action :ensure_super_admin, only: :reset_market_data
 
   def show
-    @breadcrumbs = [
-      [ t("breadcrumbs.home"), root_path ],
-      [ t("breadcrumbs.self_hosting"), nil ]
-    ]
-
-    # Determine which providers are currently selected
-    exchange_rate_provider = ExchangeRate.configured_provider_name
-    enabled_securities = Setting.enabled_securities_providers
-
-    # Show provider settings if used for FX or enabled for securities
-    @show_twelve_data_settings = exchange_rate_provider == "twelve_data" || enabled_securities.include?("twelve_data")
-    @show_yahoo_finance_settings = exchange_rate_provider == "yahoo_finance" || enabled_securities.include?("yahoo_finance")
-    @show_tiingo_settings = enabled_securities.include?("tiingo")
-    @show_eodhd_settings = enabled_securities.include?("eodhd")
-    @show_alpha_vantage_settings = enabled_securities.include?("alpha_vantage")
-    @show_mansa_settings = enabled_securities.include?("mansa")
-    tinkoff_invest_checked = enabled_securities.include?("tinkoff_invest")
-    tinkoff_invest_configured = ENV["TINKOFF_INVEST_API_KEY"].present? || Setting.tinkoff_invest_api_key.present?
-    @show_tinkoff_invest_settings = tinkoff_invest_checked || enabled_securities.include?("moex_public") || tinkoff_invest_configured
-    @tinkoff_invest_moex_only = @show_tinkoff_invest_settings && !tinkoff_invest_checked
-
-    # Only fetch provider data if we're showing the section
-    if @show_twelve_data_settings
-      twelve_data_provider = Provider::Registry.get_provider(:twelve_data)
-      @twelve_data_usage = twelve_data_provider&.usage
-      @plan_restricted_securities = Current.family.securities_with_plan_restrictions(provider: "TwelveData")
-    end
-
-    if @show_yahoo_finance_settings
-      @yahoo_finance_provider = Provider::Registry.get_provider(:yahoo_finance)
-      @yahoo_finance_health_status = @yahoo_finance_provider&.health_status || :unknown
-    end
-
-    # Property valuation (AVM) providers — usage is shown against their tight
-    # monthly request caps when a key is configured
-    @rentcast_usage = Provider::Registry.get_provider(:rentcast)&.usage
-    @realie_usage = Provider::Registry.get_provider(:realie)&.usage
-    @chimnie_usage = Provider::Registry.get_provider(:chimnie)&.usage
-    @market_data_refreshable = market_data_provider_configured?
-    @terrascoutx_usage = Provider::Registry.get_provider(:terrascoutx)&.usage
-
+    load_hosting_page_state
     load_external_assistant_models
   end
 
   def update
-    if hosting_params.key?(:onboarding_state)
-      onboarding_state = hosting_params[:onboarding_state].to_s
-      Setting.onboarding_state = onboarding_state
-    end
-
-    if hosting_params.key?(:demo_family_refresh_enabled) || hosting_params.key?(:demo_family_refresh_family_id)
-      unless Current.user.super_admin?
-        return redirect_to settings_hosting_path, alert: t(".not_authorized")
-      end
-      if hosting_params.key?(:demo_family_refresh_family_id)
-        family_id = hosting_params[:demo_family_refresh_family_id].presence
-        demo_email = Rails.application.config_for(:demo).with_indifferent_access.fetch(:email)
-        unless family_id.nil? || User.admin.exists?(family_id: family_id, email: demo_email) && !User.super_admin.exists?(family_id: family_id)
-          raise Setting::ValidationError, t(".invalid_demo_family")
-        end
-        if family_id.nil? && Setting.demo_family_refresh_enabled && hosting_params[:demo_family_refresh_enabled] != "0"
-          raise Setting::ValidationError, t(".select_demo_family")
-        end
-        Setting.demo_family_refresh_family_id = family_id
-      end
-      if hosting_params.key?(:demo_family_refresh_enabled)
-        if hosting_params[:demo_family_refresh_enabled] == "1" && Setting.demo_family_refresh_family_id.blank?
-          raise Setting::ValidationError, t(".select_demo_family")
-        end
-        Setting.demo_family_refresh_enabled = hosting_params[:demo_family_refresh_enabled] == "1"
-      end
-    end
-
-    if hosting_params.key?(:require_email_confirmation)
-      Setting.require_email_confirmation = hosting_params[:require_email_confirmation]
-    end
-
-    if hosting_params.key?(:invite_only_default_family_id)
-      value = hosting_params[:invite_only_default_family_id].presence
-      Setting.invite_only_default_family_id = value
-    end
-
-    if hosting_params.key?(:brand_fetch_client_id)
-      Setting.brand_fetch_client_id = hosting_params[:brand_fetch_client_id]
-    end
-
-    if hosting_params.key?(:brand_fetch_high_res_logos)
-      Setting.brand_fetch_high_res_logos = hosting_params[:brand_fetch_high_res_logos] == "1"
-    end
-
-    update_web_push_settings
-
-    if hosting_params.key?(:ai_local_chat_first)
-      Setting.ai_local_chat_first = hosting_params[:ai_local_chat_first] == "1"
-    end
-
-    update_encrypted_setting(:twelve_data_api_key)
-
-    if hosting_params.key?(:exchange_rate_provider)
-      Setting.exchange_rate_provider = hosting_params[:exchange_rate_provider]
-    end
-
-    if hosting_params.key?(:securities_provider)
-      Setting.securities_provider = hosting_params[:securities_provider]
-    end
-
-    if hosting_params.key?(:securities_providers)
-      new_providers = Array(hosting_params[:securities_providers]).reject(&:blank?) & Security.valid_price_providers
-      old_providers = Setting.enabled_securities_providers
-
-      Setting.securities_providers = new_providers.join(",")
-
-      Setting.securities_provider = "" if new_providers.empty?
-
-      # Mark securities linked to removed providers as offline so they aren't
-      # silently queried against an incompatible fallback provider (e.g. MFAPI
-      # scheme codes sent to TwelveData). The price_provider is preserved so
-      # provider_status can report :provider_unavailable.
-      removed = old_providers - new_providers
-      removed.each do |removed_provider|
-        Security.where(price_provider: removed_provider, offline: false)
-                .in_batches.update_all(offline: true, offline_reason: "provider_disabled")
-      end
-
-      # Bring securities back online when their provider is re-enabled — but only
-      # those that were taken offline by a provider toggle, not by health checks.
-      added = new_providers - old_providers
-      added.each do |added_provider|
-        Security.where(price_provider: added_provider, offline: true, offline_reason: "provider_disabled")
-                .in_batches.update_all(offline: false, offline_reason: nil, failed_fetch_count: 0, failed_fetch_at: nil)
-      end
-    end
-
-    update_encrypted_setting(:tiingo_api_key)
-    update_encrypted_setting(:eodhd_api_key)
-    update_encrypted_setting(:alpha_vantage_api_key)
-    update_encrypted_setting(:tinkoff_invest_api_key)
-    update_encrypted_setting(:mansa_api_key)
-    update_encrypted_setting(:rentcast_api_key)
-    update_encrypted_setting(:realie_api_key)
-    update_encrypted_setting(:chimnie_api_key)
-    update_encrypted_setting(:terrascoutx_api_key)
-
-    if hosting_params.key?(:syncs_include_pending)
-      Setting.syncs_include_pending = hosting_params[:syncs_include_pending] == "1"
+    if (hosting_params.key?(:demo_family_refresh_enabled) || hosting_params.key?(:demo_family_refresh_family_id)) && !Current.user.super_admin?
+      return redirect_to settings_hosting_path, alert: t(".not_authorized")
     end
 
     if hosting_params.key?(:plaid_transactions_refresh_mode)
@@ -170,68 +32,168 @@ class Settings::HostingsController < ApplicationController
         flash[:alert] = t(".invalid_plaid_refresh_mode")
         return redirect_to settings_hosting_path
       end
-
-      Setting.plaid_transactions_refresh_mode = mode
     end
 
     sync_settings_changed = false
-
-    if hosting_params.key?(:auto_sync_enabled)
-      Setting.auto_sync_enabled = hosting_params[:auto_sync_enabled] == "1"
-      sync_settings_changed = true
-    end
-
-    if hosting_params.key?(:auto_sync_time)
-      time_value = hosting_params[:auto_sync_time]
-      unless Setting.valid_auto_sync_time?(time_value)
-        flash[:alert] = t(".invalid_sync_time")
-        return redirect_to settings_hosting_path
-      end
-
-      Setting.auto_sync_time = time_value
-      Setting.auto_sync_timezone = current_user_timezone
-      sync_settings_changed = true
-    end
-
-    if sync_settings_changed
-      sync_auto_sync_scheduler!
-    end
-
     market_data_sync_settings_changed = false
+    invalid_sync_time = false
+    reselect_external_agent = false
 
-    if hosting_params.key?(:market_data_sync_enabled)
-      Setting.market_data_sync_enabled = hosting_params[:market_data_sync_enabled] == "1"
-      market_data_sync_settings_changed = true
-    end
-
-    if hosting_params.key?(:market_data_sync_time)
-      time_value = hosting_params[:market_data_sync_time]
-      unless Setting.valid_auto_sync_time?(time_value)
-        flash[:alert] = t(".invalid_sync_time")
-        return redirect_to settings_hosting_path
+    Setting.transaction do
+      if hosting_params.key?(:onboarding_state)
+        onboarding_state = hosting_params[:onboarding_state].to_s
+        Setting.onboarding_state = onboarding_state
       end
 
-      Setting.market_data_sync_time = time_value
-      Setting.market_data_sync_timezone = current_user_timezone
-      market_data_sync_settings_changed = true
-    end
-
-    if market_data_sync_settings_changed
-      sync_market_data_scheduler!
-    end
-
-    Setting::PAGE_CACHE_SETTINGS.each do |key, (range, _default)|
-      next unless hosting_params.key?(key) && Setting.page_cache_env_value(key).nil?
-
-      raw = hosting_params[key].to_s.strip
-      value = raw.presence && (Integer(raw, 10) rescue nil)
-      if raw.present? && !range.cover?(value)
-        raise Setting::ValidationError, t(".invalid_#{key}", minimum: range.min, maximum: range.max)
+      if hosting_params.key?(:demo_family_refresh_enabled) || hosting_params.key?(:demo_family_refresh_family_id)
+        if hosting_params.key?(:demo_family_refresh_family_id)
+          family_id = hosting_params[:demo_family_refresh_family_id].presence
+          demo_email = Rails.application.config_for(:demo).with_indifferent_access.fetch(:email)
+          unless family_id.nil? || User.admin.exists?(family_id: family_id, email: demo_email) && !User.super_admin.exists?(family_id: family_id)
+            raise Setting::ValidationError, t(".invalid_demo_family")
+          end
+          if family_id.nil? && Setting.demo_family_refresh_enabled && hosting_params[:demo_family_refresh_enabled] != "0"
+            raise Setting::ValidationError, t(".select_demo_family")
+          end
+          Setting.demo_family_refresh_family_id = family_id
+        end
+        if hosting_params.key?(:demo_family_refresh_enabled)
+          if hosting_params[:demo_family_refresh_enabled] == "1" && Setting.demo_family_refresh_family_id.blank?
+            raise Setting::ValidationError, t(".select_demo_family")
+          end
+          Setting.demo_family_refresh_enabled = hosting_params[:demo_family_refresh_enabled] == "1"
+        end
       end
-      Setting.public_send("#{key}=", value)
+
+      if hosting_params.key?(:require_email_confirmation)
+        Setting.require_email_confirmation = hosting_params[:require_email_confirmation]
+      end
+
+      if hosting_params.key?(:invite_only_default_family_id)
+        value = hosting_params[:invite_only_default_family_id].presence
+        Setting.invite_only_default_family_id = value
+      end
+
+      if hosting_params.key?(:brand_fetch_client_id)
+        Setting.brand_fetch_client_id = hosting_params[:brand_fetch_client_id]
+      end
+
+      if hosting_params.key?(:brand_fetch_high_res_logos)
+        Setting.brand_fetch_high_res_logos = hosting_params[:brand_fetch_high_res_logos] == "1"
+      end
+
+      update_web_push_settings
+
+      update_encrypted_setting(:twelve_data_api_key)
+
+      if hosting_params.key?(:exchange_rate_provider)
+        Setting.exchange_rate_provider = hosting_params[:exchange_rate_provider]
+      end
+
+      if hosting_params.key?(:securities_provider)
+        Setting.securities_provider = hosting_params[:securities_provider]
+      end
+
+      if hosting_params.key?(:securities_providers)
+        new_providers = Array(hosting_params[:securities_providers]).reject(&:blank?) & Security.valid_price_providers
+        old_providers = Setting.enabled_securities_providers
+
+        Setting.securities_providers = new_providers.join(",")
+
+        Setting.securities_provider = "" if new_providers.empty?
+
+        # Mark securities linked to removed providers as offline so they aren't
+        # silently queried against an incompatible fallback provider (e.g. MFAPI
+        # scheme codes sent to TwelveData). The price_provider is preserved so
+        # provider_status can report :provider_unavailable.
+        removed = old_providers - new_providers
+        removed.each do |removed_provider|
+          Security.where(price_provider: removed_provider, offline: false)
+                  .in_batches.update_all(offline: true, offline_reason: "provider_disabled")
+        end
+
+        # Bring securities back online when their provider is re-enabled — but only
+        # those that were taken offline by a provider toggle, not by health checks.
+        added = new_providers - old_providers
+        added.each do |added_provider|
+          Security.where(price_provider: added_provider, offline: true, offline_reason: "provider_disabled")
+                  .in_batches.update_all(offline: false, offline_reason: nil, failed_fetch_count: 0, failed_fetch_at: nil)
+        end
+      end
+
+      update_encrypted_setting(:tiingo_api_key)
+      update_encrypted_setting(:eodhd_api_key)
+      update_encrypted_setting(:alpha_vantage_api_key)
+      update_encrypted_setting(:tinkoff_invest_api_key)
+      update_encrypted_setting(:mansa_api_key)
+      update_encrypted_setting(:rentcast_api_key)
+      update_encrypted_setting(:realie_api_key)
+      update_encrypted_setting(:chimnie_api_key)
+      update_encrypted_setting(:terrascoutx_api_key)
+
+      if hosting_params.key?(:syncs_include_pending)
+        Setting.syncs_include_pending = hosting_params[:syncs_include_pending] == "1"
+      end
+
+      if hosting_params.key?(:plaid_transactions_refresh_mode)
+        Setting.plaid_transactions_refresh_mode = hosting_params[:plaid_transactions_refresh_mode].to_s.strip.downcase
+      end
+
+      if hosting_params.key?(:auto_sync_enabled)
+        Setting.auto_sync_enabled = hosting_params[:auto_sync_enabled] == "1"
+        sync_settings_changed = true
+      end
+
+      if hosting_params.key?(:auto_sync_time)
+        if Setting.valid_auto_sync_time?(hosting_params[:auto_sync_time])
+          Setting.auto_sync_time = hosting_params[:auto_sync_time]
+          Setting.auto_sync_timezone = current_user_timezone
+          sync_settings_changed = true
+        else
+          invalid_sync_time = true
+        end
+      end
+
+      if !invalid_sync_time
+        if hosting_params.key?(:market_data_sync_enabled)
+          Setting.market_data_sync_enabled = hosting_params[:market_data_sync_enabled] == "1"
+          market_data_sync_settings_changed = true
+        end
+
+        if hosting_params.key?(:market_data_sync_time)
+          if Setting.valid_auto_sync_time?(hosting_params[:market_data_sync_time])
+            Setting.market_data_sync_time = hosting_params[:market_data_sync_time]
+            Setting.market_data_sync_timezone = current_user_timezone
+            market_data_sync_settings_changed = true
+          else
+            invalid_sync_time = true
+          end
+        end
+      end
+
+      unless invalid_sync_time
+        Setting::PAGE_CACHE_SETTINGS.each do |key, (range, _default)|
+          next unless hosting_params.key?(key) && Setting.page_cache_env_value(key).nil?
+
+          raw = hosting_params[key].to_s.strip
+          value = raw.presence && (Integer(raw, 10) rescue nil)
+          if raw.present? && !range.cover?(value)
+            raise Setting::ValidationError, t(".invalid_#{key}", minimum: range.min, maximum: range.max)
+          end
+          Setting.public_send("#{key}=", value)
+        end
+
+        reselect_external_agent = apply_ai_settings!(hosting_params)
+      end
     end
 
-    reselect_external_agent = apply_ai_settings!(hosting_params)
+    sync_auto_sync_scheduler! if sync_settings_changed
+    sync_market_data_scheduler! if market_data_sync_settings_changed
+
+    if invalid_sync_time
+      flash[:alert] = t(".invalid_sync_time")
+      return redirect_to settings_hosting_path
+    end
 
     if reselect_external_agent
       redirect_to settings_hosting_path, alert: t("settings.hostings.assistant_settings.external_agent_reselect")
@@ -239,6 +201,7 @@ class Settings::HostingsController < ApplicationController
       redirect_to settings_hosting_path, notice: t(".success")
     end
   rescue Setting::ValidationError => error
+    Setting.clear_cache
     # Preserve user-submitted config so the form re-renders with their input intact.
     assign_preserved_ai_inputs(hosting_params)
     if hosting_params.key?(:web_push_vapid_public_key)
@@ -248,6 +211,7 @@ class Settings::HostingsController < ApplicationController
       @web_push_vapid_subject_input = hosting_params[:web_push_vapid_subject]
     end
     flash.now[:alert] = error.message
+    load_hosting_page_state
     load_external_assistant_models
     render :show, status: :unprocessable_entity
   end
@@ -295,6 +259,44 @@ class Settings::HostingsController < ApplicationController
   end
 
   private
+    def load_hosting_page_state
+      @breadcrumbs = [
+        [ t("breadcrumbs.home"), root_path ],
+        [ t("breadcrumbs.self_hosting"), nil ]
+      ]
+
+      exchange_rate_provider = ExchangeRate.configured_provider_name
+      enabled_securities = Setting.enabled_securities_providers
+
+      @show_twelve_data_settings = exchange_rate_provider == "twelve_data" || enabled_securities.include?("twelve_data")
+      @show_yahoo_finance_settings = exchange_rate_provider == "yahoo_finance" || enabled_securities.include?("yahoo_finance")
+      @show_tiingo_settings = enabled_securities.include?("tiingo")
+      @show_eodhd_settings = enabled_securities.include?("eodhd")
+      @show_alpha_vantage_settings = enabled_securities.include?("alpha_vantage")
+      @show_mansa_settings = enabled_securities.include?("mansa")
+      tinkoff_invest_checked = enabled_securities.include?("tinkoff_invest")
+      tinkoff_invest_configured = ENV["TINKOFF_INVEST_API_KEY"].present? || Setting.tinkoff_invest_api_key.present?
+      @show_tinkoff_invest_settings = tinkoff_invest_checked || enabled_securities.include?("moex_public") || tinkoff_invest_configured
+      @tinkoff_invest_moex_only = @show_tinkoff_invest_settings && !tinkoff_invest_checked
+
+      if @show_twelve_data_settings
+        twelve_data_provider = Provider::Registry.get_provider(:twelve_data)
+        @twelve_data_usage = twelve_data_provider&.usage
+        @plan_restricted_securities = Current.family.securities_with_plan_restrictions(provider: "TwelveData")
+      end
+
+      if @show_yahoo_finance_settings
+        @yahoo_finance_provider = Provider::Registry.get_provider(:yahoo_finance)
+        @yahoo_finance_health_status = @yahoo_finance_provider&.health_status || :unknown
+      end
+
+      @rentcast_usage = Provider::Registry.get_provider(:rentcast)&.usage
+      @realie_usage = Provider::Registry.get_provider(:realie)&.usage
+      @chimnie_usage = Provider::Registry.get_provider(:chimnie)&.usage
+      @market_data_refreshable = market_data_provider_configured?
+      @terrascoutx_usage = Provider::Registry.get_provider(:terrascoutx)&.usage
+    end
+
     # Strong parameters for the self-hosting settings form.
     def hosting_params
       return ActionController::Parameters.new unless params.key?(:setting)

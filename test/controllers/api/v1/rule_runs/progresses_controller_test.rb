@@ -56,6 +56,23 @@ class Api::V1::RuleRuns::ProgressesControllerTest < ActionDispatch::IntegrationT
     assert_response :not_found
   end
 
+  test "member cannot read progress of a rule targeting an inaccessible private account" do
+    member = users(:family_member)
+    member_key = ApiKey.create!(user: member, name: "Member Read Key", scopes: [ "read" ], source: "web",
+                                display_key: "member_read_#{SecureRandom.hex(8)}")
+    private_rule = @user.family.rules.build(name: "Private Rule", resource_type: "transaction", active: true)
+    private_rule.conditions.build(condition_type: "transaction_account", operator: "=", value: accounts(:other_asset).id)
+    private_rule.actions.build(action_type: "auto_detect_merchants")
+    private_rule.save!
+    private_run = private_rule.rule_runs.create!(rule_name: "Private Rule", execution_type: "manual", status: "pending", executed_at: Time.current)
+
+    get api_v1_rule_run_progress_url(private_run), headers: { "X-Api-Key" => member_key.display_key }
+
+    assert_response :not_found
+  ensure
+    Redis.new.del("api_rate_limit:#{member_key.id}") if member_key
+  end
+
   test "requires an API key" do
     get api_v1_rule_run_progress_url(@rule_run)
 
