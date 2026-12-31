@@ -22,7 +22,12 @@ module ApplicationHelper
   end
 
   def product_name
-    Rails.configuration.x.product_name
+    AppIdentity.name
+  end
+
+  # The installation's custom icon, or the bundled logo file given.
+  def app_logo_tag(default, **options)
+    image_tag(AppIdentity.custom_icon? ? AppIdentity.icon_path("512") : default, **options)
   end
 
   def brand_name

@@ -58,8 +58,10 @@ module Oauth::ClientMetadataValidator
     normalized = name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[\p{Cf}\p{Mn}\p{Me}\p{Default_Ignorable_Code_Point}]/, "")
       .tr(CONFUSABLE_LETTERS, CONFUSABLE_LATIN)
     words = normalized.scan(/[[:alnum:]]+/)
-    configured_brand = Rails.configuration.x.product_name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[^[:alnum:]]/, "").presence
-    reserved_words = (RESERVED_CLIENT_NAME_WORDS + [ configured_brand ]).compact.uniq
+    own_names = [ Rails.configuration.x.product_name, AppIdentity.name ].filter_map do |own_name|
+      own_name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[^[:alnum:]]/, "").presence
+    end
+    reserved_words = (RESERVED_CLIENT_NAME_WORDS + own_names).uniq
 
     reserved_words.any? do |reserved_word|
       reserved_prefix = "#{reserved_word}mobile"

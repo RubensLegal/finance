@@ -30,6 +30,7 @@ pt-BR:
       mcp_label: MCP
       security_label: Segurança
       self_hosting_label: Auto-hospedagem
+      app_identity_label: Identidade do app
       sso_providers_label: Provedores de SSO
       statement_vault_label: Cofre de extratos
       system_health_label: Saúde do sistema

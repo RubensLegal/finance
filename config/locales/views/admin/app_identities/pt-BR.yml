@@ -1,0 +1,31 @@
+---
+pt-BR:
+  admin:
+    app_identities:
+      show:
+        title: "Identidade do app"
+        section_title: "Nome e ícone"
+        description: "Vale para a instalação inteira, para todos os usuários."
+        preview: "Pré-visualização"
+        preview_app: "Aplicativo"
+        preview_menu: "Menu"
+        preview_tab: "Aba do navegador"
+        name_label: "Nome do app"
+        name_help: "Até 30 caracteres. Deixe vazio para voltar ao padrão."
+        icon_label: "Ícone (PNG)"
+        icon_help: "PNG quadrado, de 512×512 a 4096×4096 pixels, com até 2 MB. Aparelhos e navegadores podem guardar o ícone antigo por um tempo; um app já instalado pode precisar ser reinstalado."
+        save: "Salvar"
+        reset: "Restaurar padrão"
+        reset_help: "Voltar ao nome e ao ícone originais."
+        reset_confirm_title: "Restaurar a identidade padrão?"
+        reset_confirm_body: "O nome e o ícone personalizados serão removidos."
+      update:
+        success: "Identidade do app atualizada."
+      destroy:
+        success: "Identidade padrão restaurada."
+      errors:
+        invalid_name: "Use até 30 letras, números, espaços e . & ' ( ) -"
+        not_png: "Envie uma imagem PNG válida."
+        not_square: "A imagem precisa ser quadrada."
+        wrong_size: "A imagem precisa ter de 512 a 4096 pixels de cada lado."
+        too_large: "O arquivo precisa ter no máximo 2 MB."

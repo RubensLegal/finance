@@ -198,7 +198,7 @@ es:
         access_token_placeholder: Introduce tu token de acceso aquí
         uri_base_label: URL Base de la API (Opcional)
         uri_base_placeholder: https://api.openai.com/v1 (por defecto)
-        uri_base_local_help: "Para un modelo en tu propio equipo, introduce su endpoint compatible con OpenAI, por ejemplo Ollama en http://localhost:11434/v1, o http://ollama:11434/v1 si Sure y Ollama se ejecutan como servicios de Docker Compose."
+        uri_base_local_help: "Para un modelo en tu propio equipo, introduce su endpoint compatible con OpenAI, por ejemplo Ollama en http://localhost:11434/v1, o http://ollama:11434/v1 si %{product_name} y Ollama se ejecutan como servicios de Docker Compose."
         model_label: Modelo (Opcional)
         model_placeholder: gpt-4.1 (por defecto)
         model_function_calling_help: El asistente de IA lee tus datos mediante llamadas a funciones, así que elige un modelo que tu proveedor indique compatible con tools/function calling. Con un modelo sin esa función, el chat falla con un error opaco del proveedor.

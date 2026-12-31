@@ -178,6 +178,8 @@ class BrexItemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "select accounts renders the selected brex item id" do
+    # The page reads the app's name from Setting, which fills its own cache entry.
+    Rails.cache.stubs(:write)
     Rails.cache.expects(:read).with(brex_cache_key(@second_item)).returns(nil)
     Rails.cache.expects(:write).with(brex_cache_key(@second_item), brex_accounts_payload, expires_in: 5.minutes)
 

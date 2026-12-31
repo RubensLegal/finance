@@ -1,0 +1,31 @@
+---
+en:
+  admin:
+    app_identities:
+      show:
+        title: "App identity"
+        section_title: "Name and icon"
+        description: "Applies to the whole installation, for every user."
+        preview: "Preview"
+        preview_app: "App"
+        preview_menu: "Menu"
+        preview_tab: "Browser tab"
+        name_label: "App name"
+        name_help: "Up to 30 characters. Leave empty to restore the default."
+        icon_label: "Icon (PNG)"
+        icon_help: "Square PNG, 512×512 to 4096×4096 pixels, up to 2 MB. Devices and browsers may keep the old icon for a while; an installed app may need to be reinstalled."
+        save: "Save"
+        reset: "Restore default"
+        reset_help: "Go back to the original name and icon."
+        reset_confirm_title: "Restore the default identity?"
+        reset_confirm_body: "The custom name and icon will be removed."
+      update:
+        success: "App identity updated."
+      destroy:
+        success: "Default identity restored."
+      errors:
+        invalid_name: "Use up to 30 letters, numbers, spaces, and . & ' ( ) -"
+        not_png: "Send a valid PNG image."
+        not_square: "The image must be square."
+        wrong_size: "The image must be between 512 and 4096 pixels on each side."
+        too_large: "The file must be 2 MB or smaller."

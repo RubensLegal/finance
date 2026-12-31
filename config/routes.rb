@@ -1041,6 +1041,7 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/*
   get "service-worker" => "pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
   get "manifest" => "pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
+  get "app-icon/:variant.png" => "app_icons#show", as: :app_icon
 
   get "imports/:import_id/upload/sample_csv", to: "import/uploads#sample_csv", as: :import_upload_sample_csv
 
@@ -1079,6 +1080,7 @@ Rails.application.routes.draw do
       post :run_ai_checks
       post :send_test_push
     end
+    resource :app_identity, only: %i[show update destroy]
     resource :ai_settings, only: %i[show update], controller: "ai_settings" do
       delete :disconnect_external_assistant, on: :collection
       get :models, on: :collection

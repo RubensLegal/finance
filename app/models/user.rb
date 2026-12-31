@@ -1290,7 +1290,7 @@ class User < ApplicationRecord
     end
 
     def totp
-      ROTP::TOTP.new(otp_secret, issuer: Rails.configuration.x.product_name)
+      ROTP::TOTP.new(otp_secret, issuer: AppIdentity.name)
     end
 
     # Two requests carrying the same code can both pass verify before either

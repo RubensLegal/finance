@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const OFFLINE_ASSETS = [
   '/offline.html',
   '/logo-offline.svg'
@@ -92,7 +92,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(typeof payload.title === "string" && payload.title ? payload.title : "Finance", {
       body: typeof payload.body === "string" && payload.body ? payload.body : "",
-      icon: "/android-chrome-192x192.png",
+      icon: "/app-icon/192.png",
       tag: typeof payload.tag === "string" && payload.tag ? payload.tag : "finance-financial-alert",
       data: { path: insightNotificationPath(payload.data?.path) },
     }),

@@ -131,7 +131,7 @@ class WebPushSubscription < ApplicationRecord
   def deliver(delivery)
     payload = I18n.with_locale(user.family.locale) do
       {
-        title: Rails.configuration.x.product_name,
+        title: AppIdentity.name,
         body: I18n.t(delivery.insight ? "web_push.notification.body" : "web_push.notification.test_body"),
         tag: delivery.insight ? "insight-#{delivery.insight_id}" : "web-push-test-#{delivery.id}",
         data: { path: delivery.insight ? "/insights#insight_#{delivery.insight_id}" : "/insights" }

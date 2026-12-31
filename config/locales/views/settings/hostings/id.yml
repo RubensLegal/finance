@@ -197,7 +197,7 @@ id:
         access_token_placeholder: Masukkan token akses Anda di sini
         uri_base_label: URL Dasar API (Opsional)
         uri_base_placeholder: "https://api.openai.com/v1 (bawaan)"
-        uri_base_local_help: "Untuk model di komputer Anda sendiri, masukkan endpoint yang kompatibel dengan OpenAI, misalnya Ollama di http://localhost:11434/v1, atau http://ollama:11434/v1 jika Sure dan Ollama berjalan sebagai layanan Docker Compose."
+        uri_base_local_help: "Untuk model di komputer Anda sendiri, masukkan endpoint yang kompatibel dengan OpenAI, misalnya Ollama di http://localhost:11434/v1, atau http://ollama:11434/v1 jika %{product_name} dan Ollama berjalan sebagai layanan Docker Compose."
         model_label: Model (Opsional)
         model_placeholder: "gpt-4.1 (bawaan)"
         model_function_calling_help: "Asisten AI membaca data Anda melalui pemanggilan fungsi, jadi pilih model yang didokumentasikan penyedia Anda mendukung tools/function calling. Model tanpa fitur ini akan gagal pada obrolan dengan pesan kesalahan penyedia yang tidak jelas."

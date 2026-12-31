@@ -10,6 +10,10 @@ class Setting < RailsSettings::Base
     ENV[name].to_s.strip.presence&.to_i
   end
 
+  # The installation's own name and icon (AppIdentity).
+  field :app_name, type: :string
+  field :app_icon_blob_id, type: :string
+
   # Third-party API keys
   field :twelve_data_api_key, type: :string, default: ENV["TWELVE_DATA_API_KEY"]
   field :openai_access_token, type: :string, default: ENV["OPENAI_ACCESS_TOKEN"]

@@ -208,7 +208,7 @@ nb:
         ai_response_timeout_label: Tidsavbrudd for svar i sekunder (valgfritt)
         ai_response_timeout_help: 'Standard: 90. Gjelder bare vakthunden for en hel chatrunde, så sett den som en sum: (1 + ASSISTANT_MAX_TOOL_CALL_ITERATIONS) × tidsavbrudd for forespørsel, pluss tid til verktøykjøring og kø. AI_RESPONSE_TIMEOUT overstyrer dette feltet.'
         title: OpenAI
-        uri_base_local_help: "For en modell på din egen maskin skriver du inn det OpenAI-kompatible endepunktet, for eksempel http://localhost:11434/v1 for Ollama, eller http://ollama:11434/v1 når Sure og Ollama kjører som Docker Compose-tjenester."
+        uri_base_local_help: "For en modell på din egen maskin skriver du inn det OpenAI-kompatible endepunktet, for eksempel http://localhost:11434/v1 for Ollama, eller http://ollama:11434/v1 når %{product_name} og Ollama kjører som Docker Compose-tjenester."
         model_required_help: "Påkrevd når du angir en API-basis-URL: skriv inn modellnavnet serveren din bruker, for eksempel llama3.1 for Ollama."
         ai_health_probe_timeout_label: "Tidsavbrudd for statussjekk i sekunder (valgfritt)"
         ai_health_probe_timeout_help: "Standard: 5. Gjelder bare de direkte AI-sjekkene under Innstillinger → Systemstatus, aldri ekte AI-kall. Øk verdien hvis PDF-sjekkene melder tidsavbrudd med en skymodell. AI_HEALTH_PROBE_TIMEOUT overstyrer dette feltet."

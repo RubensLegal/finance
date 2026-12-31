@@ -194,7 +194,7 @@ nl:
         access_token_placeholder: "Voer hier uw toegangstoken in"
         uri_base_label: "API basis-URL (optioneel)"
         uri_base_placeholder: "https://api.openai.com/v1 (standaard)"
-        uri_base_local_help: "Voor een model op uw eigen computer vult u het OpenAI-compatibele endpoint in, bijvoorbeeld Ollama op http://localhost:11434/v1, of http://ollama:11434/v1 als Sure en Ollama als Docker Compose-services draaien."
+        uri_base_local_help: "Voor een model op uw eigen computer vult u het OpenAI-compatibele endpoint in, bijvoorbeeld Ollama op http://localhost:11434/v1, of http://ollama:11434/v1 als %{product_name} en Ollama als Docker Compose-services draaien."
         model_label: "Model (optioneel)"
         model_placeholder: "gpt-4.1 (standaard)"
         model_function_calling_help: "De AI-assistent leest uw gegevens via function calls, dus kies een model waarvan uw provider aangeeft dat het tools/function calling ondersteunt. Modellen zonder deze ondersteuning laten de chat mislukken met een onduidelijke providerfout."

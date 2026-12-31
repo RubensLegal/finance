@@ -79,10 +79,13 @@
 
   <link rel="manifest" href="<%= pwa_manifest_path %>">
   <%# Provide multiple iOS icons (standard 180x180 and larger) %>
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="/logo-pwa.png">
-  <link rel="icon" sizes="192x192" type="image/png" href="/android-chrome-192x192.png">
+  <link rel="apple-touch-icon" href="<%= AppIdentity.icon_path("apple-touch") %>">
+  <link rel="apple-touch-icon" sizes="180x180" href="<%= AppIdentity.icon_path("apple-touch") %>">
+  <link rel="apple-touch-icon" sizes="512x512" href="<%= AppIdentity.icon_path("512") %>">
+  <link rel="icon" sizes="192x192" type="image/png" href="<%= AppIdentity.icon_path("192") %>">
+  <% if AppIdentity.custom_icon? %>
+    <link rel="icon" sizes="32x32" type="image/png" href="<%= AppIdentity.icon_path("32") %>">
+  <% end %>
 
   <% if posthog_enabled? && (posthog_config = Rails.configuration.x.posthog).try(:enabled) %>
     <%= render "shared/posthog", posthog_api_key: posthog_config.api_key, posthog_host: posthog_config.host %>

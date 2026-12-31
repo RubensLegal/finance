@@ -249,7 +249,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
       get settings_hosting_url
 
       assert_response :success
-      assert_includes response.body, I18n.t("settings.hostings.openai_settings.uri_base_local_help")
+      assert_includes response.body, I18n.t("settings.hostings.openai_settings.uri_base_local_help", product_name: AppIdentity.name)
       assert_includes response.body, I18n.t("settings.hostings.openai_settings.model_required_help")
       assert_includes I18n.t("settings.hostings.openai_settings.uri_base_local_help"), "http://localhost:11434/v1"
       assert_includes I18n.t("settings.hostings.openai_settings.uri_base_local_help"), "http://ollama:11434/v1"

@@ -24,6 +24,7 @@ module SettingsHelper
     { name: -> { t("settings.settings_nav.self_hosting_label") }, path: :settings_hosting_path, condition: :self_hosted_and_admin? },
     { name: -> { t("settings.settings_nav.imports_label") }, path: :imports_path, condition: :admin_user? },
     { name: -> { t("settings.settings_nav.exports_label") }, path: :family_exports_path, condition: :admin_user? },
+    { name: -> { t("settings.settings_nav.app_identity_label") }, path: :admin_app_identity_path, condition: :super_admin_user? },
     # More section
     { name: -> { t("settings.settings_nav.guides_label") }, path: :settings_guides_path },
     { name: -> { t("settings.settings_nav.whats_new_label") }, path: :changelog_path },
