@@ -94,6 +94,10 @@ module ActiveSupport
     # test so each starts from the rolled-back DB state.
     setup { Setting.clear_cache }
 
+    # MobileDevice memoizes its shared OAuth application, and the rollback deletes
+    # the row but not the memo, so a later test would issue tokens for a missing one.
+    setup { MobileDevice.instance_variable_set(:@shared_oauth_application, nil) }
+
     # Local model hosts' gates are per process: each test sizes its own, without asking the host
     # (test/architecture/ai_gate_test.rb asks a stubbed one).
     Ai::Sequencer.ask_servers = false
