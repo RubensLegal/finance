@@ -120,12 +120,14 @@
               <%= tag.div data: { "provider-settings-target": "panel", provider: "openai" },
                           hidden: Setting.llm_provider != "openai" do %>
                 <%= render "settings/hostings/openai_settings",
-                           settings_url: admin_ai_settings_path(tab: "providers") %>
+                           settings_url: admin_ai_settings_path(tab: "providers"),
+                           models_url: models_admin_ai_settings_path(provider: "openai") %>
               <% end %>
               <%= tag.div data: { "provider-settings-target": "panel", provider: "anthropic" },
                           hidden: Setting.llm_provider != "anthropic" do %>
                 <%= render "settings/hostings/anthropic_settings",
-                           settings_url: admin_ai_settings_path(tab: "providers") %>
+                           settings_url: admin_ai_settings_path(tab: "providers"),
+                           models_url: models_admin_ai_settings_path(provider: "anthropic") %>
               <% end %>
             </div>
 

@@ -1,0 +1,11 @@
+<div class="bg-surface-inset rounded-lg p-3 space-y-2">
+  <p class="text-xs font-medium text-primary"><%= t("admin.ai_settings.data_destination.title") %></p>
+  <ul class="space-y-1.5">
+    <% Admin::AiSettingsHelper::DATA_DESTINATION_TONES.each_key do |destination| %>
+      <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+        <span class="sm:w-44 shrink-0"><%= data_destination_pill(destination) %></span>
+        <span class="text-xs text-secondary"><%= t("admin.ai_settings.data_destination.#{destination}.description") %></span>
+      </li>
+    <% end %>
+  </ul>
+</div>

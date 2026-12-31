@@ -1081,6 +1081,7 @@ Rails.application.routes.draw do
     end
     resource :ai_settings, only: %i[show update], controller: "ai_settings" do
       delete :disconnect_external_assistant, on: :collection
+      get :models, on: :collection
     end
   end
 

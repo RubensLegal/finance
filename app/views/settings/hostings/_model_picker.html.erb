@@ -1,0 +1,30 @@
+<%# locals: (url:, provider:, saved_base_url:) %>
+<% select_id = "#{provider}_model_picker" %>
+<div class="space-y-2"
+     data-controller="ai-model-picker"
+     data-ai-model-picker-url-value="<%= url %>"
+     data-ai-model-picker-field-value="setting[<%= provider %>_model]"
+     data-ai-model-picker-base-url-field-value="setting[<%= provider == "openai" ? "openai_uri_base" : "anthropic_base_url" %>]"
+     data-ai-model-picker-saved-base-url-value="<%= saved_base_url %>"
+     data-ai-model-picker-default-vendor-value="<%= provider %>"
+     data-ai-model-picker-suggestions-value="<%= ai_model_suggestions.to_json %>"
+     data-ai-model-picker-messages-value="<%= %i[chosen unsaved loading loaded failed].index_with { t("admin.ai_settings.model_picker.#{_1}", count_placeholder: "__count__") }.to_json %>">
+  <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+    <div class="form-field grow min-w-0">
+      <div class="form-field__body">
+        <label class="form-field__label" for="<%= select_id %>"><%= t("admin.ai_settings.model_picker.label") %></label>
+        <select id="<%= select_id %>" class="form-field__input" data-ai-model-picker-target="select" data-action="ai-model-picker#choose">
+          <option value=""><%= t("admin.ai_settings.model_picker.prompt") %></option>
+        </select>
+      </div>
+    </div>
+    <%= render DS::Button.new(
+          text: t("admin.ai_settings.model_picker.refresh"),
+          type: :button,
+          variant: :outline,
+          icon: "refresh-cw",
+          data: { action: "ai-model-picker#refresh", "ai-model-picker-target": "button" }
+        ) %>
+  </div>
+  <p class="text-xs text-secondary" role="status" data-ai-model-picker-target="status"></p>
+</div>

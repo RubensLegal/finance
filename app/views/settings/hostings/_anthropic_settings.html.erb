@@ -3,6 +3,10 @@
   token_locked = Setting.env_present?("ANTHROPIC_ACCESS_TOKEN") || Setting.env_present?("ANTHROPIC_API_KEY")
   base_url_locked = Setting.env_present?("ANTHROPIC_BASE_URL")
   model_locked = Setting.env_present?("ANTHROPIC_MODEL")
+  # With the model picker on the page (the AI hub), save only edited values:
+  # saving on every blur reloads the page under the picker, and would save an
+  # applied preset nobody confirmed.
+  save_on = local_assigns[:models_url] ? "change" : "blur"
 %>
 <div class="space-y-4">
   <div>
@@ -20,7 +24,7 @@
                        class: "space-y-4",
                        data: {
                          controller: "auto-submit-form",
-                         "auto-submit-form-trigger-event-value": "blur"
+                         "auto-submit-form-trigger-event-value": save_on
                        } do |form| %>
     <%= form.password_field :anthropic_access_token,
                             label: t("settings.hostings.anthropic_settings.access_token_label"),
@@ -55,6 +59,12 @@
                         disabled: model_locked,
                         data: { "auto-submit-form-target": "auto", "ai-provider-preset-target": "anthropicModel" } %>
     <p class="text-xs text-secondary mt-1"><%= t("settings.hostings.anthropic_settings.model_help") %></p>
+    <% if local_assigns[:models_url] && !model_locked %>
+      <%= render "settings/hostings/model_picker",
+                 url: models_url,
+                 provider: "anthropic",
+                 saved_base_url: (Setting.env_value("ANTHROPIC_BASE_URL") || Setting.anthropic_base_url).to_s %>
+    <% end %>
 
     <div class="flex justify-end pt-2">
       <%= render DS::Button.new(text: t("settings.hostings.anthropic_settings.save"), type: :submit, class: "w-full sm:w-auto justify-center") %>

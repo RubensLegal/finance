@@ -30,6 +30,15 @@ module Admin
       render :show, status: :unprocessable_entity
     end
 
+    def models
+      endpoint = Ai::LegacyEnvConfig.catalog_endpoint(params[:provider])
+      return head :bad_request unless endpoint
+
+      render json: { models: Ai::ModelCatalog.new(endpoint).models }
+    rescue Ai::ModelCatalog::Error => e
+      render json: { error: t("admin.ai_settings.model_picker.errors.#{e.reason}") }, status: :unprocessable_entity
+    end
+
     def disconnect_external_assistant
       disconnect_external_assistant_settings!
       redirect_to admin_ai_settings_path(tab: "providers"),

@@ -2,6 +2,18 @@
 
 module Admin
   module AiSettingsHelper
+    # A pill's color says where the family's data goes, and nothing else.
+    DATA_DESTINATION_TONES = { local: :success, third_party: :warning, depends: :neutral }.freeze
+
+    def data_destination_pill(destination)
+      render DS::Pill.new(
+        label: t("admin.ai_settings.data_destination.#{destination}.label"),
+        tone: DATA_DESTINATION_TONES.fetch(destination),
+        marker: false,
+        show_dot: true
+      )
+    end
+
     def ai_provider_presets
       [
         {
@@ -15,7 +27,7 @@ module Admin
           embedding_base_url: "",
           embedding_model: "text-embedding-3-small",
           embedding_dimensions: 1536,
-          badge_tone: :success,
+          destination: :third_party,
           icon: "sparkles",
           docs_url: "https://platform.openai.com/api-keys"
         },
@@ -30,7 +42,7 @@ module Admin
           embedding_base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
           embedding_model: "gemini-embedding-001",
           embedding_dimensions: 3072,
-          badge_tone: :info,
+          destination: :third_party,
           icon: "zap",
           docs_url: "https://aistudio.google.com/apikey"
         },
@@ -45,7 +57,7 @@ module Admin
           embedding_base_url: nil,
           embedding_model: nil,
           embedding_dimensions: nil,
-          badge_tone: :violet,
+          destination: :third_party,
           icon: "cpu",
           docs_url: "https://console.x.ai"
         },
@@ -60,7 +72,7 @@ module Admin
           embedding_base_url: nil,
           embedding_model: nil,
           embedding_dimensions: nil,
-          badge_tone: :amber,
+          destination: :third_party,
           icon: "bot",
           docs_url: "https://console.anthropic.com/settings/keys"
         },
@@ -75,9 +87,24 @@ module Admin
           embedding_base_url: "https://openrouter.ai/api/v1",
           embedding_model: "openai/text-embedding-3-small",
           embedding_dimensions: 1536,
-          badge_tone: :fuchsia,
+          destination: :third_party,
           icon: "globe",
           docs_url: "https://openrouter.ai/keys"
+        },
+        {
+          key: :omniroute,
+          provider: "openai",
+          base_url: "http://localhost:20128/v1",
+          model: "auto",
+          context_window: 32_000,
+          json_mode: "",
+          vector_store: "pgvector",
+          embedding_base_url: nil,
+          embedding_model: nil,
+          embedding_dimensions: nil,
+          destination: :third_party,
+          icon: "route",
+          docs_url: "http://localhost:20128"
         },
         {
           key: :ollama,
@@ -90,11 +117,24 @@ module Admin
           embedding_base_url: "http://localhost:11434/v1",
           embedding_model: "mxbai-embed-large",
           embedding_dimensions: 1024,
-          badge_tone: :neutral,
+          destination: :local,
           icon: "server",
           docs_url: "https://ollama.com/library"
         }
       ]
+    end
+
+    # Shown before anyone asks the server for its list. A custom server has none.
+    def ai_model_suggestions
+      {
+        openai: %w[gpt-4.1 gpt-4.1-mini gpt-4o-mini],
+        anthropic: [ Provider::Anthropic::DEFAULT_MODEL, "claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5" ],
+        gemini: %w[gemini-2.5-flash gemini-2.5-pro gemini-2.5-flash-lite],
+        xai: %w[grok-4-fast-reasoning],
+        openrouter: %w[google/gemini-2.5-flash google/gemini-2.5-pro],
+        omniroute: %w[auto],
+        ollama: %w[qwen3:8b]
+      }
     end
 
     def preset_button_data(preset)
@@ -131,6 +171,7 @@ module Admin
         when /generativelanguage\.googleapis\.com/i then "Google Gemini"
         when /api\.x\.ai/i then "xAI Grok"
         when /openrouter\.ai/i then "OpenRouter"
+        when /:20128|omniroute/i then "OmniRoute"
         when /localhost|127\.0\.0\.1|ollama/i then "Local / Ollama"
         when "" then "OpenAI"
         else "OpenAI-Compatible"

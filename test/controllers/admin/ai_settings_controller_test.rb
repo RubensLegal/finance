@@ -59,13 +59,14 @@ class Admin::AiSettingsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get admin_ai_settings_url(tab: "providers")
-    assert_select "[data-id='providers'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 5
+    assert_select "[data-id='providers'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 6
+    assert_select "[data-id='providers'] button[data-base-url='http://localhost:20128/v1'][data-model='auto']"
     assert_select "[data-id='providers'] button[data-action='ai-provider-preset#apply'][data-provider='anthropic']", count: 1
     assert_select "[data-id='providers'] button[data-embedding-model='gemini-embedding-001'][data-embedding-dimensions='3072']", count: 1
     assert_select "[data-id='providers'] button[data-provider='anthropic'][data-embedding-base-url]", count: 0
 
     get admin_ai_settings_url(tab: "guides")
-    assert_select "[data-id='guides'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 5
+    assert_select "[data-id='guides'] button[data-action='ai-provider-preset#apply'][data-provider='openai']", count: 6
     assert_select "[data-id='guides'] button[data-action='ai-provider-preset#apply'][data-provider='anthropic']", count: 1
     assert_includes response.body, "aistudio.google.com/apikey"
     assert_includes response.body, "antigravity"
@@ -216,5 +217,36 @@ class Admin::AiSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_nil Setting.external_assistant_token
     assert_nil Setting.external_assistant_model
     assert_equal "builtin", @super_admin.family.reload.assistant_type
+  end
+
+  test "models returns the provider's list to super admins only" do
+    catalog = mock(models: %w[model-a])
+    Ai::ModelCatalog.expects(:new).once.returns(catalog)
+
+    sign_in users(:sure_support_staff)
+    get models_admin_ai_settings_url(provider: "openai")
+    assert_equal %w[model-a], response.parsed_body["models"]
+
+    sign_in users(:family_member)
+    get models_admin_ai_settings_url(provider: "openai")
+    assert_redirected_to root_url
+  end
+
+  test "explains in words where each provider sends data" do
+    sign_in users(:sure_support_staff)
+    get admin_ai_settings_url
+
+    %w[local third_party depends].each do |destination|
+      assert_includes response.body, I18n.t("admin.ai_settings.data_destination.#{destination}.label")
+    end
+    assert_select "[data-testid='ai-guide-omniroute']", text: /#{I18n.t("admin.ai_settings.data_destination.third_party.label")}/
+  end
+
+  test "hub provider forms save only edited values, so the model picker survives" do
+    sign_in users(:sure_support_staff)
+    get admin_ai_settings_url
+
+    assert_select "[data-controller='ai-model-picker']", count: 2
+    assert_select "form[data-auto-submit-form-trigger-event-value='change'] [data-controller='ai-model-picker']", count: 2
   end
 end

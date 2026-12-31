@@ -28,9 +28,36 @@ en:
           mcp_api: MCP & API Governance
           guides: AI Setup Guides
         providers_section_title: LLM, Categorization & Embeddings Configuration
+      model_picker:
+        label: "Available models"
+        prompt: "Choose a model…"
+        refresh: "Refresh models"
+        chosen: "Model filled in. Save to apply it."
+        unsaved: "Save the base URL before refreshing the list."
+        loading: "Asking the provider…"
+        loaded: "%{count_placeholder} models loaded."
+        failed: "The list could not be refreshed."
+        errors:
+          missing_key: "Save an API key before refreshing the list."
+          unauthorized: "The provider rejected the API key."
+          unreachable: "Could not connect to the server. Check that it is running."
+          http_error: "The provider answered with an error."
+          invalid_response: "The provider did not return a model list."
+          disallowed_address: "This server address is not allowed."
+      data_destination:
+        title: "Where your data goes"
+        local:
+          label: "Stays on your machine"
+          description: "The model runs on your computer or your network."
+        third_party:
+          label: "Sent to a third party"
+          description: "Data is sent to an outside company. Check its terms."
+        depends:
+          label: "Depends on your choice"
+          description: "It varies with the option or destination you set up."
       provider_presets:
         title: One-Click Provider Presets
-        description: Select a preset to fill non-secret endpoint URL, recommended model, context window, and Vector Store fields below. Paste your API key and save to activate.
+        description: "1. Pick a card and apply the preset. 2. Paste your API key below (if the provider asks for one). 3. Save and check AI Health Check."
         model_label: Model
         vector_label: Vector Store
         get_key: Get API key
@@ -57,9 +84,13 @@ en:
             title: OpenRouter
             badge: Multi-Model
             summary: Single API key routing to Gemini, Grok, Claude, GPT, and open models with OpenAI-compatible endpoints.
+          omniroute:
+            title: OmniRoute
+            badge: Your own gateway
+            summary: Local gateway that routes across providers with the auto model. Requires OmniRoute running with a connected provider.
           ollama:
             title: Local (Ollama / LM Studio)
-            badge: Private Local
+            badge: Local Model
             summary: Run local models and mxbai-embed-large embeddings on your own hardware with zero external cloud calls.
       mcp_api_settings:
         env_locked: "Locked by the %{var} environment variable. Remove it to manage this option here."
@@ -105,6 +136,13 @@ en:
           manage_api_keys_link: Manage User API Keys
           save: Save Static MCP Credentials
       ai_guides:
+        groups:
+          in_app:
+            title: "Use AI inside the app"
+            description: "Chat, categorization and document reading. Pick a provider and follow the steps."
+          external:
+            title: "Connect external tools"
+            description: "So that other programs can query %{product_name}."
         steps_heading: Step-by-step instructions
         copy_snippet: Copy config
         fill_preset: "Load %{name} preset"
@@ -123,7 +161,7 @@ en:
             subtitle: Google AI Studio / Google Cloud Gemini API via OpenAI-compatible endpoint
             mode_badge: Built-in LLM + pgvector
             callout_title: About Google Antigravity Prepaid Workspace Credits
-            callout_body: "Prepaid Google Workspace pay-as-you-go credits visible under gemini.admin.google.com (?section=antigravity) fund Google Antigravity clients only and cannot be used as an in-app Gemini API key. To use Gemini inside %{product_name}, generate an API key in Google AI Studio (aistudio.google.com/apikey) or Google Cloud Billing. To spend your Workspace Antigravity credits with %{product_name}, use the Antigravity MCP guide right below."
+            callout_body: "Prepaid Google Workspace pay-as-you-go credits visible under gemini.admin.google.com (?section=antigravity) fund Google Antigravity clients only and cannot be used as an in-app Gemini API key. To use Gemini inside %{product_name}, generate an API key in Google AI Studio (aistudio.google.com/apikey) or Google Cloud Billing. To spend your Workspace Antigravity credits with %{product_name}, use the Antigravity MCP guide further down, under 'Connect external tools'."
             overview: "Use Gemini 2.5 Flash or Pro for fast, large-context chat, tool calling, transaction categorization, and native PDF parsing inside %{product_name}."
             steps:
               - "Generate a Gemini API key at https://aistudio.google.com/apikey (or attach Google Cloud Billing for higher production quotas)."
@@ -186,7 +224,7 @@ en:
           openrouter_local:
             title: OpenRouter & Local Models (Ollama / LM Studio / llama.cpp)
             subtitle: Multi-provider cloud gateway or 100% private self-hosted inference
-            mode_badge: Cloud Gateway / Local
+            mode_badge: Cloud or Local
             overview: "Route to dozens of models with one OpenRouter key, or keep 100% of financial data inside your own network using Ollama or LM Studio."
             steps:
               - "For OpenRouter: create a key at https://openrouter.ai/keys, load the OpenRouter preset (Base URL https://openrouter.ai/api/v1), and choose a tool-calling model such as google/gemini-2.5-flash or anthropic/claude-sonnet-4.5."
@@ -194,6 +232,21 @@ en:
               - "Use http://localhost:11434/v1 if %{product_name} runs directly on the host, or http://ollama:11434/v1 if both run inside Docker Compose."
               - "For local models on single-household hardware, disable Native PDF upload if your model lacks vision/file support, raise Timeouts (e.g. 180s), and enable 'Local model, one household'."
             tip: "Make sure your chosen Ollama/OpenRouter model supports function calling (tools); verify tool-calling capability in AI Health Checks after saving."
+          omniroute:
+            title: OmniRoute (Local Multi-Provider Gateway)
+            subtitle: One OpenAI-compatible endpoint that routes across providers
+            mode_badge: Your own gateway
+            callout_title: Where your data goes
+            callout_body: "OmniRoute runs on your machine but forwards requests to the providers connected to it, including free ones. Check each provider's terms before sending real financial data."
+            overview: "Use the auto model to let OmniRoute pick the route for chat and categorization in %{product_name}."
+            steps:
+              - "Install it with npm install -g omniroute and start it with the omniroute command."
+              - "Open the dashboard at http://localhost:20128 and connect at least one provider."
+              - "In the dashboard, create a key under API Keys."
+              - "Click 'Load OmniRoute' below to fill in Base URL http://localhost:20128/v1 and Model auto."
+              - "Paste the OmniRoute key into Access Token, save and verify in AI Health Check."
+              - "To pick a specific model, save and use 'Refresh models'."
+            tip: "The chosen model must support tools (function calling). Document search needs a separately configured embeddings endpoint."
           rest_api_external:
             title: REST API v1, Google Sheets & External OpenAI-Compatible Agents
             subtitle: Header-authenticated programmatic access and remote agent delegation

@@ -1,14 +1,18 @@
 <%
   guides = [
-    { key: :gemini, preset_key: :gemini, icon: "zap", tone: :info, open: true },
-    { key: :antigravity, preset_key: nil, icon: "rocket", tone: :info, snippet: mcp_http_header_snippet(@mcp_url), bridge_snippet: mcp_stdio_bridge_snippet(@mcp_url) },
-    { key: :openai_chatgpt, preset_key: :openai, icon: "sparkles", tone: :success, snippet: mcp_stdio_bridge_snippet(@mcp_url) },
-    { key: :xai_grok, preset_key: :xai, icon: "cpu", tone: :violet },
-    { key: :anthropic_claude, preset_key: :anthropic, icon: "bot", tone: :amber, snippet: mcp_stdio_bridge_snippet(@mcp_url) },
-    { key: :openrouter_local, preset_key: :openrouter, secondary_preset_key: :ollama, icon: "server", tone: :neutral },
-    { key: :rest_api_external, preset_key: nil, icon: "terminal", tone: :indigo,
+    { key: :gemini, preset_key: :gemini, icon: "zap", destination: :third_party, open: true },
+    { key: :antigravity, preset_key: nil, icon: "rocket", destination: :third_party, snippet: mcp_http_header_snippet(@mcp_url), bridge_snippet: mcp_stdio_bridge_snippet(@mcp_url) },
+    { key: :openai_chatgpt, preset_key: :openai, icon: "sparkles", destination: :third_party, snippet: mcp_stdio_bridge_snippet(@mcp_url) },
+    { key: :xai_grok, preset_key: :xai, icon: "cpu", destination: :third_party },
+    { key: :anthropic_claude, preset_key: :anthropic, icon: "bot", destination: :third_party, snippet: mcp_stdio_bridge_snippet(@mcp_url) },
+    { key: :openrouter_local, preset_key: :openrouter, secondary_preset_key: :ollama, icon: "server", destination: :depends },
+    { key: :omniroute, preset_key: :omniroute, icon: "route", destination: :third_party },
+    { key: :rest_api_external, preset_key: nil, icon: "terminal", destination: :depends,
       curl_example: "curl -H \"X-Api-Key: YOUR_API_KEY\" #{@api_base_url}/accounts" }
   ]
+  external_keys = %i[antigravity rest_api_external]
+  external_guides, in_app_guides = guides.partition { |guide| external_keys.include?(guide[:key]) }
+  guide_groups = { in_app: in_app_guides, external: external_guides }
   presets_by_key = ai_provider_presets.index_by { |p| p[:key] }
 %>
 
@@ -35,133 +39,145 @@
     </div>
   <% end %>
 
-  <% guides.each do |guide| %>
-    <% key = guide[:key] %>
-    <%= render DS::Disclosure.new(variant: :card, open: guide[:open] || false, data: { testid: "ai-guide-#{key}" }) do |disclosure| %>
-      <% disclosure.with_summary_content do %>
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <%= render DS::FilledIcon.new(icon: guide[:icon], size: "md", rounded: true) %>
-            <div class="min-w-0">
-              <h3 class="text-sm font-medium text-primary"><%= t("admin.ai_settings.ai_guides.items.#{key}.title") %></h3>
-              <p class="text-xs text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.subtitle") %></p>
+  <%= render "admin/ai_settings/data_destination_legend" %>
+
+  <% guide_groups.each do |group, group_guides| %>
+    <div class="space-y-1 pt-2">
+      <h2 class="text-base font-medium text-primary"><%= t("admin.ai_settings.ai_guides.groups.#{group}.title") %></h2>
+      <p class="text-sm text-secondary"><%= t("admin.ai_settings.ai_guides.groups.#{group}.description", product_name: product_name) %></p>
+    </div>
+
+    <% group_guides.each do |guide| %>
+      <% key = guide[:key] %>
+      <%= render DS::Disclosure.new(variant: :card, open: guide[:open] || false, data: { testid: "ai-guide-#{key}" }) do |disclosure| %>
+        <% disclosure.with_summary_content do %>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <%= render DS::FilledIcon.new(icon: guide[:icon], size: "md", rounded: true) %>
+              <div class="min-w-0">
+                <h3 class="text-sm font-medium text-primary"><%= t("admin.ai_settings.ai_guides.items.#{key}.title") %></h3>
+                <p class="text-xs text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.subtitle") %></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2">
+                <%= render DS::Pill.new(
+                      label: t("admin.ai_settings.ai_guides.items.#{key}.mode_badge"),
+                      tone: :neutral,
+                      marker: false
+                    ) %>
+                <%= data_destination_pill(guide[:destination]) %>
+              </div>
+              <%= icon "chevron-down", class: "[details[open]>summary_&]:rotate-180 motion-safe:transition-transform motion-safe:duration-150 text-secondary" %>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <%= render DS::Pill.new(
-                  label: t("admin.ai_settings.ai_guides.items.#{key}.mode_badge"),
-                  tone: guide[:tone],
-                  marker: false
+        <% end %>
+
+        <div class="space-y-4 pt-3 border-t border-secondary text-sm">
+          <p class="text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.overview", product_name: product_name) %></p>
+
+          <% if I18n.exists?("admin.ai_settings.ai_guides.items.#{key}.callout_body") %>
+            <%= render DS::Alert.new(
+                  title: t("admin.ai_settings.ai_guides.items.#{key}.callout_title"),
+                  message: t("admin.ai_settings.ai_guides.items.#{key}.callout_body", product_name: product_name),
+                  variant: key == :gemini ? :warning : :info
                 ) %>
-            <%= icon "chevron-down", class: "[details[open]>summary_&]:rotate-180 motion-safe:transition-transform motion-safe:duration-150 text-secondary" %>
+          <% end %>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("admin.ai_settings.ai_guides.steps_heading") %></h4>
+            <ol class="space-y-2 text-sm text-secondary">
+              <% t("admin.ai_settings.ai_guides.items.#{key}.steps", mcp_url: @mcp_url, api_url: @api_base_url, product_name: product_name).each_with_index do |step, idx| %>
+                <li class="flex items-start gap-2.5">
+                  <span class="shrink-0 w-5 h-5 rounded-full bg-surface-inset text-primary text-xs font-medium flex items-center justify-center mt-0.5"><%= idx + 1 %></span>
+                  <span class="min-w-0 break-words"><%= step %></span>
+                </li>
+              <% end %>
+            </ol>
+          </div>
+
+          <% if guide[:snippet].present? %>
+            <div class="bg-surface-inset rounded-lg p-3 space-y-2"
+                 data-controller="clipboard"
+                 data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.snippet_label") %></span>
+                <%= render DS::Button.new(
+                      text: t("admin.ai_settings.ai_guides.copy_snippet"),
+                      variant: :ghost,
+                      icon: "copy",
+                      size: :sm,
+                      data: { action: "clipboard#copy" }
+                    ) %>
+              </div>
+              <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:snippet] %></pre>
+            </div>
+          <% end %>
+
+          <% if guide[:bridge_snippet].present? %>
+            <div class="bg-surface-inset rounded-lg p-3 space-y-2"
+                 data-controller="clipboard"
+                 data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.bridge_snippet_label") %></span>
+                <%= render DS::Button.new(
+                      text: t("admin.ai_settings.ai_guides.copy_snippet"),
+                      variant: :ghost,
+                      icon: "copy",
+                      size: :sm,
+                      data: { action: "clipboard#copy" }
+                    ) %>
+              </div>
+              <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:bridge_snippet] %></pre>
+            </div>
+          <% end %>
+
+          <% if guide[:curl_example].present? %>
+            <div class="bg-surface-inset rounded-lg p-3 space-y-2"
+                 data-controller="clipboard"
+                 data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.snippet_label") %></span>
+                <%= render DS::Button.new(
+                      text: t("admin.ai_settings.ai_guides.copy_snippet"),
+                      variant: :ghost,
+                      icon: "copy",
+                      size: :sm,
+                      data: { action: "clipboard#copy" }
+                    ) %>
+              </div>
+              <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:curl_example] %></pre>
+            </div>
+          <% end %>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <%= render DS::Note.new do %>
+              <p><%= t("admin.ai_settings.ai_guides.items.#{key}.tip", mcp_url: @mcp_url, api_url: @api_base_url, product_name: product_name) %></p>
+            <% end %>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <% if guide[:preset_key].present? && (preset = presets_by_key[guide[:preset_key]]) %>
+                <%= render DS::Button.new(
+                      text: t("admin.ai_settings.ai_guides.fill_preset", name: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title")),
+                      variant: "outline",
+                      size: "sm",
+                      icon: "sparkles",
+                      data: preset_button_data(preset)
+                    ) %>
+              <% end %>
+              <% if guide[:secondary_preset_key].present? && (secondary = presets_by_key[guide[:secondary_preset_key]]) %>
+                <%= render DS::Button.new(
+                      text: t("admin.ai_settings.ai_guides.fill_preset", name: t("admin.ai_settings.provider_presets.items.#{secondary[:key]}.title")),
+                      variant: "outline",
+                      size: "sm",
+                      icon: "server",
+                      data: preset_button_data(secondary)
+                    ) %>
+              <% end %>
+            </div>
           </div>
         </div>
       <% end %>
-
-      <div class="space-y-4 pt-3 border-t border-secondary text-sm">
-        <p class="text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.overview", product_name: product_name) %></p>
-
-        <% if I18n.exists?("admin.ai_settings.ai_guides.items.#{key}.callout_body") %>
-          <%= render DS::Alert.new(
-                title: t("admin.ai_settings.ai_guides.items.#{key}.callout_title"),
-                message: t("admin.ai_settings.ai_guides.items.#{key}.callout_body", product_name: product_name),
-                variant: key == :gemini ? :warning : :info
-              ) %>
-        <% end %>
-
-        <div class="space-y-2">
-          <h4 class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("admin.ai_settings.ai_guides.steps_heading") %></h4>
-          <ol class="space-y-2 text-sm text-secondary">
-            <% t("admin.ai_settings.ai_guides.items.#{key}.steps", mcp_url: @mcp_url, api_url: @api_base_url, product_name: product_name).each_with_index do |step, idx| %>
-              <li class="flex items-start gap-2.5">
-                <span class="shrink-0 w-5 h-5 rounded-full bg-surface-inset text-primary text-xs font-medium flex items-center justify-center mt-0.5"><%= idx + 1 %></span>
-                <span class="min-w-0 break-words"><%= step %></span>
-              </li>
-            <% end %>
-          </ol>
-        </div>
-
-        <% if guide[:snippet].present? %>
-          <div class="bg-surface-inset rounded-lg p-3 space-y-2"
-               data-controller="clipboard"
-               data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.snippet_label") %></span>
-              <%= render DS::Button.new(
-                    text: t("admin.ai_settings.ai_guides.copy_snippet"),
-                    variant: :ghost,
-                    icon: "copy",
-                    size: :sm,
-                    data: { action: "clipboard#copy" }
-                  ) %>
-            </div>
-            <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:snippet] %></pre>
-          </div>
-        <% end %>
-
-        <% if guide[:bridge_snippet].present? %>
-          <div class="bg-surface-inset rounded-lg p-3 space-y-2"
-               data-controller="clipboard"
-               data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.bridge_snippet_label") %></span>
-              <%= render DS::Button.new(
-                    text: t("admin.ai_settings.ai_guides.copy_snippet"),
-                    variant: :ghost,
-                    icon: "copy",
-                    size: :sm,
-                    data: { action: "clipboard#copy" }
-                  ) %>
-            </div>
-            <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:bridge_snippet] %></pre>
-          </div>
-        <% end %>
-
-        <% if guide[:curl_example].present? %>
-          <div class="bg-surface-inset rounded-lg p-3 space-y-2"
-               data-controller="clipboard"
-               data-clipboard-copied-text-value="<%= t("settings.mcp.show.copied") %>">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-secondary"><%= t("admin.ai_settings.ai_guides.items.#{key}.snippet_label") %></span>
-              <%= render DS::Button.new(
-                    text: t("admin.ai_settings.ai_guides.copy_snippet"),
-                    variant: :ghost,
-                    icon: "copy",
-                    size: :sm,
-                    data: { action: "clipboard#copy" }
-                  ) %>
-            </div>
-            <pre class="font-mono text-xs text-primary overflow-x-auto whitespace-pre-wrap break-all" data-clipboard-target="source"><%= guide[:curl_example] %></pre>
-          </div>
-        <% end %>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <%= render DS::Note.new do %>
-            <p><%= t("admin.ai_settings.ai_guides.items.#{key}.tip", mcp_url: @mcp_url, api_url: @api_base_url, product_name: product_name) %></p>
-          <% end %>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <% if guide[:preset_key].present? && (preset = presets_by_key[guide[:preset_key]]) %>
-              <%= render DS::Button.new(
-                    text: t("admin.ai_settings.ai_guides.fill_preset", name: t("admin.ai_settings.provider_presets.items.#{preset[:key]}.title")),
-                    variant: "outline",
-                    size: "sm",
-                    icon: "sparkles",
-                    data: preset_button_data(preset)
-                  ) %>
-            <% end %>
-            <% if guide[:secondary_preset_key].present? && (secondary = presets_by_key[guide[:secondary_preset_key]]) %>
-              <%= render DS::Button.new(
-                    text: t("admin.ai_settings.ai_guides.fill_preset", name: t("admin.ai_settings.provider_presets.items.#{secondary[:key]}.title")),
-                    variant: "outline",
-                    size: "sm",
-                    icon: "server",
-                    data: preset_button_data(secondary)
-                  ) %>
-            <% end %>
-          </div>
-        </div>
-      </div>
     <% end %>
   <% end %>
 </div>

@@ -28,9 +28,36 @@ pt-BR:
           mcp_api: Governança MCP e API
           guides: Guias por IA
         providers_section_title: Configuração de LLM, Categorização e Embeddings
+      model_picker:
+        label: "Modelos disponíveis"
+        prompt: "Escolha um modelo…"
+        refresh: "Atualizar modelos"
+        chosen: "Modelo preenchido. Clique em salvar para aplicar."
+        unsaved: "Salve a URL base antes de atualizar a lista."
+        loading: "Consultando o provedor…"
+        loaded: "%{count_placeholder} modelos carregados."
+        failed: "Não foi possível atualizar a lista."
+        errors:
+          missing_key: "Salve uma chave de API antes de atualizar a lista."
+          unauthorized: "O provedor recusou a chave de API."
+          unreachable: "Não foi possível conectar ao servidor. Verifique se ele está em execução."
+          http_error: "O provedor respondeu com erro."
+          invalid_response: "O provedor não devolveu uma lista de modelos."
+          disallowed_address: "Este endereço de servidor não é permitido."
+      data_destination:
+        title: "Para onde vão os seus dados"
+        local:
+          label: "Fica na sua máquina"
+          description: "O modelo roda no seu computador ou na sua rede."
+        third_party:
+          label: "Vai para terceiros"
+          description: "Os dados são enviados a uma empresa externa. Confira os termos dela."
+        depends:
+          label: "Depende da escolha"
+          description: "Varia conforme a opção ou o destino que você configurar."
       provider_presets:
         title: Predefinições Rápidas por Provedor
-        description: Selecione um cartão para preencher automaticamente URL base, modelo recomendado, janela de contexto e Vector Store abaixo. Depois cole sua chave de API e salve.
+        description: "1. Escolha um cartão e aplique a predefinição. 2. Cole sua chave de API abaixo (se o provedor pedir). 3. Salve e confira em Verificação de Saúde da IA."
         model_label: Modelo
         vector_label: Vector Store
         get_key: Obter chave
@@ -57,9 +84,13 @@ pt-BR:
             title: OpenRouter
             badge: Multi-Modelo
             summary: Uma única chave para rotear entre Gemini, Grok, Claude, GPT e modelos abertos.
+          omniroute:
+            title: OmniRoute
+            badge: Gateway próprio
+            summary: Gateway local que roteia entre vários provedores com o modelo auto. Requer o OmniRoute em execução, com um provedor conectado.
           ollama:
             title: Local (Ollama / LM Studio)
-            badge: Privado Local
+            badge: Modelo Local
             summary: Execute modelos e embeddings mxbai-embed-large no seu próprio servidor sem enviar dados para a nuvem.
       mcp_api_settings:
         env_locked: "Bloqueado pela variável de ambiente %{var}. Remova-a para gerenciar esta opção pela interface."
@@ -105,6 +136,13 @@ pt-BR:
           manage_api_keys_link: Gerenciar Chaves de API
           save: Salvar Credenciais MCP Estáticas
       ai_guides:
+        groups:
+          in_app:
+            title: "Usar IA dentro do app"
+            description: "Chat, categorização e leitura de documentos. Escolha um provedor e siga os passos."
+          external:
+            title: "Conectar ferramentas externas"
+            description: "Para outros programas consultarem o %{product_name}."
         steps_heading: Passo a passo detalhado
         copy_snippet: Copiar configuração
         fill_preset: "Carregar %{name}"
@@ -123,7 +161,7 @@ pt-BR:
             subtitle: Google AI Studio / Google Cloud Gemini API via endpoint compatível com OpenAI
             mode_badge: LLM Interno + pgvector
             callout_title: Sobre os Créditos Pré-Pagos do Google Antigravity no Workspace
-            callout_body: "Os créditos pré-pagos exibidos em gemini.admin.google.com (?section=antigravity) financiam exclusivamente clientes do Google Antigravity e não funcionam como chave da API Gemini dentro do app. Para usar o Gemini dentro do %{product_name}, gere uma chave no Google AI Studio (aistudio.google.com/apikey) ou no Google Cloud Billing. Para usar seus créditos do Antigravity com o %{product_name}, siga o guia do Antigravity via MCP logo abaixo."
+            callout_body: "Os créditos pré-pagos exibidos em gemini.admin.google.com (?section=antigravity) financiam exclusivamente clientes do Google Antigravity e não funcionam como chave da API Gemini dentro do app. Para usar o Gemini dentro do %{product_name}, gere uma chave no Google AI Studio (aistudio.google.com/apikey) ou no Google Cloud Billing. Para usar seus créditos do Antigravity com o %{product_name}, siga o guia do Antigravity via MCP em 'Conectar ferramentas externas', mais abaixo."
             overview: "Use Gemini 2.5 Flash ou Pro para chat rápido, janela de contexto ampla, tool calling, categorização automática e leitura nativa de PDFs no %{product_name}."
             steps:
               - "Gere uma chave da API Gemini em https://aistudio.google.com/apikey (ou vincule o faturamento do Google Cloud para cotas maiores)."
@@ -186,7 +224,7 @@ pt-BR:
           openrouter_local:
             title: OpenRouter e Modelos Locais (Ollama / LM Studio / llama.cpp)
             subtitle: Gateway multi-provedor na nuvem ou inferência 100% privada em servidor próprio
-            mode_badge: Gateway / Local
+            mode_badge: Nuvem ou Local
             overview: "Acesse dezenas de modelos com uma única chave do OpenRouter ou mantenha 100% dos dados financeiros na sua rede usando Ollama ou LM Studio."
             steps:
               - "Para OpenRouter: crie uma chave em https://openrouter.ai/keys, aplique a predefinição OpenRouter (URL Base https://openrouter.ai/api/v1) e escolha um modelo com tool calling como google/gemini-2.5-flash ou anthropic/claude-sonnet-4.5."
@@ -194,6 +232,21 @@ pt-BR:
               - "Use http://localhost:11434/v1 se o %{product_name} rodar direto no host, ou http://ollama:11434/v1 se ambos rodarem no Docker Compose."
               - "Em hardware local de uma única residência, desative Envio nativo de PDF se o modelo for só texto, aumente os Tempos limite (ex.: 180s) e ative 'Modelo local, uma residência'."
             tip: "Confirme se o modelo escolhido suporta function calling (tools); verifique o resultado na página Verificação de Saúde da IA após salvar."
+          omniroute:
+            title: OmniRoute (Gateway Local Multi-Provedor)
+            subtitle: Um endpoint compatível com OpenAI que roteia entre vários provedores
+            mode_badge: Gateway próprio
+            callout_title: Para onde vão os seus dados
+            callout_body: "O OmniRoute roda na sua máquina, mas repassa as solicitações aos provedores conectados nele, inclusive gratuitos. Confira os termos de cada um antes de enviar dados financeiros reais."
+            overview: "Use o modelo auto para que o OmniRoute escolha a rota no chat e na categorização do %{product_name}."
+            steps:
+              - "Instale com npm install -g omniroute e inicie com o comando omniroute."
+              - "Abra o painel em http://localhost:20128 e conecte pelo menos um provedor."
+              - "No painel, crie uma chave em API Keys."
+              - "Clique em 'Carregar OmniRoute' abaixo para preencher a URL Base http://localhost:20128/v1 e o Modelo auto."
+              - "Cole a chave do OmniRoute em Token de Acesso, salve e valide em Verificação de Saúde da IA."
+              - "Para escolher um modelo específico, salve e use 'Atualizar modelos'."
+            tip: "O modelo escolhido precisa suportar tools (function calling). A busca em documentos requer um endpoint de Embeddings configurado à parte."
           rest_api_external:
             title: REST API v1, Google Sheets e Agentes Externos Compatíveis com OpenAI
             subtitle: Acesso programático por cabeçalho X-Api-Key e delegação para agente remoto

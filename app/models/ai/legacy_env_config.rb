@@ -71,6 +71,24 @@ class Ai::LegacyEnvConfig
   end
 
   # The OpenAI endpoint's URL, set or not its token: OPENAI_URI_BASE, then the saved setting.
+  # What Ai::ModelCatalog needs to list a provider's models: the URL and key in
+  # effect, whether or not a model is chosen yet.
+  def self.catalog_endpoint(provider)
+    case provider.to_s
+    when "openai"
+      Ai::Config::Endpoint.new(
+        name: "openai", protocol: :compatible, base_url: openai_uri_base, extra_headers: static_openai_headers,
+        api_key: ENV["OPENAI_ACCESS_TOKEN"].presence || Setting.openai_access_token.presence
+      )
+    when "anthropic"
+      Ai::Config::Endpoint.new(
+        name: "anthropic", protocol: :anthropic,
+        base_url: ENV["ANTHROPIC_BASE_URL"].presence || Setting.anthropic_base_url.presence,
+        api_key: ENV["ANTHROPIC_ACCESS_TOKEN"].presence || ENV["ANTHROPIC_API_KEY"].presence || Setting.anthropic_access_token.presence
+      )
+    end
+  end
+
   def self.openai_uri_base = ENV["OPENAI_URI_BASE"].presence || Setting.openai_uri_base.presence
 
   # OPENAI_EXTRA_HEADERS without the session-valued ones ({session_id}), which only chat fills in.
