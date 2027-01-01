@@ -227,7 +227,7 @@ class WiseItem::Importer
       wise_account.update!(raw_payload: payload.except("closed_at", "absent_count"))
       if payload["closed_at"].present?
         capture_debug_log(category: "provider_sync", level: "info", wise_account: wise_account, operation: "balances",
-                          message: "WiseItem::Importer - Wise lists a balance Sure had marked closed again; it is open again")
+                          message: "WiseItem::Importer - Wise lists a balance Finance had marked closed again; it is open again")
       end
       true
     end
@@ -240,7 +240,7 @@ class WiseItem::Importer
         wise_account.update!(current_balance: 0, reserved_balance: 0,
                              raw_payload: payload.merge("absent_count" => absences, "closed_at" => Time.current.utc.iso8601))
         capture_debug_log(category: "provider_sync", level: "info", wise_account: wise_account, operation: "balances",
-                          message: "WiseItem::Importer - Wise no longer lists a balance; Sure marks it closed at 0",
+                          message: "WiseItem::Importer - Wise no longer lists a balance; Finance marks it closed at 0",
                           absent_count: absences)
       end
       true
@@ -1233,7 +1233,7 @@ class WiseItem::Importer
 
         message =
           if outcome.success?
-            "replays to its live amount, but part of it went into a split payment share Sure cannot confirm " \
+            "replays to its live amount, but part of it went into a split payment share Finance cannot confirm " \
               "(#{outcome.funding_withheld}); its funding marks stay as they were"
           else
             "does not replay to its live amount (#{outcome.reason}); its funding and split marks stay as they were"
@@ -1455,7 +1455,7 @@ class WiseItem::Importer
       end
 
       log_transfer_note(unknown_status, level: "warn",
-                                        message: "have a status Sure does not book; they stay unbooked until Wise moves them on",
+                                        message: "have a status Finance does not book; they stay unbooked until Wise moves them on",
                                         statuses: unknown_status.map { |transfer| transfer["status"].to_s }.uniq)
       log_transfer_note(shared, level: "info",
                                 message: "share their id with several activities; the one created closest to the transfer that fits its direction is used",
@@ -1972,7 +1972,7 @@ class WiseItem::Importer
         category: "provider_sync",
         level: unclear.positive? ? "warn" : "info",
         message: "WiseItem::Importer - Wise activities this sync that book on no balance or on one side only, or that " \
-                 "are booked as payments into the account for transfers Sure does not have",
+                 "are booked as payments into the account for transfers Finance does not have",
         operation: "activity_routing",
         unbooked_type_counts: unbooked.presence,
         unmatched_transfer_count: unmatched.nonzero?,

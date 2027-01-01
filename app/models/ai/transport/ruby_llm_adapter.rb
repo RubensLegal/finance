@@ -258,7 +258,7 @@ module Ai::Transport::RubyLlmAdapter
 
     # Declared to the model, never run: `Chat#generate` makes one request and doesn't run tools.
     class ProbeTool < RubyLLM::Tool
-      description "Records the result of a Sure health check. Always call this tool."
+      description "Records the result of a Finance health check. Always call this tool."
       parameters Ai::Transport::Base::PROBE_TOOL_SCHEMA
 
       attr_reader :provider_options

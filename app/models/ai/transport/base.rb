@@ -92,7 +92,7 @@ class Ai::Transport::Base
     required: [ "status" ],
     additionalProperties: false
   }.freeze
-  PROBE_EMBEDDING_INPUT = "Sure AI health check".freeze
+  PROBE_EMBEDDING_INPUT = "Finance AI health check".freeze
   PROBE_MAX_OUTPUT_TOKENS = 16
   PROBE_TOOL_MAX_OUTPUT_TOKENS = 256
   # What a provider may add to a model's name for a dated snapshot of it.

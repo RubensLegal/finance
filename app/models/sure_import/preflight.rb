@@ -6,7 +6,7 @@ class SureImport::Preflight
   Result = Struct.new(:errors, :warnings, :stats, keyword_init: true) do
     def valid? = errors.empty?
     def error_messages = errors.map { |error| error[:message] }
-    def error_message = valid? ? "" : ([ "Sure import preflight failed:" ] + error_messages).join("\n")
+    def error_message = valid? ? "" : ([ "Finance import preflight failed:" ] + error_messages).join("\n")
     def payload = { valid: valid?, stats: stats, errors: errors, warnings: warnings }
 
     # Rows that will import without a merchant because this export predates

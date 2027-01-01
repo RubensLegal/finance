@@ -463,7 +463,7 @@ class SharesightAccount::ActivitiesProcessor
         category: "sync",
         level: "info",
         message: "SharesightAccount::ActivitiesProcessor - Skipped #{type} trade #{trade['id']} " \
-                 "(#{trade['symbol']} on #{trade['transaction_date']}): Sure has no equivalent",
+                 "(#{trade['symbol']} on #{trade['transaction_date']}): Finance has no equivalent",
         source: "sharesight",
         family: @sharesight_account.sharesight_item.family,
         provider_key: "sharesight",

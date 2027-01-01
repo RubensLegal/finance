@@ -79,7 +79,7 @@ class DocumentFile
   end
 
   private
-    def unsupported = Error.new("not a PDF or an image Sure takes: #{content_type.presence || "unknown"}", code: :unsupported)
+    def unsupported = Error.new("not a PDF or an image Finance takes: #{content_type.presence || "unknown"}", code: :unsupported)
 
     # The loader check in ImageCleaner still decides whether the bytes are what they claim.
     def resolve_content_type(declared)

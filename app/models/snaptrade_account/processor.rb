@@ -11,7 +11,7 @@ class SnaptradeAccount::Processor
     account = snaptrade_account.current_account
     return unless account
 
-    Rails.logger.info "SnaptradeAccount::Processor - Processing account #{snaptrade_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "SnaptradeAccount::Processor - Processing account #{snaptrade_account.id} -> Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current

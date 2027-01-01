@@ -16,7 +16,7 @@ class RedbarkAccount::Processor
     account = redbark_account.current_account
     return unless account
 
-    Rails.logger.info "RedbarkAccount::Processor - Processing account #{redbark_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "RedbarkAccount::Processor - Processing account #{redbark_account.id} -> Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current

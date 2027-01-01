@@ -172,7 +172,7 @@ pt-BR:
       select_connection: Escolha uma conexão Akahu antes de vincular contas.
     setup_accounts:
       title: Configurar contas Akahu
-      subtitle: Escolha como cada conta Akahu deve aparecer no Sure.
+      subtitle: Escolha como cada conta Akahu deve aparecer no Finance.
       creating_accounts: Criando contas...
       no_api_token: Configure as credenciais da Akahu primeiro.
       api_error: Não foi possível obter as contas da Akahu.

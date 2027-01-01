@@ -187,7 +187,7 @@ class QuestradeAccount::ActivitiesProcessor
       net = parse_decimal(data[:netAmount])
       return if net.nil?
 
-      signed_amount = -net # Questrade +in / -out  ->  Sure -in / +out
+      signed_amount = -net # Questrade +in / -out  ->  Finance -in / +out
       date = parse_date(data[:settlementDate]) ||
              parse_date(data[:transactionDate]) ||
              parse_date(data[:tradeDate]) ||

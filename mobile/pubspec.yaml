@@ -1,5 +1,5 @@
 name: sure_mobile
-description: A mobile app for Sure personal finance management
+description: A mobile app for Finance personal finance management
 publish_to: 'none'
 # Development placeholder only. CI supplies platform-specific versions/build numbers.
 version: 0.0.0-dev+0

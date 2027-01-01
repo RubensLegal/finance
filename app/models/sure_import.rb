@@ -324,7 +324,7 @@ class SureImport < Import
         updated_at: Time.current
       )
     rescue => verification_error
-      Rails.logger.warn("Failed to record Sure import readback verification for import #{id}: #{verification_error.message}")
+      Rails.logger.warn("Failed to record Finance import readback verification for import #{id}: #{verification_error.message}")
     end
 
     def build_readback_verification(before_counts:, status_for_mismatch:, reused_counts: {}, created_counts: {})

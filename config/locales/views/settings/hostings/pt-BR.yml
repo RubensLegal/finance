@@ -103,7 +103,7 @@ pt-BR:
         token_help: O token de autenticação fornecido pelo seu agente externo. Ele é enviado como token Bearer em cada requisição.
         agent_id_label: Agente (obrigatório)
         agent_id_placeholder: main (padrão)
-        agent_id_help: O Sure carrega esta lista a partir da resposta de /v1/models do endpoint. O agente selecionado controla o roteamento; o modelo por trás dele é gerenciado pelo serviço externo.
+        agent_id_help: O Finance carrega esta lista a partir da resposta de /v1/models do endpoint. O agente selecionado controla o roteamento; o modelo por trás dele é gerenciado pelo serviço externo.
         agent_discovery_configure_first: Salve uma URL de endpoint e um token de API válidos para carregar os agentes disponíveis.
         allowed_emails_label: E-mails permitidos (opcional)
         allowed_emails_placeholder: "alice@exemplo.com, bob@exemplo.com"
@@ -116,8 +116,8 @@ pt-BR:
           title: Configuração de IA externa
           items:
             - Informe a URL completa do endpoint compatível com a OpenAI, terminando em /v1/chat/completions.
-            - O Sure descobre os agentes disponíveis em /v1/models depois que o endpoint e o token são salvos.
-            - O serviço externo escolhe o modelo por trás de cada agente; o Sure apenas seleciona a rota do agente.
+            - O Finance descobre os agentes disponíveis em /v1/models depois que o endpoint e o token são salvos.
+            - O serviço externo escolhe o modelo por trás de cada agente; o Finance apenas seleciona a rota do agente.
             - Erros de autenticação, endpoint ou agente são retornados pelo serviço externo. Consulte os logs dele quando uma requisição falhar.
         disconnect_title: Conexão externa
         disconnect_description: Remova a conexão com o assistente externo e volte a usar o assistente integrado.
@@ -289,7 +289,7 @@ pt-BR:
         status_healthy: O gráfico público de AAPL está disponível. Verifique separadamente as cotações que exigem autenticação.
         status_rate_limited: O Yahoo Finance está limitando temporariamente as requisições.
         rate_limited_title: Limite de requisições do Yahoo Finance atingido.
-        rate_limited_message: Nenhuma ação é necessária. O Sure evitará novas verificações de status por 30 minutos. As operações de preços e taxas de câmbio continuam normalmente.
+        rate_limited_message: Nenhuma ação é necessária. O Finance evitará novas verificações de status por 30 minutos. As operações de preços e taxas de câmbio continuam normalmente.
         status_unavailable: Falha ao verificar o gráfico público de AAPL.
         unavailable_title: Outras solicitações ainda podem funcionar.
         unavailable_message: Verifique separadamente a cotação, o preço ou a taxa de câmbio em questão.
@@ -314,7 +314,7 @@ pt-BR:
         usage: "%{used} de %{limit} requisições mensais usadas"
       chimnie_settings:
         title: Chimnie
-        description: Insira sua chave de API do Chimnie para avaliar imóveis residenciais no Reino Unido pelo UPRN. Crie uma chave gratuita em dashboard.chimnie.com (o cadastro exige um endereço de e-mail corporativo ou de domínio próprio; endereços do Gmail, Outlook e similares não são aceitos). As avaliações por UPRN são gratuitas e atualizadas mensalmente; o Sure as limita a 1.000 requisições por mês, o que você pode alterar com a variável de ambiente CHIMNIE_MAX_REQUESTS_PER_MONTH.
+        description: Insira sua chave de API do Chimnie para avaliar imóveis residenciais no Reino Unido pelo UPRN. Crie uma chave gratuita em dashboard.chimnie.com (o cadastro exige um endereço de e-mail corporativo ou de domínio próprio; endereços do Gmail, Outlook e similares não são aceitos). As avaliações por UPRN são gratuitas e atualizadas mensalmente; o Finance as limita a 1.000 requisições por mês, o que você pode alterar com a variável de ambiente CHIMNIE_MAX_REQUESTS_PER_MONTH.
         env_configured_message: Configurado com sucesso através da variável de ambiente CHIMNIE_API_KEY.
         label: Chave de API
         placeholder: Insira sua chave de API do Chimnie aqui
@@ -452,7 +452,7 @@ pt-BR:
         include_pending_description: Quando ativado, as transações pendentes (ainda não compensadas) serão importadas e conciliadas automaticamente quando forem lançadas. Desative se o seu banco fornece dados de pendentes pouco confiáveis.
         env_configured_message: Esta configuração está desativada porque uma variável de ambiente do provedor (SIMPLEFIN_INCLUDE_PENDING ou PLAID_INCLUDE_PENDING) está definida. Remova-a para ativar esta configuração.
         plaid_transactions_refresh_mode_label: Atualização sob demanda de transações do Plaid
-        plaid_transactions_refresh_mode_description: Controla quando o Sure chama o endpoint faturável /transactions/refresh do Plaid (cobrado por requisição). O /transactions/sync normal continua rodando sem custo por chamada.
+        plaid_transactions_refresh_mode_description: Controla quando o Finance chama o endpoint faturável /transactions/refresh do Plaid (cobrado por requisição). O /transactions/sync normal continua rodando sem custo por chamada.
         plaid_transactions_refresh_modes:
           never: Nunca
           manual: Apenas sincronizações manuais

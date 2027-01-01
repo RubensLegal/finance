@@ -198,9 +198,9 @@ class IndexaCapitalAccount::ActivitiesProcessor
     def normalize_cash_amount(amount, activity_type)
       case activity_type
       when "WITHDRAWAL", "TRANSFER_OUT", "FEE", "TAX"
-        amount.abs   # Money out should be positive in Sure
+        amount.abs   # Money out should be positive in Finance
       when "CONTRIBUTION", "TRANSFER_IN", "DIVIDEND", "DIV", "INTEREST"
-        -amount.abs  # Money in should be negative in Sure
+        -amount.abs  # Money in should be negative in Finance
       else
         amount
       end

@@ -298,7 +298,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
         }, status: :unprocessable_entity
         return
       rescue StandardError => e
-        Rails.logger.error "Sure import creation failed: #{e.message}"
+        Rails.logger.error "Finance import creation failed: #{e.message}"
         render json: {
           error: "internal_server_error",
           message: "Import could not be created"
@@ -318,13 +318,13 @@ class Api::V1::ImportsController < Api::V1::BaseController
       rescue SureImport::PreflightError
         render json: {
           error: "preflight_failed",
-          message: "Import was uploaded but did not pass Sure NDJSON preflight.",
+          message: "Import was uploaded but did not pass Finance NDJSON preflight.",
           errors: sure_import_error_lines,
           import_id: @import.id
         }, status: :unprocessable_entity
         return
       rescue SureImport::NotPublishableError => e
-        Rails.logger.warn "Sure import not publishable for import #{@import.id}: #{e.message}"
+        Rails.logger.warn "Finance import not publishable for import #{@import.id}: #{e.message}"
         render json: {
           error: "not_publishable",
           message: "Import was uploaded but has no publishable records.",
@@ -332,7 +332,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
         }, status: :unprocessable_entity
         return
       rescue StandardError => e
-        Rails.logger.error "Sure import publish failed for import #{@import.id}: #{e.message}"
+        Rails.logger.error "Finance import publish failed for import #{@import.id}: #{e.message}"
         restore_pending_sure_import_after_publish_failure
         render json: {
           error: "publish_failed",
@@ -373,7 +373,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
       begin
         import.ndjson_file.purge if import.ndjson_file.attached?
       rescue StandardError => e
-        Rails.logger.warn "Failed to purge Sure import attachment #{import.id}: #{e.message}"
+        Rails.logger.warn "Failed to purge Finance import attachment #{import.id}: #{e.message}"
       ensure
         import.destroy if import.persisted?
       end
@@ -387,7 +387,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
       else
         render json: {
           error: "missing_content",
-          message: "Provide a Sure NDJSON file or raw_file_content."
+          message: "Provide a Finance NDJSON file or raw_file_content."
         }, status: :unprocessable_entity
         nil
       end
@@ -406,7 +406,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
       unless SureImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
         render json: {
           error: "invalid_file_type",
-          message: "Invalid file type. Please upload a Sure NDJSON file."
+          message: "Invalid file type. Please upload a Finance NDJSON file."
         }, status: :unprocessable_entity
         return
       end
@@ -439,7 +439,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
       unless SureImport.valid_ndjson_first_line?(content)
         render json: {
           error: "invalid_ndjson",
-          message: "Invalid Sure NDJSON content."
+          message: "Invalid Finance NDJSON content."
         }, status: :unprocessable_entity
         return
       end

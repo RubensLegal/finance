@@ -200,7 +200,7 @@ class MonarchImport::Converter
     def convert_account(choice, flows)
       return unless choice.include
 
-      sign = choice.liability? ? -1 : 1 # Sure stores amounts owed as positive
+      sign = choice.liability? ? -1 : 1 # Finance stores amounts owed as positive
       history = exports.balances.fetch(choice.name, {})
       current_balance = choice.current_balance && choice.current_balance * sign
 

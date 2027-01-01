@@ -455,11 +455,11 @@ class SureImportTest < ActiveSupport::TestCase
 
     @import.send(:record_failed_readback_verification!, before_counts:, error: original_error)
 
-    assert_match(/Failed to record Sure import readback verification/, logged_messages.first)
+    assert_match(/Failed to record Finance import readback verification/, logged_messages.first)
     assert_match(/verification write failed/, logged_messages.first)
   end
 
-  test "revert marks Sure readback verification as reverted" do
+  test "revert marks Finance readback verification as reverted" do
     attach_ndjson(importable_history_ndjson)
 
     @import.publish
@@ -471,7 +471,7 @@ class SureImportTest < ActiveSupport::TestCase
     assert_equal "reverted", @import.verification_status
   end
 
-  test "revert failure leaves existing Sure readback verification untouched" do
+  test "revert failure leaves existing Finance readback verification untouched" do
     attach_ndjson(importable_history_ndjson)
 
     @import.publish

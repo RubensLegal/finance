@@ -162,7 +162,7 @@ pt-BR:
       select_connection: Escolha uma conexão Up antes de vincular contas.
     setup_accounts:
       title: Vincular contas Up
-      subtitle: Escolha como cada conta Up deve aparecer no Sure.
+      subtitle: Escolha como cada conta Up deve aparecer no Finance.
       creating_accounts: Criando contas...
       no_api_token: Configure as credenciais do Up primeiro.
       api_error: Não foi possível buscar as contas Up.

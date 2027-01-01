@@ -640,9 +640,9 @@ class SnaptradeAccount::ActivitiesProcessor
 
       case rule[:cash_flow]
       when :outflow
-        amount.abs   # Money out should be positive in Sure
+        amount.abs   # Money out should be positive in Finance
       when :inflow
-        -amount.abs  # Money in should be negative in Sure
+        -amount.abs  # Money in should be negative in Finance
       when :invert
         # The type does not fix the direction (TRANSFER, or income/fee types that can
         # be reversed or credited), so the provider's sign is the directional signal.

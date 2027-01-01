@@ -173,7 +173,7 @@ pt-BR:
       select_connection: Escolha uma conexão do Monobank antes de vincular contas.
     setup_accounts:
       title: Vincular contas do Monobank
-      subtitle: Escolha como cada cartão ou cofrinho do Monobank deve aparecer no Sure.
+      subtitle: Escolha como cada cartão ou cofrinho do Monobank deve aparecer no Finance.
       creating_accounts: Criando contas...
       fetch_failed: Não foi possível atualizar as contas
       no_api_token: Configure primeiro as credenciais do Monobank.

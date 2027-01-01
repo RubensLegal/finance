@@ -142,7 +142,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("error while running Sure Desktop")
+        .expect("error while running Finance Desktop")
         .run(|app, event| {
             // Clicking the dock icon (while the main window is hidden, not
             // destroyed) fires Reopen — re-show and focus the main window.

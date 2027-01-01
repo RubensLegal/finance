@@ -194,7 +194,7 @@ class SophtronItem < ApplicationRecord
       provider.create_customer(
         unique_id: generated_customer_unique_id,
         name: generated_customer_name,
-        source: "Sure"
+        source: "Finance"
       )
     )
 

@@ -105,7 +105,7 @@ class WiseAccount::Processor
         capture_debug_log(
           category: "provider_sync",
           level: "info",
-          message: "WiseAccount::Processor - Kept an opening balance Sure does not recognise as its own, although the Wise history starts at 0 on another day",
+          message: "WiseAccount::Processor - Kept an opening balance Finance does not recognise as its own, although the Wise history starts at 0 on another day",
           operation: "opening_anchor",
           opening_date: date.iso8601,
           kept_opening_date: anchor.date.iso8601

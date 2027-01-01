@@ -14,7 +14,7 @@ class Provider::Truelayer
   include HTTParty
   extend SslConfigurable
 
-  headers "User-Agent" => "Sure Finance TrueLayer Client"
+  headers "User-Agent" => "Finance TrueLayer Client"
   default_options.merge!({ timeout: 120 }.merge(httparty_ssl_options))
 
   SCOPES = "accounts balance transactions cards offline_access".freeze

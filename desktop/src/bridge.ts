@@ -38,7 +38,7 @@
           el &&
           el.closest("a,button,input,select,textarea,label,[role='button'],[contenteditable],[data-no-drag]")
         ) {
-          return; // let Sure's own controls in the titlebar band work
+          return; // let Finance's own controls in the titlebar band work
         }
         try {
           tauri?.window?.getCurrentWindow?.().startDragging?.();
@@ -114,7 +114,7 @@
       seen.add(node);
       const text = (node.textContent || "").trim();
       if (!text) return;
-      emit("bridge://notify", { title: "Sure", body: text.slice(0, 180) });
+      emit("bridge://notify", { title: "Finance", body: text.slice(0, 180) });
     });
     // Dock badge: any element the page exposes with data-attention-count.
     const badgeEl = document.querySelector("[data-attention-count]");
